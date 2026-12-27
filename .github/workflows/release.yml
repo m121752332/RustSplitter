@@ -47,7 +47,22 @@ jobs:
           releaseName: RustSplitter ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseCommitish: ${{ github.sha }}
           releaseBody: 安裝檔在下方 Assets。已安裝的使用者會在程式內收到更新通知。
-          releaseDraft: false
+          # 先建草稿、三個平台都上傳完再發布：repo 開了 Immutable releases，發布後就不能再加檔案。
+          releaseDraft: true
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 發布草稿 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then TAG="${{ github.ref_name }}"; else TAG="v$(jq -r .version app/src-tauri/tauri.conf.json)"; fi
+          echo "發布 $TAG"
+          gh release view "$TAG" --json assets --jq '.assets[].name'
+          gh release edit "$TAG" --draft=false --latest
