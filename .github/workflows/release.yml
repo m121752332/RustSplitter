@@ -1,10 +1,14 @@
 name: release
-# 推 vX.Y.Z 標籤才發版。需要 repo secrets：
+# 兩種發版方式：
+#   1. 推 vX.Y.Z 標籤
+#   2. Actions › release › Run workflow（手動，會用 tauri.conf.json 的版本自動建立 vX.Y.Z 標籤）
+# 需要 repo secrets：
 #   TAURI_SIGNING_PRIVATE_KEY           npx tauri signer generate 產生的私鑰內容
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  私鑰密碼（沒設密碼就留空）
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -39,8 +43,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: RustSplitter ${{ github.ref_name }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: RustSplitter ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseCommitish: ${{ github.sha }}
           releaseBody: 安裝檔在下方 Assets。已安裝的使用者會在程式內收到更新通知。
           releaseDraft: false
           prerelease: false

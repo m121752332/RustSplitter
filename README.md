@@ -35,7 +35,7 @@ cd src-tauri && cargo test   # Tauri 指令測試
 
 1. `npx tauri signer generate -w ~/.tauri/rustsplitter.key` 產生金鑰，公鑰貼到 `app/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。
 2. repo Settings › Secrets 加上 `TAURI_SIGNING_PRIVATE_KEY`（私鑰內容）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。
-3. 推送 `v0.1.0` 這類標籤，`release.yml` 會打包三平台並建立 Release。
+3. 推送 `v0.1.0` 這類標籤，或在 Actions › release 按 Run workflow，會打包三平台並建立 Release 與標籤。
 
 圖示目前是佔位用的純色方塊，換成正式圖示：`npx tauri icon <1024x1024.png>`。
 
