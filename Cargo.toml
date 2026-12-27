@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli"]
+# Tauri 桌面殼需要 WebView 系統套件（Windows: WebView2、Linux: webkit2gtk），
+# 不放進預設 workspace，讓核心在任何環境（含 CI）都能編譯測試。
+exclude = ["app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
