@@ -1,12 +1,12 @@
-//! Tauri 指令：只做型別轉接，規則全部在 datasplit-core。
+//! Tauri 指令：只做型別轉接，規則全部在 rustsplitter-core。
 
-use datasplit_core::{ProcessOptions, ProcessResult};
+use rustsplitter_core::{ProcessOptions, ProcessResult};
 
 /// 前端 `invoke("process", { input, options })`。
 /// async 讓 Tauri 在背景執行緒跑，大量資料時不卡畫面。
 #[tauri::command]
 pub async fn process(input: String, options: ProcessOptions) -> Result<ProcessResult, String> {
-    datasplit_core::process(&input, &options).map_err(|e| e.to_string())
+    rustsplitter_core::process(&input, &options).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

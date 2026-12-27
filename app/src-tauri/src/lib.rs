@@ -6,5 +6,5 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![commands::process])
         .run(tauri::generate_context!())
-        .expect("啟動 DataSplit 失敗");
+        .expect("啟動 RustSplitter 失敗");
 }

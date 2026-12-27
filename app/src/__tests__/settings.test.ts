@@ -1,0 +1,32 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { defaultSettings, loadSettings, saveSettings, STORAGE_KEY } from "../settings";
+
+describe("settings", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("沒有存檔時用預設值（繁中、跟隨系統、ima01）", () => {
+    const s = loadSettings();
+    expect(s).toEqual(defaultSettings);
+    expect(s.language).toBe("zh-TW");
+    expect(s.theme).toBe("system");
+    expect(s.column).toBe("ima01");
+    expect(s.tourDone).toBe(false);
+  });
+
+  it("存了再讀回來", () => {
+    saveSettings({ ...defaultSettings, language: "ja", column: "oea01" });
+    expect(loadSettings()).toMatchObject({ language: "ja", column: "oea01" });
+  });
+
+  it("舊版存檔少欄位時補預設值", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "en" }));
+    expect(loadSettings()).toEqual({ ...defaultSettings, language: "en" });
+  });
+
+  it("壞掉的 JSON 或不認得的值回到預設", () => {
+    localStorage.setItem(STORAGE_KEY, "{oops");
+    expect(loadSettings()).toEqual(defaultSettings);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5 }));
+    expect(loadSettings()).toEqual(defaultSettings);
+  });
+});

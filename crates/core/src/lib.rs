@@ -1,4 +1,4 @@
-//! # datasplit-core
+//! # rustsplitter-core
 //!
 //! 資料分隔工具的核心邏輯，不依賴任何 UI：
 //!

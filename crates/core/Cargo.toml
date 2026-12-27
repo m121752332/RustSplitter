@@ -1,5 +1,5 @@
 [package]
-name = "datasplit-core"
+name = "rustsplitter-core"
 description = "資料分隔工具核心：切分、清理、去重、組 SQL 條件"
 version.workspace = true
 edition.workspace = true

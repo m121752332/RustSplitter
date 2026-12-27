@@ -2,7 +2,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn run(args: &[&str], stdin: &str) -> (bool, String, String) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_datasplit"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_rustsplitter"))
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

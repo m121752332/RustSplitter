@@ -1,16 +1,16 @@
-//! 命令列版：`datasplit [選項] < input.txt`
+//! 命令列版：`rustsplitter [選項] < input.txt`
 //!
 //! 用途：驗證核心行為、批次處理、在 4GL / shell 腳本裡呼叫。
 
 use std::io::{self, Read};
 use std::process::ExitCode;
 
-use datasplit_core::{Delimiter, ProcessOptions, process};
+use rustsplitter_core::{Delimiter, ProcessOptions, process};
 
 const HELP: &str = "\
-datasplit — 把貼上的資料切開、去重，產生 SQL IN 條件
+rustsplitter — 把貼上的資料切開、去重，產生 SQL IN 條件
 
-用法: datasplit [選項] < 檔案
+用法: rustsplitter [選項] < 檔案
 
 選項:
   -c, --column <名稱>     SQL 欄位名稱（預設 ima01）

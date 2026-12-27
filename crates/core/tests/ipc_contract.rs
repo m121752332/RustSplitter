@@ -1,6 +1,6 @@
 //! 前端（Tauri IPC）看到的 JSON 形狀。改到這裡代表前端 TypeScript 型別也要跟著改。
 
-use datasplit_core::{ProcessOptions, process};
+use rustsplitter_core::{ProcessOptions, process};
 use serde_json::json;
 
 #[test]

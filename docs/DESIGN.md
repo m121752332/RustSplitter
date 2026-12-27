@@ -1,4 +1,4 @@
-# DataSplit-rs 設計文件（v0.1 草案）
+# RustSplitter 設計文件（v0.1 草案）
 
 > Rust 版「資料分隔工具」。功能以現有 DataSplitter（ExcelPasteTool，C#/Avalonia）為藍本。
 
@@ -43,7 +43,7 @@
              │ 直接 crate 相依
 ┌────────────▼──────────┐   ┌────────────────────┐
 │ crates/core            │◄──│ crates/cli          │
-│  delimiter  split      │   │ datasplit < in.txt  │
+│  delimiter  split      │   │ rustsplitter < in.txt  │
 │  clean      sql        │   └────────────────────┘
 │  process()（唯一入口）  │
 └────────────────────────┘
@@ -103,7 +103,7 @@ Tauri 版本：2.13.x（3.0 仍是 alpha，不採用）。
 ## 7. 目錄
 
 ```
-datasplit-rs/
+RustSplitter/
 ├─ Cargo.toml            workspace（core、cli）
 ├─ crates/core/          核心 + 單元/契約測試
 ├─ crates/cli/           命令列版 + 整合測試

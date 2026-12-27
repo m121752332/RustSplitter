@@ -1,5 +1,5 @@
 [package]
-name = "datasplit-cli"
+name = "rustsplitter-cli"
 description = "資料分隔工具命令列版（由 stdin 讀入，輸出 SQL 條件）"
 version.workspace = true
 edition.workspace = true
@@ -7,8 +7,8 @@ license.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "datasplit"
+name = "rustsplitter"
 path = "src/main.rs"
 
 [dependencies]
-datasplit-core = { path = "../core" }
+rustsplitter-core = { path = "../core" }

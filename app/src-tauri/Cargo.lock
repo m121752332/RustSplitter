@@ -529,25 +529,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "datasplit-app"
-version = "0.1.0"
-dependencies = [
- "datasplit-core",
- "serde",
- "tauri",
- "tauri-build",
- "tauri-plugin-clipboard-manager",
-]
-
-[[package]]
-name = "datasplit-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.24",
-]
-
-[[package]]
 name = "dbus"
 version = "0.9.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2522,6 +2503,25 @@ dependencies = [
  "libc",
  "linux-raw-sys",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "rustsplitter-app"
+version = "0.1.0"
+dependencies = [
+ "rustsplitter-core",
+ "serde",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-clipboard-manager",
+]
+
+[[package]]
+name = "rustsplitter-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
