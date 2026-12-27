@@ -32,7 +32,7 @@
 
 ```
 ┌──────────── app/（Tauri 2 殼） ─────────────┐
-│  前端 Svelte 5 + TypeScript + Vite           │
+│  前端 React 19 + TypeScript + Vite           │
 │   ├ 貼上區 / 選項面板 / 結果清單 / SQL 區     │
 │   └ invoke("process", {input, options})      │
 │            │  JSON（camelCase）               │
@@ -79,8 +79,8 @@
 
 | 方案 | 優點 | 缺點 | 結論 |
 |---|---|---|---|
-| **Tauri 2 + Svelte 5**（建議） | 安裝檔約 5~10MB、記憶體低；Svelte 語法接近 HTML，表單型工具最省程式碼；官方外掛有剪貼簿、托盤、單一實例、自動更新 | 需要 Node 工具鏈；Linux 依賴 webkit2gtk | ✅ |
-| Tauri 2 + React | 生態最大 | 樣板多、套件重，對單頁工具過度 | 備案 |
+| Tauri 2 + Svelte 5 | 安裝檔約 5~10MB、記憶體低；Svelte 語法接近 HTML，表單型工具最省程式碼；官方外掛有剪貼簿、托盤、單一實例、自動更新 | 需要 Node 工具鏈；元件生態比 React 小 | 備案 |
+| **Tauri 2 + React**（已選定） | 生態最大：TanStack Table/Virtual、i18n 現成 | 樣板較多、套件較重；Linux 依賴 webkit2gtk | ✅ |
 | Slint / egui / iced（純 Rust） | 單一執行檔、無 WebView | DataGrid、多語系、主題要自己做；IME 與中文排版較弱 | 不建議 |
 | Dioxus | 全 Rust、類 React | 桌面版仍走 WebView，生態較小 | 觀察 |
 
@@ -93,7 +93,8 @@ Tauri 版本：2.13.x（3.0 仍是 alpha，不採用）。
 | 單元 | `cargo test`（core 內 `#[cfg(test)]`） | 偵測規則、引號、去重、SQL 跳脫、拆組邊界 | 每次 push，三平台 CI |
 | 契約 | `crates/core/tests/ipc_contract.rs` | JSON 形狀（camelCase、預設值），前端型別的依據 | 同上 |
 | CLI | `crates/cli/tests/cli.rs` | 真的執行 binary、stdin/stdout/exit code | 同上 |
-| 前端 | Vitest + @testing-library/svelte | 元件與狀態（mock `invoke`） | v0.2 |
+| 前端（11） | Vitest + @testing-library/react | 貼上、選項、複製、錯誤、競態（mock `invoke`） | CI |
+| Tauri 指令（2） | `app/src-tauri` cargo test | command 轉接與錯誤字串 | CI（Ubuntu） |
 | E2E | WebdriverIO + tauri-driver | 真實視窗貼上 → 複製 | Windows 本機 / 夜間 |
 | 屬性測試（選配） | proptest | 任意字串不 panic、去重後無重複 | v0.2 |
 
@@ -106,14 +107,14 @@ datasplit-rs/
 ├─ Cargo.toml            workspace（core、cli）
 ├─ crates/core/          核心 + 單元/契約測試
 ├─ crates/cli/           命令列版 + 整合測試
-├─ app/                  Tauri 2 + Svelte（v0.1 第二階段）
+├─ app/                  Tauri 2 + React 桌面版（src/ 前端、src-tauri/ 殼）
 ├─ docs/DESIGN.md
 └─ .github/workflows/ci.yml
 ```
 
 ## 8. 里程碑
 
-1. ✅ core + CLI + 測試（本次骨架，37 個測試通過）
-2. Tauri 殼 + Svelte 畫面（貼上、選項、結果、複製）
+1. ✅ core + CLI + 測試（37 個測試通過）
+2. ✅ Tauri 殼 + React 畫面（貼上、選項、結果、複製；前端 11 + Tauri 2 個測試）
 3. 設定儲存、主題、多語系
 4. 打包（MSI/NSIS、dmg、AppImage）+ GitHub Release 自動更新
