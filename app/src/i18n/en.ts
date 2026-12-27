@@ -72,6 +72,7 @@ export const en: Dictionary = {
   "help.keys.settings": "Open settings",
   "help.keys.tools": "Back to tools",
   "help.about.title": "About",
+  "tour.title": "Quick tour",
   "tour.skip": "Skip",
   "tour.next": "Next",
   "tour.prev": "Back",

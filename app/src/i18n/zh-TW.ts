@@ -77,6 +77,7 @@ export const zhTW = {
   "help.keys.tools": "回到工具",
   "help.about.title": "關於",
 
+  "tour.title": "使用導覽",
   "tour.skip": "略過",
   "tour.next": "下一步",
   "tour.prev": "上一步",

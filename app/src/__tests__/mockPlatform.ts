@@ -1,0 +1,17 @@
+// platform 模組的假實作。獨立成檔，避免 vi.mock 工廠載入 App 造成循環相依。
+import { vi } from "vitest";
+
+export const platform = {
+  GITHUB_URL: "https://github.com/m121752332/RustSplitter",
+  getAppVersion: vi.fn(async () => "0.1.0"),
+  openExternal: vi.fn(async (_url: string) => {}),
+  checkForUpdate: vi.fn(async (): Promise<unknown> => null),
+  relaunchApp: vi.fn(async () => {}),
+  copyText: vi.fn(async (_text: string) => {}),
+};
+
+export function resetPlatform() {
+  for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
+  platform.getAppVersion.mockImplementation(async () => "0.1.0");
+  platform.checkForUpdate.mockImplementation(async () => null);
+}

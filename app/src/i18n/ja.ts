@@ -72,6 +72,7 @@ export const ja: Dictionary = {
   "help.keys.settings": "設定を開く",
   "help.keys.tools": "ツールに戻る",
   "help.about.title": "情報",
+  "tour.title": "使い方ガイド",
   "tour.skip": "スキップ",
   "tour.next": "次へ",
   "tour.prev": "戻る",

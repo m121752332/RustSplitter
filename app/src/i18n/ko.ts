@@ -72,6 +72,7 @@ export const ko: Dictionary = {
   "help.keys.settings": "설정 열기",
   "help.keys.tools": "도구로 돌아가기",
   "help.about.title": "정보",
+  "tour.title": "사용 안내",
   "tour.skip": "건너뛰기",
   "tour.next": "다음",
   "tour.prev": "이전",

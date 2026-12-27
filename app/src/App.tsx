@@ -1,153 +1,115 @@
-import { useEffect, useRef, useState } from "react";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import {
-  defaultOptions,
-  processText,
-  type Delimiter,
-  type DelimiterKind,
-  type ProcessOptions,
-  type ProcessResult,
-} from "./api";
+import { useCallback, useEffect, useState } from "react";
+import Tour from "./components/Tour";
+import UpdateBanner from "./components/UpdateBanner";
+import { checkForUpdate, type AvailableUpdate } from "./platform";
+import { SettingsProvider, useSettings } from "./state";
+import HelpView from "./views/HelpView";
+import SettingsView from "./views/SettingsView";
+import ToolView from "./views/ToolView";
+import "./themes.css";
 import "./App.css";
 
-const DELIMITERS: { kind: DelimiterKind; label: string }[] = [
-  { kind: "auto", label: "自動偵測" },
-  { kind: "newline", label: "換行" },
-  { kind: "tab", label: "Tab" },
-  { kind: "comma", label: "逗號 ," },
-  { kind: "semicolon", label: "分號 ;" },
-  { kind: "pipe", label: "直線 |" },
-  { kind: "whitespace", label: "空白" },
-  { kind: "custom", label: "自訂…" },
-];
+type View = "tools" | "settings" | "help";
 
-function toDelimiter(kind: DelimiterKind, custom: string): Delimiter {
-  return kind === "custom" ? { kind, value: custom } : { kind };
+export interface AppProps {
+  debounceMs?: number;
+  /** 測試用：固定「今天」以驗證季節主題。 */
+  now?: Date;
 }
 
-export default function App({ debounceMs = 150 }: { debounceMs?: number }) {
-  const [input, setInput] = useState("");
-  const [kind, setKind] = useState<DelimiterKind>("auto");
-  const [custom, setCustom] = useState("");
-  const [column, setColumn] = useState(defaultOptions.sql.column);
-  const [unquote, setUnquote] = useState(defaultOptions.sql.unquoteNumbers);
-  const [ignoreCase, setIgnoreCase] = useState(defaultOptions.clean.ignoreCase);
-  const [result, setResult] = useState<ProcessResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const requestId = useRef(0);
+export default function App({ debounceMs = 150, now }: AppProps) {
+  const [today] = useState(() => now ?? new Date());
+  return (
+    <SettingsProvider now={today}>
+      <Shell debounceMs={debounceMs} />
+    </SettingsProvider>
+  );
+}
+
+function Shell({ debounceMs }: { debounceMs: number }) {
+  const { settings, update, t } = useSettings();
+  const [view, setView] = useState<View>("tools");
+  const [showTour, setShowTour] = useState(!settings.tourDone);
+  const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
+
+  // 啟動時檢查一次；失敗（離線等）不打擾使用者。
+  useEffect(() => {
+    if (!settings.checkUpdatesOnStartup) return;
+    let alive = true;
+    checkForUpdate().then(
+      (u) => alive && u && setPendingUpdate(u),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+    // 只在啟動時跑
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const closeTour = useCallback(() => {
+    setShowTour(false);
+    update({ tourDone: true });
+  }, [update]);
 
   useEffect(() => {
-    if (!input.trim()) {
-      setResult(null);
-      setError(null);
-      return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "F1") {
+        e.preventDefault();
+        setView("help");
+      } else if (e.key === "," && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setView("settings");
+      } else if (e.key === "Escape") {
+        if (showTour) closeTour();
+        else setView("tools");
+      }
     }
-    const options: ProcessOptions = {
-      delimiter: toDelimiter(kind, custom),
-      clean: { ...defaultOptions.clean, ignoreCase },
-      sql: { ...defaultOptions.sql, column, unquoteNumbers: unquote },
-    };
-    const id = ++requestId.current;
-    const timer = setTimeout(() => {
-      processText(input, options).then(
-        (r) => {
-          if (id !== requestId.current) return;
-          setResult(r);
-          setError(null);
-        },
-        (e: Error) => {
-          if (id !== requestId.current) return;
-          setResult(null);
-          setError(e.message);
-        },
-      );
-    }, debounceMs);
-    return () => clearTimeout(timer);
-  }, [input, kind, custom, column, unquote, ignoreCase, debounceMs]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showTour, closeTour]);
 
-  useEffect(() => setCopied(false), [result]);
+  const replayTour = useCallback(() => {
+    setView("tools");
+    setShowTour(true);
+  }, []);
 
-  async function copySql() {
-    if (!result?.sql) return;
-    await writeText(result.sql);
-    setCopied(true);
-  }
+  const manualCheck = useCallback(async () => {
+    const u = await checkForUpdate();
+    if (u) setPendingUpdate(u);
+    return u ? "found" : "none";
+  }, []) as () => Promise<"none" | "found">;
+
+  const navItems: { id: View; icon: string; label: string }[] = [
+    { id: "tools", icon: "✂", label: t("nav.tools") },
+    { id: "settings", icon: "⚙", label: t("nav.settings") },
+    { id: "help", icon: "?", label: t("nav.help") },
+  ];
 
   return (
-    <main className="app">
-      <section className="left">
-        <label htmlFor="input">貼上資料</label>
-        <textarea
-          id="input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="從 Excel 或 ERP 複製後貼上"
-          spellCheck={false}
-        />
-        {result && (
-          <p className="stats">
-            輸出 {result.items.length} 筆（原始 {result.rawCount} 筆）
-          </p>
-        )}
-        {result && result.duplicates.length > 0 && (
-          <ul className="dups" aria-label="重複項">
-            {result.duplicates.map((d) => (
-              <li key={d.value}>
-                {d.value} × {d.count}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="right">
-        <fieldset className="options">
-          <label>
-            分隔符號
-            <select value={kind} onChange={(e) => setKind(e.target.value as DelimiterKind)}>
-              {DELIMITERS.map((d) => (
-                <option key={d.kind} value={d.kind}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {kind === "custom" && (
-            <label>
-              自訂分隔
-              <input value={custom} onChange={(e) => setCustom(e.target.value)} />
-            </label>
-          )}
-          <label>
-            欄位名稱
-            <input value={column} onChange={(e) => setColumn(e.target.value)} spellCheck={false} />
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={unquote} onChange={(e) => setUnquote(e.target.checked)} />
-            數字不加引號
-          </label>
-          <label className="check">
-            <input type="checkbox" checked={ignoreCase} onChange={(e) => setIgnoreCase(e.target.checked)} />
-            去重忽略大小寫
-          </label>
-        </fieldset>
-
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-
-        <label htmlFor="sql">SQL 條件</label>
-        <textarea id="sql" readOnly value={result?.sql ?? ""} spellCheck={false} />
-        <div className="actions">
-          <button type="button" onClick={copySql} disabled={!result?.sql}>
-            複製 SQL
+    <div className="shell">
+      <nav className="sidebar" data-tour="nav">
+        {navItems.map((n) => (
+          <button
+            key={n.id}
+            type="button"
+            aria-label={n.label}
+            title={n.label}
+            aria-current={view === n.id ? "page" : undefined}
+            onClick={() => setView(n.id)}
+          >
+            <span aria-hidden>{n.icon}</span>
+            <small aria-hidden>{n.label}</small>
           </button>
-          {copied && <span className="copied">已複製</span>}
-        </div>
-      </section>
-    </main>
+        ))}
+      </nav>
+      <main className="content">
+        {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
+        {view === "tools" && <ToolView debounceMs={debounceMs} />}
+        {view === "settings" && <SettingsView onReplayTour={replayTour} onCheckUpdate={manualCheck} />}
+        {view === "help" && <HelpView />}
+      </main>
+      {showTour && view === "tools" && <Tour onClose={closeTour} />}
+    </div>
   );
 }

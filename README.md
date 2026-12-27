@@ -24,6 +24,19 @@ npm run tauri build    # 打包安裝檔
 cd src-tauri && cargo test   # Tauri 指令測試
 ```
 
+## 功能
+
+- 貼上自動判斷分隔、去重、產生 SQL `IN` 條件（超過 1000 筆自動拆 OR）
+- 五種語系（繁中、簡中、英、日、韓），六套主題（含 12 月限定的紅白聖誕）
+- 設定頁分群、首次使用導覽、內建說明（F1）
+- 自動更新（GitHub Releases）
+
+## 發版
+
+1. `npx tauri signer generate -w ~/.tauri/rustsplitter.key` 產生金鑰，公鑰貼到 `app/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。
+2. repo Settings › Secrets 加上 `TAURI_SIGNING_PRIVATE_KEY`（私鑰內容）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。
+3. 推送 `v0.1.0` 這類標籤，`release.yml` 會打包三平台並建立 Release。
+
 圖示目前是佔位用的純色方塊，換成正式圖示：`npx tauri icon <1024x1024.png>`。
 
 設計說明見 [docs/DESIGN.md](docs/DESIGN.md)。

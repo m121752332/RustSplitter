@@ -72,6 +72,7 @@ export const zhCN: Dictionary = {
   "help.keys.settings": "打开设置",
   "help.keys.tools": "回到工具",
   "help.about.title": "关于",
+  "tour.title": "使用导览",
   "tour.skip": "跳过",
   "tour.next": "下一步",
   "tour.prev": "上一步",

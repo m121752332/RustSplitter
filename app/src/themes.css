@@ -1,0 +1,77 @@
+/* 主題調色盤：每個主題只定義變數，版面樣式在 App.css。 */
+:root,
+[data-theme="light"] {
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --ink: #1f2328;
+  --mute: #59636e;
+  --line: #d1d9e0;
+  --accent: #0969da;
+  --accent-ink: #ffffff;
+  --danger: #d1242f;
+  --sidebar: #eef1f4;
+  --banner: #ddf4ff;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --ink: #e6edf3;
+  --mute: #9198a1;
+  --line: #30363d;
+  --accent: #4493f8;
+  --accent-ink: #ffffff;
+  --danger: #f85149;
+  --sidebar: #010409;
+  --banner: #121d2f;
+}
+
+[data-theme="tiffany"] {
+  --bg: #f0fbfa;
+  --panel: #ffffff;
+  --ink: #12343b;
+  --mute: #4c6f73;
+  --line: #b5e4e0;
+  --accent: #0a8f8a;
+  --accent-ink: #ffffff;
+  --danger: #c2410c;
+  --sidebar: #81d8d0;
+  --banner: #d4f3f0;
+}
+
+[data-theme="rainbow"] {
+  --bg: #fffdf7;
+  --panel: #ffffff;
+  --ink: #2b2140;
+  --mute: #6b5e80;
+  --line: #e7dcf5;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --danger: #dc2626;
+  --sidebar: linear-gradient(180deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #a46bff);
+  --banner: #f3e8ff;
+}
+
+[data-theme="christmas"] {
+  --bg: #fffafa;
+  --panel: #ffffff;
+  --ink: #3b0d0d;
+  --mute: #7a4a4a;
+  --line: #f1caca;
+  --accent: #c8102e;
+  --accent-ink: #ffffff;
+  --danger: #9b0a1f;
+  --sidebar: #c8102e;
+  --banner: #e9f7ef;
+}
+
+[data-theme="tiffany"] .sidebar,
+[data-theme="rainbow"] .sidebar,
+[data-theme="christmas"] .sidebar {
+  --ink: #ffffff;
+  --mute: rgba(255, 255, 255, 0.85);
+}
+[data-theme="tiffany"] .sidebar {
+  --ink: #0b3d3a;
+  --mute: #0b3d3a;
+}
