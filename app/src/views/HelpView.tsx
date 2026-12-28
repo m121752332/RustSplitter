@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { getAppVersion, GITHUB_URL, openExternal } from "../platform";
+import { getAppVersion } from "../platform";
 import { useSettings } from "../state";
 
 const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 
 /** 內建說明：內容在語系檔，跟著語言切換，離線也能看。 */
-export default function HelpView() {
+export default function HelpView({ onOpenGitHub }: { onOpenGitHub: () => void }) {
   const { t } = useSettings();
   const [version, setVersion] = useState("");
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function HelpView() {
         <p>
           {t("app.name")} <code>{version && `v${version}`}</code>
         </p>
-        <button type="button" className="link" onClick={() => openExternal(GITHUB_URL)}>
+        <button type="button" className="link" onClick={onOpenGitHub}>
           {t("settings.github")}
         </button>
       </section>

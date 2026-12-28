@@ -1,15 +1,21 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "主視窗權限：讀寫剪貼簿文字、開啟外部連結、檢查更新與重新啟動",
-  "windows": [
+  "description": "主畫面權限：讀寫剪貼簿文字、開啟外部連結、檢查更新與重新啟動。用 webviews 而非 windows，內建瀏覽器的網頁才不會一起取得權限",
+  "webviews": [
     "main"
   ],
   "permissions": [
     "core:default",
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-read-text",
-    "opener:allow-open-url",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "http://*" }
+      ]
+    },
     "updater:default",
     "process:allow-restart"
   ]

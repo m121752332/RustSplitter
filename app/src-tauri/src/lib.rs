@@ -1,3 +1,4 @@
+mod browser;
 mod commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -16,7 +17,12 @@ pub fn run() {
             commands::paste_text,
             commands::append_text,
             commands::split_text,
-            commands::build_sql
+            commands::build_sql,
+            browser::browser_open,
+            browser::browser_set_bounds,
+            browser::browser_action,
+            browser::browser_url,
+            browser::browser_close
         ])
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");

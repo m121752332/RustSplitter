@@ -177,7 +177,7 @@ RustSplitter/
 ### 9.6 說明頁
 
 - 內容放在語系檔，跟著語言切換，不連網也能看。章節有快速上手、分隔規則、SQL 規則、快捷鍵、關於（版本與 GitHub）。
-- 外部連結用 `tauri-plugin-opener` 交給系統瀏覽器開啟。
+- GitHub 連結在程式內的瀏覽器開啟（見 9.10）。
 
 ### 9.7 自動更新
 
@@ -190,7 +190,10 @@ RustSplitter/
 
 ### 9.8 權限（capabilities）
 
-只開放 `clipboard-manager:allow-write-text`、`opener:allow-open-url`、`updater:default`、`process:allow-restart`。
+只開放 `clipboard-manager` 的讀寫文字、`opener:allow-open-url`（限 `http`、`https`）、`updater:default`、`process:allow-restart`。
+
+- `opener:allow-open-url` 一定要附上允許的網址，只寫權限名稱會擋下所有網址。
+- 授權對象寫 `webviews: ["main"]`，不寫 `windows`。內建瀏覽器的網頁和主畫面在同一個視窗，用 `windows` 會一起授權。
 
 ### 9.9 測試
 
@@ -199,6 +202,15 @@ RustSplitter/
 | App.test.tsx | 9 | 貼上、選項、複製、錯誤、競態、設定初始值 |
 | settings / i18n / theme | 15 | 存讀與驗證、五語系鍵一致、聖誕月份 |
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
-| help.test.tsx | 3 | F1、版本、外部連結、多語 |
+| help.test.tsx | 3 | F1、版本、GitHub 連結、多語 |
+| github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |
 | tour.test.tsx | 6 | 首次顯示、上一步／下一步、略過、Esc、重播 |
 | update.test.tsx | 6 | 啟動檢查、安裝後重新啟動、稍後、離線、手動檢查 |
+
+### 9.10 內建瀏覽器
+
+- 版面參考 UniGetUI：嵌在主視窗，左邊是上一頁、下一頁、首頁、重新整理，右邊是「用瀏覽器開啟」，載入時顯示進度條。
+- GitHub 禁止被 iframe 內嵌（`X-Frame-Options: deny`），所以工具列由 React 畫，網頁是 Rust 端疊上去的子 WebView（`app/src-tauri/src/browser.rs`）。前端量好位置再傳給 Rust，版面改變時同步更新。
+- 需要 Tauri 的 `unstable` 功能（多 WebView），升級 Tauri 時要重測這一頁。
+- 離開頁面就關閉子 WebView，釋放記憶體。要求開新視窗的連結交給系統瀏覽器。
+- 建立失敗時改顯示說明和「用瀏覽器開啟」按鈕。

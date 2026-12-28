@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
-import { getAppVersion, GITHUB_URL, openExternal } from "../platform";
+import { getAppVersion } from "../platform";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
 
@@ -12,6 +12,7 @@ const ICONS: Record<SettingsCategory, string> = { general: "⚙", data: "✂", s
 export interface SettingsViewProps {
   initialCategory?: SettingsCategory | null;
   onReplayTour: () => void;
+  onOpenGitHub: () => void;
   onCheckUpdate: () => Promise<"none" | "found">;
 }
 
@@ -173,7 +174,7 @@ function Sql() {
   );
 }
 
-function About({ onReplayTour, onCheckUpdate }: SettingsViewProps) {
+function About({ onReplayTour, onCheckUpdate, onOpenGitHub }: SettingsViewProps) {
   const { reset, t } = useSettings();
   const [version, setVersion] = useState("");
   const [status, setStatus] = useState<string | null>(null);
@@ -206,7 +207,7 @@ function About({ onReplayTour, onCheckUpdate }: SettingsViewProps) {
           {status && <span className="muted">{status}</span>}
         </div>
         <div className="row">
-          <button type="button" className="link" onClick={() => openExternal(GITHUB_URL)}>
+          <button type="button" className="link" onClick={onOpenGitHub}>
             {t("settings.github")}
           </button>
         </div>

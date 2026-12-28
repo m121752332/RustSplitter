@@ -21,12 +21,13 @@ describe("說明頁", () => {
     expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
   });
 
-  it("GitHub 連結用系統瀏覽器開啟", async () => {
+  it("GitHub 連結開啟內建瀏覽器", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "說明" }));
     await user.click(screen.getByRole("button", { name: "GitHub 專案頁" }));
-    expect(platform.openExternal).toHaveBeenCalledWith("https://github.com/m121752332/RustSplitter");
+    expect(platform.browser.open).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("region", { name: "GitHub" })).toBeInTheDocument();
   });
 
   it("說明跟著語言切換", async () => {

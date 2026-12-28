@@ -5,6 +5,14 @@ export const platform = {
   GITHUB_URL: "https://github.com/m121752332/RustSplitter",
   getAppVersion: vi.fn(async () => "0.1.0"),
   openExternal: vi.fn(async (_url: string) => {}),
+  browser: {
+    open: vi.fn(async (_bounds: unknown) => {}),
+    setBounds: vi.fn(async (_bounds: unknown) => {}),
+    act: vi.fn(async (_action: string) => {}),
+    currentUrl: vi.fn(async () => "https://github.com/m121752332/RustSplitter/issues"),
+    close: vi.fn(async () => {}),
+    onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
+  },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
   copyText: vi.fn(async (_text: string) => {}),
@@ -13,6 +21,9 @@ export const platform = {
 
 export function resetPlatform() {
   for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
+  for (const fn of Object.values(platform.browser)) fn.mockClear();
+  platform.browser.open.mockImplementation(async () => {});
+  platform.openExternal.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");
   platform.checkForUpdate.mockImplementation(async () => null);
   platform.readText.mockImplementation(async () => "");
