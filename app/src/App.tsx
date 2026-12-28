@@ -5,14 +5,15 @@ import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
 import { checkForUpdate, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
+import AboutView from "./views/AboutView";
 import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
-import SettingsView, { type SettingsCategory } from "./views/SettingsView";
+import SettingsView from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
 
-type View = "tools" | "settings" | "help" | "github";
+type View = "tools" | "settings" | "help" | "github" | "about";
 
 export interface AppProps {
   debounceMs?: number;
@@ -34,13 +35,8 @@ export default function App({ debounceMs = 150, now }: AppProps) {
 function Shell({ debounceMs }: { debounceMs: number }) {
   const { settings, update, t } = useSettings();
   const [view, setView] = useState<View>("tools");
-  const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
   const [collapsed, setCollapsed] = useState(true);
-  const go = (v: View, category: SettingsCategory | null = null) => {
-    setSettingsCategory(category);
-    setView(v);
-  };
-  const openGitHub = () => go("github");
+  const openGitHub = () => setView("github");
   const [showTour, setShowTour] = useState(!settings.tourDone);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
 
@@ -71,7 +67,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         setView("help");
       } else if (e.key === "," && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        go("settings");
+        setView("settings");
       } else if (e.key === "Escape") {
         if (showTour) closeTour();
         else setView("tools");
@@ -96,6 +92,8 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     { id: "tools", icon: "database", label: t("nav.tools") },
     { id: "settings", icon: "settings", label: t("nav.settings") },
     { id: "help", icon: "book", label: t("nav.help") },
+    { id: "github", icon: "github", label: t("nav.github") },
+    { id: "about", icon: "info", label: t("nav.about") },
   ];
 
   return (
@@ -117,7 +115,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             aria-label={n.label}
             title={n.label}
             aria-current={view === n.id ? "page" : undefined}
-            onClick={() => go(n.id)}
+            onClick={() => setView(n.id)}
           >
             <Icon name={n.icon} size={20} />
             <span className="nav-label" aria-hidden>
@@ -125,33 +123,21 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             </span>
           </button>
         ))}
-        <button type="button" aria-label={t("nav.github")} title={t("nav.github")} aria-current={view === "github" ? "page" : undefined} onClick={openGitHub}>
-          <Icon name="github" size={20} />
-          <span className="nav-label" aria-hidden>
-            {t("nav.github")}
-          </span>
-        </button>
-        <button type="button" aria-label={t("nav.about")} title={t("nav.about")} onClick={() => go("settings", "about")}>
-          <Icon name="info" size={20} />
-          <span className="nav-label" aria-hidden>
-            {t("nav.about")}
-          </span>
-        </button>
       </nav>
       <main className="content">
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {view === "tools" && <ToolView debounceMs={debounceMs} onStartTour={replayTour} />}
-        {view === "settings" && (
-          <SettingsView
-            key={settingsCategory ?? "home"}
-            initialCategory={settingsCategory}
-            onReplayTour={replayTour}
+        {view === "settings" && <SettingsView />}
+        {view === "help" && <HelpView onOpenGitHub={openGitHub} />}
+        {view === "github" && <GitHubView />}
+        {view === "about" && (
+          <AboutView
+            availableVersion={pendingUpdate?.version}
             onCheckUpdate={manualCheck}
+            onReplayTour={replayTour}
             onOpenGitHub={openGitHub}
           />
         )}
-        {view === "help" && <HelpView onOpenGitHub={openGitHub} />}
-        {view === "github" && <GitHubView />}
       </main>
       {showTour && view === "tools" && <Tour onClose={closeTour} />}
     </div>

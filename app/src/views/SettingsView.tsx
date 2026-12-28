@@ -1,26 +1,18 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
 import { useToasts } from "../components/Toasts";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
-import { getAppVersion } from "../platform";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
 
-export type SettingsCategory = "general" | "data" | "sql" | "about";
-const CATEGORIES: SettingsCategory[] = ["general", "data", "sql", "about"];
-const ICONS: Record<SettingsCategory, string> = { general: "⚙", data: "✂", sql: "⌗", about: "ℹ" };
-
-export interface SettingsViewProps {
-  initialCategory?: SettingsCategory | null;
-  onReplayTour: () => void;
-  onOpenGitHub: () => void;
-  onCheckUpdate: () => Promise<"none" | "found">;
-}
+type SettingsCategory = "general" | "data" | "sql";
+const CATEGORIES: SettingsCategory[] = ["general", "data", "sql"];
+const ICONS: Record<SettingsCategory, string> = { general: "⚙", data: "✂", sql: "⌗" };
 
 /** 設定頁：首頁（分類卡片）→ 分類頁（分組）兩層，對應 DataSplitter 的分群設計。 */
-export default function SettingsView(props: SettingsViewProps) {
+export default function SettingsView() {
   const { t } = useSettings();
-  const [category, setCategory] = useState<SettingsCategory | null>(props.initialCategory ?? null);
+  const [category, setCategory] = useState<SettingsCategory | null>(null);
 
   if (!category) {
     return (
@@ -53,7 +45,6 @@ export default function SettingsView(props: SettingsViewProps) {
       {category === "general" && <General />}
       {category === "data" && <Data />}
       {category === "sql" && <Sql />}
-      {category === "about" && <About {...props} />}
     </div>
   );
 }
@@ -86,7 +77,8 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 function General() {
-  const { settings, update, t, now } = useSettings();
+  const { settings, update, reset, t, now } = useSettings();
+  const toasts = useToasts();
   return (
     <>
       <Group title={t("settings.group.appearance")}>
@@ -115,6 +107,13 @@ function General() {
           checked={settings.checkUpdatesOnStartup}
           onChange={(v) => update({ checkUpdatesOnStartup: v })}
         />
+      </Group>
+      <Group title={t("settings.group.reset")}>
+        <div className="row">
+          <button type="button" className="danger" onClick={() => (reset(), toasts.show(t("toast.reset"), "info"))}>
+            {t("settings.reset")}
+          </button>
+        </div>
       </Group>
     </>
   );
@@ -170,59 +169,6 @@ function Sql() {
         <Row label={t("settings.chunkSize")}>
           <NumberInput value={settings.chunkSize} min={1} max={1000} onChange={(v) => update({ chunkSize: v })} />
         </Row>
-      </Group>
-    </>
-  );
-}
-
-function About({ onReplayTour, onCheckUpdate, onOpenGitHub }: SettingsViewProps) {
-  const { reset, t } = useSettings();
-  const toasts = useToasts();
-  const [version, setVersion] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
-
-  useEffect(() => {
-    getAppVersion().then(setVersion, () => setVersion("?"));
-  }, []);
-
-  async function check() {
-    setStatus(t("update.checking"));
-    try {
-      const r = await onCheckUpdate();
-      setStatus(r === "none" ? t("update.upToDate") : null);
-    } catch (e) {
-      setStatus(t("update.failed", { message: e instanceof Error ? e.message : String(e) }));
-    }
-  }
-
-  return (
-    <>
-      <Group title={t("settings.group.version")}>
-        <div className="row">
-          <span>{t("settings.version")}</span>
-          <code>{version && `v${version}`}</code>
-        </div>
-        <div className="row">
-          <button type="button" onClick={check}>
-            {t("settings.checkNow")}
-          </button>
-          {status && <span className="muted">{status}</span>}
-        </div>
-        <div className="row">
-          <button type="button" className="link" onClick={onOpenGitHub}>
-            {t("settings.github")}
-          </button>
-        </div>
-      </Group>
-      <Group title={t("settings.group.guide")}>
-        <div className="row">
-          <button type="button" onClick={onReplayTour}>
-            {t("settings.replayTour")}
-          </button>
-          <button type="button" className="danger" onClick={() => (reset(), toasts.show(t("toast.reset"), "info"))}>
-            {t("settings.reset")}
-          </button>
-        </div>
       </Group>
     </>
   );

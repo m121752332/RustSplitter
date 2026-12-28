@@ -18,6 +18,9 @@
   --head: #f6f8fa;
   --row-alt: #f6f8fa;
   --banner: #ddf4ff;
+  --hero: #0c2f4a;
+  --hero-accent: #7fdcf0;
+  --tech: #1f883d;
 }
 
 [data-theme="dark"] {
@@ -38,6 +41,9 @@
   --head: #151b23;
   --row-alt: #151b23;
   --banner: #121d2f;
+  --hero: #0c2f4a;
+  --hero-accent: #7fdcf0;
+  --tech: #238636;
 }
 
 [data-theme="tiffany"] {
@@ -58,6 +64,9 @@
   --head: #e3f6f4;
   --row-alt: #f3fbfa;
   --banner: #d4f3f0;
+  --hero: #0b4f52;
+  --hero-accent: #9ff0e6;
+  --tech: #0b6b8f;
 }
 
 [data-theme="rainbow"] {
@@ -78,6 +87,9 @@
   --head: #f5edff;
   --row-alt: #faf6ff;
   --banner: #f3e8ff;
+  --hero: #3b1d7a;
+  --hero-accent: #dcc8ff;
+  --tech: #16a34a;
 }
 
 [data-theme="christmas"] {
@@ -98,4 +110,7 @@
   --head: #fdecec;
   --row-alt: #fff7f7;
   --banner: #e9f7ef;
+  --hero: #7d0d20;
+  --hero-accent: #ffd9c9;
+  --tech: #1f7a4d;
 }

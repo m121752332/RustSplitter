@@ -151,6 +151,34 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 .tour p { margin: 4px 0 12px; }
 [data-tour-active="true"] { position: relative; z-index: 11; outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; background: var(--panel); }
 
+/* ===== 關於 ===== */
+.about { flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.hero { display: flex; flex-direction: column; align-items: center; padding: 24px 20px; border-radius: 12px; background: var(--hero); color: #fff; text-align: center; }
+.hero img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+.hero h1 { margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 800; }
+.hero p { margin: 2px 0 0; font-size: 15px; line-height: 24px; color: color-mix(in srgb, #fff 86%, var(--hero)); }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.hero button { min-height: 36px; gap: 8px; padding: 0 16px; font-weight: 700; background: transparent; border-color: color-mix(in srgb, #fff 50%, var(--hero)); color: #fff; }
+.hero button:hover:not(:disabled) { border-color: #fff; }
+.hero button.version { background: var(--hero-accent); border-color: var(--hero-accent); color: color-mix(in srgb, var(--hero) 70%, #000); }
+.hero button.version:disabled { opacity: .75; }
+.hero .about-error { margin-top: 10px; font-size: 13px; color: #fff; overflow-wrap: anywhere; }
+.about-cards { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.about-card { --tint: var(--accent); min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; border: 1px solid color-mix(in srgb, var(--tint) 45%, var(--panel)); border-radius: 10px; background: color-mix(in srgb, var(--tint) 10%, var(--panel)); }
+.about-card.tech { --tint: var(--tech); }
+.about-card h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; }
+.about-card h2 svg, .about-icon { color: color-mix(in srgb, var(--tint) 72%, var(--ink)); }
+.about-item { display: flex; gap: 12px; }
+.about-item > div { flex: 1; min-width: 0; }
+.about-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: color-mix(in srgb, var(--tint) 22%, var(--panel)); }
+.about-item h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; }
+.about-item p { margin: 0; }
+.about-item small { font-size: 13px; color: color-mix(in srgb, var(--mute) 70%, var(--ink)); }
+.about-item button.link { display: inline; padding: 0; white-space: normal; text-align: start; text-decoration: underline; text-underline-offset: 3px; color: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { --tint: var(--accent); padding: 1px 8px; border-radius: 5px; font-size: 12px; line-height: 20px; font-weight: 700; background: color-mix(in srgb, var(--tint) 22%, var(--panel)); color: color-mix(in srgb, var(--tint) 45%, var(--ink)); }
+.chip.tech { --tint: var(--tech); }
+
 /* ===== 內建瀏覽器 ===== */
 .browser { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .browser-bar { display: flex; align-items: center; padding: 8px 8px 6px; }

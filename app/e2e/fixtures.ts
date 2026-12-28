@@ -17,6 +17,8 @@ function fakeTauri() {
           return;
         case "plugin:app|version":
           return "0.0.0";
+        case "plugin:app|tauri_version":
+          return "2.13.1";
         case "paste_text": {
           const all = String(args.text).split(/\r?\n/).filter(Boolean);
           return { items: [...new Set(all)], duplicates: [], pastedCount: all.length };

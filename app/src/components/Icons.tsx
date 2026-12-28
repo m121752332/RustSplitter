@@ -24,6 +24,10 @@ const paths = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-8h6v8",
   reload: "M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5",
   plus: "M12 5v14M5 12h14",
+  copyright: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M15 9.4a4 4 0 1 0 0 5.2",
+  text: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M7 12h10M7 16h6",
+  layers: "M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  user: "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1",
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -13,20 +13,20 @@ const nav = () => screen.getByRole("navigation");
 describe("設定頁分群", () => {
   beforeEach(() => resetPlatform());
 
-  it("首頁列出四個分類，點進去看到分組，返回回到首頁", async () => {
+  it("首頁列出三個分類，點進去看到分組，返回回到首頁", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
 
-    const cats = within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式|關於/ });
-    expect(cats).toHaveLength(4);
+    const cats = within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式/ });
+    expect(cats).toHaveLength(3);
 
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
     expect(screen.getByRole("heading", { name: "外觀" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "啟動" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "返回設定" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式|關於/ })).toHaveLength(4);
+    expect(within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式/ })).toHaveLength(3);
   });
 
   it("切換語言立即生效並儲存", async () => {
@@ -89,7 +89,7 @@ describe("設定頁分群", () => {
     renderApp({ language: "en", column: "x" });
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "Settings" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^About/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^General/ }));
     await user.click(screen.getByRole("button", { name: "Reset all to defaults" }));
 
     expect(loadSettings()).toMatchObject({ language: "zh-TW", column: "ima01", tourDone: true });
