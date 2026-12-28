@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
-import { checkForUpdate, GITHUB_URL, openExternal, type AvailableUpdate } from "./platform";
+import { checkForUpdate, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
+import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
 import SettingsView, { type SettingsCategory } from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
 
-type View = "tools" | "settings" | "help";
+type View = "tools" | "settings" | "help" | "github";
 
 export interface AppProps {
   debounceMs?: number;
@@ -36,6 +37,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     setSettingsCategory(category);
     setView(v);
   };
+  const openGitHub = () => go("github");
   const [showTour, setShowTour] = useState(!settings.tourDone);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
 
@@ -120,7 +122,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             </span>
           </button>
         ))}
-        <button type="button" aria-label={t("nav.github")} title={t("nav.github")} onClick={() => openExternal(GITHUB_URL)}>
+        <button type="button" aria-label={t("nav.github")} title={t("nav.github")} aria-current={view === "github" ? "page" : undefined} onClick={openGitHub}>
           <Icon name="github" size={20} />
           <span className="nav-label" aria-hidden>
             {t("nav.github")}
@@ -142,9 +144,11 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             initialCategory={settingsCategory}
             onReplayTour={replayTour}
             onCheckUpdate={manualCheck}
+            onOpenGitHub={openGitHub}
           />
         )}
-        {view === "help" && <HelpView />}
+        {view === "help" && <HelpView onOpenGitHub={openGitHub} />}
+        {view === "github" && <GitHubView />}
       </main>
       {showTour && view === "tools" && <Tour onClose={closeTour} />}
     </div>

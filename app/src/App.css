@@ -132,3 +132,18 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 .tour h2 { margin: 2px 0 4px; }
 .tour p { margin: 4px 0 12px; }
 [data-tour-active="true"] { position: relative; z-index: 11; outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; background: var(--panel); }
+
+/* ===== 內建瀏覽器 ===== */
+.browser { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px; }
+.browser-bar { display: flex; align-items: center; padding-bottom: 6px; }
+.browser-nav { display: flex; }
+.browser-nav button { justify-content: center; width: 35px; height: 35px; padding: 0; border-radius: 0; }
+.browser-nav button + button { margin-left: -1px; }
+.browser-nav button:first-child { border-radius: 6px 0 0 6px; }
+.browser-nav button:last-child { border-radius: 0 6px 6px 0; }
+.browser-progress { height: 2px; }
+.browser-progress.on { background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat; animation: browser-progress 1.2s linear infinite; }
+@keyframes browser-progress { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+.browser-host { flex: 1; min-height: 0; background: var(--panel); }
+.browser-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.browser-fallback p { max-width: 420px; margin: 0; }

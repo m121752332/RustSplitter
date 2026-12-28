@@ -1,5 +1,7 @@
 // 所有 Tauri 外掛呼叫集中在這裡：畫面元件只依賴這個模組，測試時整個換掉即可。
 import { getVersion } from "@tauri-apps/api/app";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { readText as readClipboard, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -16,6 +18,34 @@ export interface AvailableUpdate {
 
 export const getAppVersion = (): Promise<string> => getVersion();
 export const openExternal = (url: string): Promise<void> => openUrl(url);
+
+export type BrowserAction = "back" | "forward" | "home" | "reload";
+export interface BrowserBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// 依序執行：快速切換頁面時，前一次的關閉不會蓋掉後一次的開啟。
+let browserQueue: Promise<unknown> = Promise.resolve();
+function queued<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  const run = browserQueue.then(() => invoke<T>(cmd, args));
+  browserQueue = run.catch(() => {});
+  return run;
+}
+
+/** 內建瀏覽器，對應 src-tauri/src/browser.rs。 */
+export const browser = {
+  open: (bounds: BrowserBounds) => queued<void>("browser_open", { bounds }),
+  setBounds: (bounds: BrowserBounds) => queued<void>("browser_set_bounds", { bounds }),
+  act: (action: BrowserAction) => queued<void>("browser_action", { action }),
+  currentUrl: () => queued<string>("browser_url"),
+  close: () => queued<void>("browser_close"),
+  onLoading: (cb: (loading: boolean) => void) =>
+    listen<{ loading: boolean }>("browser-state", (e) => cb(e.payload.loading)),
+};
+
 export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();
