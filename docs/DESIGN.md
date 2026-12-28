@@ -203,14 +203,14 @@ RustSplitter/
 | settings / i18n / theme | 15 | 存讀與驗證、五語系鍵一致、聖誕月份 |
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
 | help.test.tsx | 3 | F1、版本、GitHub 連結、多語 |
-| e2e/github.spec.ts | 6 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
+| e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |
 | tour.test.tsx | 6 | 首次顯示、上一步／下一步、略過、Esc、重播 |
 | update.test.tsx | 6 | 啟動檢查、安裝後重新啟動、稍後、離線、手動檢查 |
 
 ### 9.10 內建瀏覽器
 
-- 版面參考 UniGetUI：嵌在主視窗，左邊是上一頁、下一頁、首頁、重新整理，右邊是「用瀏覽器開啟」，載入時顯示進度條。
+- 版面參考 UniGetUI：嵌在主視窗，左邊是上一頁、下一頁、首頁、重新整理，右邊是「用瀏覽器開啟」，載入時顯示進度條。網頁和 DataSplitter 一樣貼齊視窗邊緣，不留白。
 - GitHub 禁止被 iframe 內嵌（`X-Frame-Options: deny`），所以工具列由 React 畫，網頁是 Rust 端疊上去的子 WebView（`app/src-tauri/src/browser.rs`）。前端量好位置再傳給 Rust，版面改變時同步更新。
 - 位置一律傳實體像素（CSS 像素 × `devicePixelRatio`）。WebView2 會把 Windows 的「文字大小」算進縮放，但視窗的縮放比例不含它，用邏輯像素會讓網頁縮小、右側留空。
 - 需要 Tauri 的 `unstable` 功能（多 WebView），升級 Tauri 時要重測這一頁。

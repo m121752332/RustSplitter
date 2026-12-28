@@ -134,8 +134,9 @@ kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line
 [data-tour-active="true"] { position: relative; z-index: 11; outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; background: var(--panel); }
 
 /* ===== 內建瀏覽器 ===== */
-.browser { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 8px; }
-.browser-bar { display: flex; align-items: center; padding-bottom: 6px; }
+.browser { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.browser-bar { display: flex; align-items: center; padding: 8px 8px 6px; }
+.browser > .error { padding: 0 8px 6px; }
 .browser-nav { display: flex; }
 .browser-nav button { justify-content: center; width: 35px; height: 35px; padding: 0; border-radius: 0; }
 .browser-nav button + button { margin-left: -1px; }

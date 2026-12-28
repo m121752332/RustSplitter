@@ -80,12 +80,12 @@ async function gaps(page: Page) {
   };
 }
 
-/** 四邊留白都是 8px（容許換算成整數像素的誤差）。 */
+/** 左邊貼齊側邊欄，右邊和下面貼齊視窗（容許換算成整數像素的誤差）。 */
 async function expectAligned(page: Page) {
   await expect
     .poll(async () => {
       const g = await gaps(page);
-      return g && Object.values(g).every((v) => Math.abs(v - 8) <= 1.5) ? "aligned" : JSON.stringify(g);
+      return g && Object.values(g).every((v) => Math.abs(v) <= 1.5) ? "aligned" : JSON.stringify(g);
     })
     .toBe("aligned");
 }
@@ -112,12 +112,6 @@ for (const scale of [1, 1.07, 1.25, 1.5]) {
     });
   });
 }
-
-test("工具列右緣和網頁右緣對齊", async ({ github }) => {
-  const button = (await github.getByRole("button", { name: "用瀏覽器開啟" }).boundingBox())!;
-  const b = (await sentBounds(github))!;
-  expect(Math.abs(button.x + button.width - (b.x + b.width))).toBeLessThanOrEqual(1);
-});
 
 test("工具列操作、用瀏覽器開啟、離開時關閉", async ({ github }) => {
   for (const name of ["上一頁", "下一頁", "回到專案首頁", "重新整理"]) {
