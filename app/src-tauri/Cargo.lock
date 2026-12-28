@@ -2992,7 +2992,7 @@ dependencies = [
 
 [[package]]
 name = "rustsplitter-app"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rustsplitter-core",
  "serde",
@@ -3007,7 +3007,7 @@ dependencies = [
 
 [[package]]
 name = "rustsplitter-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
