@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed --workers=1",
     "typecheck": "tsc --noEmit",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:app": "node ../scripts/build-app.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

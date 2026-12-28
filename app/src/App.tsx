@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
@@ -23,7 +24,9 @@ export default function App({ debounceMs = 150, now }: AppProps) {
   const [today] = useState(() => now ?? new Date());
   return (
     <SettingsProvider now={today}>
-      <Shell debounceMs={debounceMs} />
+      <ToastProvider>
+        <Shell debounceMs={debounceMs} />
+      </ToastProvider>
     </SettingsProvider>
   );
 }

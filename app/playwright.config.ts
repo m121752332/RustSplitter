@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// 版面與互動的 e2e：在瀏覽器跑前端，Tauri IPC 用假實作。
+// 版面與互動的 e2e：在瀏覽器跑前端，Tauri IPC 用假實作（e2e/fixtures.ts）。
 const URL = "http://localhost:1421";
 
 export default defineConfig({

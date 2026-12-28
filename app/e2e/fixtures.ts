@@ -1,0 +1,57 @@
+import { test as base, expect, type Page } from "@playwright/test";
+
+/** 假的 Tauri IPC：剪貼簿存在 window.__clipboard，Rust 指令用最小 JS 版代替。 */
+function fakeTauri() {
+  const w = window as any;
+  w.__clipboard = "";
+  localStorage.getItem("rustsplitter.settings.v1") ??
+    localStorage.setItem("rustsplitter.settings.v1", JSON.stringify({ tourDone: true, checkUpdatesOnStartup: false }));
+  w.__TAURI_INTERNALS__ = {
+    transformCallback: () => 0,
+    invoke: async (cmd: string, args: any) => {
+      switch (cmd) {
+        case "plugin:clipboard-manager|read_text":
+          return w.__clipboard;
+        case "plugin:clipboard-manager|write_text":
+          w.__clipboard = args.text;
+          return;
+        case "plugin:app|version":
+          return "0.0.0";
+        case "paste_text": {
+          const all = String(args.text).split(/\r?\n/).filter(Boolean);
+          return { items: [...new Set(all)], duplicates: [], pastedCount: all.length };
+        }
+        case "append_text": {
+          const all = String(args.text).split(/\r?\n/).filter(Boolean);
+          const items = [...new Set([...args.existing, ...all])];
+          const added = items.length - args.existing.length;
+          return { items, added, skipped: all.length - added, duplicates: [] };
+        }
+        case "split_text":
+          return String(args.text).split("|").filter(Boolean);
+        case "build_sql":
+          return `ima01 IN (${args.items.map((i: string) => `'${i}'`).join(",")})`;
+        default:
+          throw new Error(`未模擬的指令：${cmd}`);
+      }
+    },
+  };
+}
+
+export const test = base.extend<{ app: Page }>({
+  app: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(fakeTauri);
+    await page.goto("/");
+    // 等畫面掛載完成，否則開頭的快捷鍵可能在監聽器掛上前就送出。
+    await page.locator(".shell").waitFor();
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+export { expect };
+
+export const setClipboard = (page: Page, text: string) => page.evaluate((t) => ((window as any).__clipboard = t), text);
+export const getClipboard = (page: Page) => page.evaluate(() => (window as any).__clipboard as string);
+export const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;

@@ -14,6 +14,10 @@ export interface Settings {
   unquoteNumbers: boolean;
   itemsPerLine: number;
   chunkSize: number;
+  /** 左欄寬度 px；0 = 自動。 */
+  leftWidth: number;
+  /** 分隔資料在左欄佔的高度百分比。 */
+  joinedPercent: number;
 }
 
 export const STORAGE_KEY = "rustsplitter.settings.v1";
@@ -29,6 +33,8 @@ export const defaultSettings: Settings = {
   unquoteNumbers: false,
   itemsPerLine: 0,
   chunkSize: 1000,
+  leftWidth: 0,
+  joinedPercent: 55,
 };
 
 type Validator<T> = (v: unknown) => v is T;
@@ -54,6 +60,8 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   unquoteNumbers: isBool,
   itemsPerLine: intAtLeast(0),
   chunkSize: intAtLeast(1),
+  leftWidth: intAtLeast(0),
+  joinedPercent: intAtLeast(1),
 };
 
 export function loadSettings(storage: Storage = localStorage): Settings {

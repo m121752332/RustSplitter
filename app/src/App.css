@@ -52,15 +52,26 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--a
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; padding: 10px 14px; }
 .tb-field { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .tb-field select { min-width: 130px; }
-.panes { flex: 1; display: grid; grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
-.pane { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0; }
+.panes { flex: 1; display: grid; grid-template-columns: minmax(260px, 0.75fr) 10px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.pane { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0; }
+.pane.left { gap: 0; }
 .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pane-head h2 { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 16px; font-weight: 800; }
+.head-actions { flex: none; }
+.pane-head h2 { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 16px; font-weight: 800; }
 .head-actions { display: flex; gap: 6px; }
-.joined { flex: 1.2; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.joined textarea { flex: 1; }
-.sql-block { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; border-top: 1px dashed var(--line); padding-top: 10px; }
-.sql-block.collapsed { flex: 0; }
+.joined { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-height: 90px; }
+.joined textarea { flex: 1; min-height: 0; }
+.sql-block { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-height: 100px; overflow: auto; }
+.sql-block.collapsed { flex: none; min-height: 0; overflow: visible; border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+
+/* 分隔條：整條都能拖，中間畫一條細線。 */
+.splitter { flex: none; position: relative; touch-action: none; outline: none; }
+.splitter::after { content: ""; position: absolute; border-radius: 2px; background: var(--line); }
+.splitter:hover::after, .splitter:active::after, .splitter:focus-visible::after { background: var(--accent); }
+.splitter.vertical { cursor: col-resize; }
+.splitter.vertical::after { top: 0; bottom: 0; left: 4px; width: 2px; }
+.splitter.horizontal { cursor: row-resize; height: 12px; }
+.splitter.horizontal::after { left: 0; right: 0; top: 5px; height: 2px; }
 .sql-out { flex: 1; min-height: 60px; color: var(--success); }
 .sql-options { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--head); border: 1px solid var(--line); border-radius: 8px; }
 .sql-options label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
@@ -75,6 +86,8 @@ table { width: 100%; border-collapse: collapse; }
 thead th { position: sticky; top: 0; background: var(--head); color: var(--accent); text-align: left; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid var(--line); z-index: 1; }
 th.no, td.no { width: 72px; text-align: center; border-right: 1px solid var(--line); }
 th.total { width: 110px; text-align: right; }
+.copy-rows { gap: 4px; padding: 1px 6px; border-color: transparent; background: transparent; color: inherit; font-weight: inherit; }
+th.no { padding-inline: 2px; }
 .th-content { display: inline-flex; align-items: center; gap: 6px; }
 tbody td { padding: 6px 12px; border-bottom: 1px solid var(--line); }
 tbody tr:nth-child(even) { background: var(--row-alt); }
@@ -88,7 +101,7 @@ td.row-actions button { visibility: hidden; }
 tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: visible; }
 .empty { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--mute); pointer-events: none; }
 .empty p { margin: 2px 0; }
-.add-row { justify-content: flex-start; margin-top: -10px; border-radius: 0 0 8px 8px; border-top: 0; color: var(--mute); font-weight: 400; padding: 8px 16px; background: var(--panel); }
+.add-row { flex: none; min-width: 0; white-space: normal; text-align: start; justify-content: flex-start; margin-top: -10px; border-radius: 0 0 8px 8px; border-top: 0; color: var(--mute); font-weight: 400; padding: 8px 16px; background: var(--panel); }
 
 /* ===== 對話框與通知 ===== */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: grid; place-items: center; z-index: 20; }

@@ -1,0 +1,12 @@
+{
+  "name": "rustsplitter",
+  "private": true,
+  "scripts": {
+    "preapp": "node scripts/ensure-deps.mjs",
+    "app": "npm --prefix app run tauri dev",
+    "pretest:e2e": "node scripts/ensure-deps.mjs",
+    "test:e2e": "npm --prefix app run test:e2e",
+    "prebuild": "node scripts/ensure-deps.mjs",
+    "build": "npm --prefix app run build:app --"
+  }
+}
