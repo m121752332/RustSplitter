@@ -85,3 +85,28 @@ test("剪貼簿讀取失敗時用 toast 提示", async ({ app }) => {
   await app.getByRole("button", { name: "資料貼上" }).click();
   await expect(app.locator(".toast")).toContainText("剪貼簿存取失敗");
 });
+
+for (const size of SIZES) {
+  for (const joinedPercent of [25, 55, 75]) {
+    test(`展開 SQL 選項時 SQL 不被切掉 ${size.width}x${size.height} 分隔 ${joinedPercent}%`, async ({ app }) => {
+      await app.setViewportSize(size);
+      await app.evaluate(
+        (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify(s)),
+        { tourDone: true, checkUpdatesOnStartup: false, joinedPercent },
+      );
+      await app.reload();
+      await app.getByRole("button", { name: "SQL 選項" }).click();
+
+      const pane = await box(app, ".pane.left");
+      const block = await box(app, ".sql-block");
+      const options = await box(app, ".sql-options");
+      const sql = await box(app, "#sql");
+      const joined = await box(app, "#joined");
+      expect(sql.height).toBeGreaterThanOrEqual(40);
+      expect(joined.height).toBeGreaterThanOrEqual(20);
+      expect(options.y + options.height).toBeLessThanOrEqual(sql.y);
+      expect(sql.y + sql.height).toBeLessThanOrEqual(block.y + block.height + 0.5);
+      expect(block.y + block.height).toBeLessThanOrEqual(pane.y + pane.height);
+    });
+  }
+}
