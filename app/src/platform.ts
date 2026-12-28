@@ -20,6 +20,7 @@ export const getAppVersion = (): Promise<string> => getVersion();
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 
 export type BrowserAction = "back" | "forward" | "home" | "reload";
+/** 實體像素。 */
 export interface BrowserBounds {
   x: number;
   y: number;
