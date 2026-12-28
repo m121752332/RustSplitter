@@ -11,12 +11,14 @@
 pub mod clean;
 pub mod delimiter;
 pub mod error;
+pub mod paste;
 pub mod split;
 pub mod sql;
 
 pub use clean::{CleanOptions, CleanResult, Duplicate};
 pub use delimiter::Delimiter;
 pub use error::{Error, Result};
+pub use paste::{AppendResult, PasteResult, append, paste, split_text};
 pub use split::{split_cells, split_table};
 pub use sql::{SqlOptions, build_in_condition};
 

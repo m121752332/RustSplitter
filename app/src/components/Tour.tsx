@@ -3,7 +3,7 @@ import type { MessageKey } from "../i18n";
 import { useSettings } from "../state";
 
 /** 每一步對應畫面上一個 data-tour 目標。 */
-export const TOUR_STEPS = ["input", "options", "sql", "nav"] as const;
+export const TOUR_STEPS = ["paste", "joined", "sql", "toolbar"] as const;
 
 export default function Tour({ onClose }: { onClose: () => void }) {
   const { t } = useSettings();

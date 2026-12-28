@@ -59,7 +59,7 @@ describe("自動更新", () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "設定" }));
-    await user.click(screen.getByRole("button", { name: /^關於/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^關於/ }));
     expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "立即檢查更新" }));
@@ -75,7 +75,7 @@ describe("自動更新", () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "設定" }));
-    await user.click(screen.getByRole("button", { name: /^關於/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^關於/ }));
     await user.click(screen.getByRole("button", { name: "立即檢查更新" }));
     expect(await screen.findByRole("status")).toHaveTextContent("有新版本 0.2.0");
   });

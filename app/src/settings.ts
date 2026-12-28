@@ -1,5 +1,5 @@
 // 使用者設定：存在 localStorage（WebView 內每台機器、每個使用者一份）。
-import type { DelimiterKind } from "./api";
+import { JOIN_KINDS, type JoinKind } from "./api";
 import { LANGUAGES, type Language } from "./i18n";
 import { ALL_THEMES, type ThemeId } from "./theme";
 
@@ -8,9 +8,8 @@ export interface Settings {
   theme: ThemeId;
   checkUpdatesOnStartup: boolean;
   tourDone: boolean;
-  delimiter: DelimiterKind;
-  customDelimiter: string;
-  ignoreCase: boolean;
+  delimiter: JoinKind;
+  showSqlPanel: boolean;
   column: string;
   unquoteNumbers: boolean;
   itemsPerLine: number;
@@ -24,16 +23,13 @@ export const defaultSettings: Settings = {
   theme: "system",
   checkUpdatesOnStartup: true,
   tourDone: false,
-  delimiter: "auto",
-  customDelimiter: "",
-  ignoreCase: false,
+  delimiter: "pipe",
+  showSqlPanel: true,
   column: "ima01",
   unquoteNumbers: false,
   itemsPerLine: 0,
   chunkSize: 1000,
 };
-
-const DELIMITER_KINDS: DelimiterKind[] = ["auto", "newline", "tab", "comma", "semicolon", "pipe", "whitespace", "custom"];
 
 type Validator<T> = (v: unknown) => v is T;
 const oneOf =
@@ -52,9 +48,8 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   theme: oneOf(ALL_THEMES),
   checkUpdatesOnStartup: isBool,
   tourDone: isBool,
-  delimiter: oneOf(DELIMITER_KINDS),
-  customDelimiter: isString,
-  ignoreCase: isBool,
+  delimiter: oneOf(JOIN_KINDS),
+  showSqlPanel: isBool,
   column: isString,
   unquoteNumbers: isBool,
   itemsPerLine: intAtLeast(0),

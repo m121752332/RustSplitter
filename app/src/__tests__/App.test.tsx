@@ -1,146 +1,277 @@
-import { screen, waitFor } from "@testing-library/react";
+// 工具頁（比照 C# 版 DataSplitter）的行為測試。
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const processText = vi.fn();
-vi.mock("../api", async (orig) => ({
-  ...(await orig<typeof import("../api")>()),
-  processText: (...a: unknown[]) => processText(...a),
+const api = vi.hoisted(() => ({
+  pasteText: vi.fn(),
+  appendText: vi.fn(),
+  splitText: vi.fn(),
+  buildSql: vi.fn(),
 }));
+vi.mock("../api", async (orig) => ({ ...(await orig<typeof import("../api")>()), ...api }));
 vi.mock("../platform", async () => (await import("./mockPlatform")).platform);
 
+import { loadSettings } from "../settings";
 import { platform, renderApp, resetPlatform } from "./helpers";
-const writeText = platform.copyText;
 
-const ok = (over: Record<string, unknown> = {}) => ({
-  delimiter: { kind: "newline" },
-  items: ["A001", "A002"],
-  duplicates: [{ value: "A001", count: 2 }],
-  rawCount: 3,
-  sql: "ima01 IN ('A001','A002')",
-  ...over,
-});
+const dup = (value: string, count: number) => ({ value, count });
 
-describe("App", () => {
+function setup(settings = {}) {
+  const user = userEvent.setup();
+  renderApp(settings);
+  return user;
+}
+
+async function pasteABC(user: ReturnType<typeof userEvent.setup>) {
+  platform.readText.mockResolvedValue("A\nB\nA\nC");
+  api.pasteText.mockResolvedValue({ items: ["A", "B", "C"], duplicates: [dup("A", 2)], pastedCount: 4 });
+  await user.click(screen.getByRole("button", { name: "資料貼上" }));
+  await screen.findByText("共 3 筆");
+}
+
+const rows = () => within(screen.getByRole("table", { name: "資料清單" })).getAllByRole("row").slice(1);
+const joined = () => screen.getByLabelText("PIP 分隔資料");
+const sql = () => screen.getByLabelText("SQL 條件");
+
+describe("工具頁", () => {
   beforeEach(() => {
-    processText.mockReset();
     resetPlatform();
+    for (const f of Object.values(api)) f.mockReset();
+    api.buildSql.mockImplementation(async (items: string[], o: { column: string }) =>
+      items.length ? `${o.column} IN (${items.map((i) => `'${i}'`).join(",")})` : "",
+    );
+    api.splitText.mockImplementation(async (text: string, d: { kind: string }) => {
+      const sep = { pipe: "|", comma: ",", semicolon: ";", colon: ":", whitespace: " " }[d.kind]!;
+      return [...new Set(text.split(sep).map((s) => s.trim()).filter(Boolean))];
+    });
   });
 
-  it("貼上後顯示筆數、重複項與 SQL", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp();
-
-    await userEvent.type(screen.getByLabelText("貼上資料"), "A001");
-
-    expect(await screen.findByText("輸出 2 筆（原始 3 筆）")).toBeInTheDocument();
-    expect(screen.getByText("A001 × 2")).toBeInTheDocument();
-    expect(screen.getByLabelText("SQL 條件")).toHaveValue("ima01 IN ('A001','A002')");
+  it("工具列有分隔符號、語言、主題與導覽", () => {
+    setup();
+    expect(screen.getByLabelText("分隔符號")).toHaveValue("pipe");
+    expect(screen.getByLabelText("語言")).toHaveValue("zh-TW");
+    expect(screen.getByLabelText("主題")).toHaveValue("system");
+    expect(screen.getByRole("button", { name: "導覽" })).toBeInTheDocument();
   });
 
-  it("改欄位名稱與數字選項會帶到 Rust", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp();
-    const user = userEvent.setup();
+  it("尚無資料時顯示提示，重複項與複製停用", () => {
+    setup();
+    expect(screen.getByText("尚無資料")).toBeInTheDocument();
+    expect(screen.getByText("共 0 筆")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重複項 0" })).toBeDisabled();
+  });
 
+  it("資料貼上：讀剪貼簿、填資料表、串成分隔資料並組 SQL", async () => {
+    const user = setup();
+    await pasteABC(user);
+
+    expect(platform.readText).toHaveBeenCalled();
+    expect(api.pasteText).toHaveBeenCalledWith("A\nB\nA\nC");
+    expect(rows().map((r) => r.textContent)).toEqual(["1A移除此筆", "2B移除此筆", "3C移除此筆"]);
+    expect(joined()).toHaveValue("A|B|C");
+    await waitFor(() => expect(sql()).toHaveValue("ima01 IN ('A','B','C')"));
+    expect(screen.getByRole("button", { name: "重複項 1" })).toBeEnabled();
+  });
+
+  it("重複項視窗列出被略過的值", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.click(screen.getByRole("button", { name: "重複項 1" }));
+
+    const dlg = screen.getByRole("dialog", { name: "重複項" });
+    expect(within(dlg).getByText("A")).toBeInTheDocument();
+    expect(within(dlg).getByText("× 2")).toBeInTheDocument();
+    await user.click(within(dlg).getByRole("button", { name: "關閉" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("追加貼上：接在後面並提示略過的筆數", async () => {
+    const user = setup();
+    await pasteABC(user);
+    platform.readText.mockResolvedValue("C\nD");
+    api.appendText.mockResolvedValue({ items: ["A", "B", "C", "D"], added: 1, skipped: 1, duplicates: [dup("A", 2), dup("C", 2)] });
+    await user.click(screen.getByRole("button", { name: "追加貼上" }));
+
+    expect(api.appendText).toHaveBeenCalledWith(["A", "B", "C"], "C\nD");
+    expect(await screen.findByText("已追加 1 筆，略過 1 筆重複")).toBeInTheDocument();
+    expect(screen.getByText("共 4 筆")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重複項 2" })).toBeInTheDocument();
+  });
+
+  it("剪貼簿沒有文字時提示", async () => {
+    const user = setup();
+    platform.readText.mockResolvedValue("  ");
+    await user.click(screen.getByRole("button", { name: "資料貼上" }));
+    expect(await screen.findByText("剪貼簿沒有文字")).toBeInTheDocument();
+    expect(api.pasteText).not.toHaveBeenCalled();
+  });
+
+  it("換分隔符號會重新串接", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.selectOptions(screen.getByLabelText("分隔符號"), "comma");
+    expect(joined()).toHaveValue("A,B,C");
+  });
+
+  it("直接編輯分隔資料會更新資料表", async () => {
+    const user = setup();
+    await user.type(joined(), "x|y|x");
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(api.splitText).toHaveBeenLastCalledWith("x|y|x", { kind: "pipe" });
+    await waitFor(() => expect(sql()).toHaveValue("ima01 IN ('x','y')"));
+  });
+
+  it("清空資料：回到初始狀態並提示", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.selectOptions(screen.getByLabelText("分隔符號"), "comma");
+    await user.click(screen.getByRole("button", { name: "清空資料" }));
+
+    expect(screen.getByText("尚無資料")).toBeInTheDocument();
+    expect(joined()).toHaveValue("");
+    expect(sql()).toHaveValue("");
+    expect(screen.getByLabelText("分隔符號")).toHaveValue("pipe");
+    expect(screen.getByText("畫面已清理回初始狀態")).toBeInTheDocument();
+  });
+
+  it("移除單筆會重排行號", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.click(within(rows()[0]).getByRole("button", { name: "移除此筆" }));
+    expect(rows().map((r) => r.textContent)).toEqual(["1B移除此筆", "2C移除此筆"]);
+    expect(joined()).toHaveValue("B|C");
+  });
+
+  it("雙擊編輯，Enter 確認；改成已存在的值會被拒絕", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.dblClick(within(rows()[1]).getByText("B"));
+    const editor = screen.getByRole("textbox", { name: "資料內容" });
+    await user.clear(editor);
+    await user.type(editor, "B2{Enter}");
+    expect(joined()).toHaveValue("A|B2|C");
+
+    await user.dblClick(within(rows()[1]).getByText("B2"));
+    const editor2 = screen.getByRole("textbox", { name: "資料內容" });
+    await user.clear(editor2);
+    await user.type(editor2, "A{Enter}");
+    expect(await screen.findByText("「A」已經在資料表裡，未修改")).toBeInTheDocument();
+    expect(joined()).toHaveValue("A|B2|C");
+  });
+
+  it("Esc 取消編輯", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.dblClick(within(rows()[0]).getByText("A"));
+    await user.type(screen.getByRole("textbox", { name: "資料內容" }), "zzz{Escape}");
+    expect(joined()).toHaveValue("A|B|C");
+  });
+
+  it("底部新增一筆", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.type(screen.getByRole("textbox", { name: "資料內容" }), "N1{Enter}");
+    expect(rows().map((r) => r.textContent)).toEqual(["1N1移除此筆"]);
+  });
+
+  it("選取某列後按 Insert 插在它下面", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.click(within(rows()[0]).getByText("A"));
+    await user.keyboard("{Insert}");
+    await user.type(screen.getByRole("textbox", { name: "資料內容" }), "A1{Enter}");
+    expect(joined()).toHaveValue("A|A1|B|C");
+  });
+
+  it("SQL 選項：欄位、每行筆數、數值不加引號，並記住", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await user.click(screen.getByRole("button", { name: "SQL 選項" }));
     const col = screen.getByLabelText("欄位名稱");
     await user.clear(col);
     await user.type(col, "oea01");
-    await user.click(screen.getByLabelText("數字不加引號"));
-    await user.type(screen.getByLabelText("貼上資料"), "1");
-
-    await waitFor(() => {
-      const [, opts] = processText.mock.lastCall!;
-      expect(opts.sql).toMatchObject({ column: "oea01", unquoteNumbers: true });
-    });
-  });
-
-  it("選擇分隔符號", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp();
-    const user = userEvent.setup();
-
-    await user.selectOptions(screen.getByLabelText("分隔符號"), "comma");
-    await user.type(screen.getByLabelText("貼上資料"), "a");
-
-    await waitFor(() => expect(processText.mock.lastCall![1].delimiter).toEqual({ kind: "comma" }));
-  });
-
-  it("自訂分隔符號會帶入字串", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp();
-    const user = userEvent.setup();
-
-    await user.selectOptions(screen.getByLabelText("分隔符號"), "custom");
-    await user.type(screen.getByLabelText("自訂分隔"), "||");
-    await user.type(screen.getByLabelText("貼上資料"), "a");
+    const per = screen.getByLabelText("每行筆數");
+    await user.clear(per);
+    await user.type(per, "2");
+    await user.click(screen.getByLabelText("數值不加引號"));
 
     await waitFor(() =>
-      expect(processText.mock.lastCall![1].delimiter).toEqual({ kind: "custom", value: "||" }),
+      expect(api.buildSql).toHaveBeenLastCalledWith(["A", "B", "C"], {
+        column: "oea01",
+        itemsPerLine: 2,
+        unquoteNumbers: true,
+        chunkSize: 1000,
+      }),
     );
+    expect(loadSettings()).toMatchObject({ column: "oea01", itemsPerLine: 2, unquoteNumbers: true });
+    expect(screen.getByText(/超過 1000 筆會自動拆成多組 IN/)).toBeInTheDocument();
   });
 
-  it("複製 SQL 寫入剪貼簿", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp();
-    const user = userEvent.setup();
-    await user.type(screen.getByLabelText("貼上資料"), "A");
-    await screen.findByText("輸出 2 筆（原始 3 筆）");
+  it("隱藏 SQL 條件並記住", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "隱藏 SQL 條件" }));
+    expect(screen.queryByLabelText("SQL 條件")).toBeNull();
+    expect(loadSettings().showSqlPanel).toBe(false);
+    await user.click(screen.getByRole("button", { name: "顯示 SQL 條件" }));
+    expect(sql()).toBeInTheDocument();
+  });
 
+  it("複製分隔資料與 SQL", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await waitFor(() => expect(sql()).toHaveValue("ima01 IN ('A','B','C')"));
+    await user.click(screen.getByRole("button", { name: "複製分隔資料" }));
+    expect(platform.copyText).toHaveBeenLastCalledWith("A|B|C");
     await user.click(screen.getByRole("button", { name: "複製 SQL" }));
-
-    expect(writeText).toHaveBeenCalledWith("ima01 IN ('A001','A002')");
-    expect(await screen.findByText("已複製")).toBeInTheDocument();
+    expect(platform.copyText).toHaveBeenLastCalledWith("ima01 IN ('A','B','C')");
+    expect(screen.getAllByText("已複製").length).toBeGreaterThan(0);
   });
 
-  it("沒有結果時複製按鈕停用", () => {
-    renderApp();
-    expect(screen.getByRole("button", { name: "複製 SQL" })).toBeDisabled();
-    expect(processText).not.toHaveBeenCalled();
-  });
-
-  it("Rust 回傳錯誤時顯示提示", async () => {
-    processText.mockRejectedValue(new Error("SQL 欄位名稱不可為空"));
-    renderApp();
-    await userEvent.type(screen.getByLabelText("貼上資料"), "A");
-
+  it("Rust 回傳錯誤時顯示在 SQL 區", async () => {
+    const user = setup();
+    api.buildSql.mockRejectedValue(new Error("SQL 欄位名稱不可為空"));
+    await pasteABC(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("SQL 欄位名稱不可為空");
   });
 
-  it("只採用最後一次請求的結果（避免舊結果蓋掉新結果）", async () => {
-    let resolveFirst!: (v: unknown) => void;
-    processText
-      .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
-      .mockResolvedValue(ok({ items: ["NEW"], rawCount: 1, duplicates: [], sql: "ima01 IN ('NEW')" }));
-    renderApp();
-    const user = userEvent.setup();
-
-    await user.type(screen.getByLabelText("貼上資料"), "x");
-    await user.type(screen.getByLabelText("貼上資料"), "y");
-    await screen.findByText("輸出 1 筆（原始 1 筆）");
-    resolveFirst(ok({ sql: "OLD" }));
-
-    await new Promise((r) => setTimeout(r, 10));
-    expect(screen.getByLabelText("SQL 條件")).toHaveValue("ima01 IN ('NEW')");
-  });
-});
-
-describe("App 與設定預設值", () => {
-  beforeEach(() => {
-    processText.mockReset();
-    resetPlatform();
+  it("工具列切換語言與主題", async () => {
+    const user = setup();
+    await user.selectOptions(screen.getByLabelText("主題"), "dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    await user.selectOptions(screen.getByLabelText("語言"), "en");
+    expect(screen.getByRole("button", { name: "Paste" })).toBeInTheDocument();
   });
 
-  it("工具頁的初始選項來自設定", async () => {
-    processText.mockResolvedValue(ok());
-    renderApp({ column: "oea01", delimiter: "comma", unquoteNumbers: true, itemsPerLine: 5, chunkSize: 500 });
+  it("Alt+P 貼上、Alt+Shift+P 追加", async () => {
+    const user = setup();
+    platform.readText.mockResolvedValue("A");
+    api.pasteText.mockResolvedValue({ items: ["A"], duplicates: [], pastedCount: 1 });
+    await user.keyboard("{Alt>}p{/Alt}");
+    await screen.findByText("共 1 筆");
+    api.appendText.mockResolvedValue({ items: ["A", "B"], added: 1, skipped: 0, duplicates: [] });
+    platform.readText.mockResolvedValue("B");
+    await user.keyboard("{Alt>}{Shift>}P{/Shift}{/Alt}");
+    await screen.findByText("共 2 筆");
+  });
 
-    expect(screen.getByLabelText("欄位名稱")).toHaveValue("oea01");
-    await userEvent.type(screen.getByLabelText("貼上資料"), "a");
-    await waitFor(() => {
-      const [, opts] = processText.mock.lastCall!;
-      expect(opts.delimiter).toEqual({ kind: "comma" });
-      expect(opts.sql).toEqual({ column: "oea01", unquoteNumbers: true, itemsPerLine: 5, chunkSize: 500 });
-    });
+  it("預設分隔符號來自設定", () => {
+    setup({ delimiter: "semicolon" });
+    expect(screen.getByLabelText("分隔符號")).toHaveValue("semicolon");
+  });
+
+  it("toast 幾秒後自動消失", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = setup();
+      await user.click(screen.getByRole("button", { name: "清空資料" }));
+      expect(screen.getByText("畫面已清理回初始狀態")).toBeInTheDocument();
+      await act(async () => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(screen.queryByText("畫面已清理回初始狀態")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

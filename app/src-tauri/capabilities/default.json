@@ -1,13 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "主視窗權限：寫入剪貼簿、開啟外部連結、檢查更新與重新啟動",
+  "description": "主視窗權限：讀寫剪貼簿文字、開啟外部連結、檢查更新與重新啟動",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
     "clipboard-manager:allow-write-text",
+    "clipboard-manager:allow-read-text",
     "opener:allow-open-url",
     "updater:default",
     "process:allow-restart"

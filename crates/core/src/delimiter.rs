@@ -18,6 +18,8 @@ pub enum Delimiter {
     Comma,
     Semicolon,
     Pipe,
+    /// 冒號 `:`。
+    Colon,
     /// 任何連續空白。
     Whitespace,
     /// 使用者自訂字串，例如 `"||"`。

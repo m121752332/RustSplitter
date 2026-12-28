@@ -1,12 +1,41 @@
 //! Tauri 指令：只做型別轉接，規則全部在 rustsplitter-core。
+//! async 讓 Tauri 在背景執行緒跑，大量資料時不卡畫面。
 
-use rustsplitter_core::{ProcessOptions, ProcessResult};
+use rustsplitter_core::{
+    AppendResult, Delimiter, PasteResult, ProcessOptions, ProcessResult, SqlOptions,
+};
 
-/// 前端 `invoke("process", { input, options })`。
-/// async 讓 Tauri 在背景執行緒跑，大量資料時不卡畫面。
+/// 一次完成切分、去重、組 SQL（CLI 與舊版畫面用）。
 #[tauri::command]
 pub async fn process(input: String, options: ProcessOptions) -> Result<ProcessResult, String> {
     rustsplitter_core::process(&input, &options).map_err(|e| e.to_string())
+}
+
+/// 「資料貼上」：剪貼簿文字 → 每行第一欄、去重。
+#[tauri::command]
+pub async fn paste_text(text: String) -> PasteResult {
+    rustsplitter_core::paste(&text)
+}
+
+/// 「追加貼上」：接在現有資料後面。
+#[tauri::command]
+pub async fn append_text(existing: Vec<String>, text: String) -> AppendResult {
+    rustsplitter_core::append(&existing, &text)
+}
+
+/// 使用者直接編輯「分隔資料」框。
+#[tauri::command]
+pub async fn split_text(text: String, delimiter: Delimiter) -> Result<Vec<String>, String> {
+    rustsplitter_core::split_text(&text, &delimiter).map_err(|e| e.to_string())
+}
+
+/// 依目前資料表組 SQL 條件；沒有資料時回傳空字串。
+#[tauri::command]
+pub async fn build_sql(items: Vec<String>, options: SqlOptions) -> Result<String, String> {
+    if items.is_empty() {
+        return Ok(String::new());
+    }
+    rustsplitter_core::build_in_condition(&items, &options).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -30,5 +59,27 @@ mod tests {
         opts.sql.column = " ".into();
         let err = block_on(process("A".into(), opts)).unwrap_err();
         assert_eq!(err, "SQL 欄位名稱不可為空");
+    }
+
+    #[test]
+    fn paste_and_append() {
+        let p = block_on(paste_text("A\tx\nA\nB".into()));
+        assert_eq!(p.items, ["A", "B"]);
+        let a = block_on(append_text(p.items, "B\nC".into()));
+        assert_eq!((a.added, a.skipped), (1, 1));
+    }
+
+    #[test]
+    fn split_and_sql() {
+        let items = block_on(split_text("a|b|a".into(), Delimiter::Pipe)).unwrap();
+        assert_eq!(items, ["a", "b"]);
+        assert_eq!(
+            block_on(build_sql(items, SqlOptions::default())).unwrap(),
+            "ima01 IN ('a','b')"
+        );
+        assert_eq!(
+            block_on(build_sql(vec![], SqlOptions::default())).unwrap(),
+            ""
+        );
     }
 }

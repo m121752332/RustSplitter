@@ -29,6 +29,7 @@ pub fn split_table(input: &str, delimiter: &Delimiter) -> Result<Vec<Vec<String>
         Delimiter::Comma => Some(","),
         Delimiter::Semicolon => Some(";"),
         Delimiter::Pipe => Some("|"),
+        Delimiter::Colon => Some(":"),
         Delimiter::Custom(s) if s.is_empty() => return Err(Error::EmptyCustomDelimiter),
         Delimiter::Custom(s) => Some(s.as_str()),
     };

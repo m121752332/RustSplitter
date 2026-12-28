@@ -11,8 +11,8 @@ describe("i18n", () => {
   });
 
   it("參數替換", () => {
-    expect(translate("zh-TW", "tool.stats", { items: 2, raw: 3 })).toBe("輸出 2 筆（原始 3 筆）");
-    expect(translate("en", "tool.stats", { items: 2, raw: 3 })).toBe("2 items (3 raw)");
+    expect(translate("zh-TW", "tool.total", { count: 3 })).toBe("共 3 筆");
+    expect(translate("en", "tool.total", { count: 3 })).toBe("3 rows");
   });
 
   it("語言清單用各自的語言顯示名稱", () => {

@@ -1,16 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { DelimiterKind } from "../api";
+import { JOIN_KINDS, type JoinKind } from "../api";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
 import { getAppVersion, GITHUB_URL, openExternal } from "../platform";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
-import { DELIMITER_KINDS } from "./ToolView";
 
 export type SettingsCategory = "general" | "data" | "sql" | "about";
 const CATEGORIES: SettingsCategory[] = ["general", "data", "sql", "about"];
 const ICONS: Record<SettingsCategory, string> = { general: "⚙", data: "✂", sql: "⌗", about: "ℹ" };
 
 export interface SettingsViewProps {
+  initialCategory?: SettingsCategory | null;
   onReplayTour: () => void;
   onCheckUpdate: () => Promise<"none" | "found">;
 }
@@ -18,7 +18,7 @@ export interface SettingsViewProps {
 /** 設定頁：首頁（分類卡片）→ 分類頁（分組）兩層，對應 DataSplitter 的分群設計。 */
 export default function SettingsView(props: SettingsViewProps) {
   const { t } = useSettings();
-  const [category, setCategory] = useState<SettingsCategory | null>(null);
+  const [category, setCategory] = useState<SettingsCategory | null>(props.initialCategory ?? null);
 
   if (!category) {
     return (
@@ -121,27 +121,18 @@ function General() {
 function Data() {
   const { settings, update, t } = useSettings();
   return (
-    <>
-      <Group title={t("settings.group.split")}>
-        <Row label={t("settings.defaultDelimiter")}>
-          <select value={settings.delimiter} onChange={(e) => update({ delimiter: e.target.value as DelimiterKind })}>
-            {DELIMITER_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {t(`delim.${k}` as MessageKey)}
-              </option>
-            ))}
-          </select>
-        </Row>
-        {settings.delimiter === "custom" && (
-          <Row label={t("tool.customDelimiter")}>
-            <input value={settings.customDelimiter} onChange={(e) => update({ customDelimiter: e.target.value })} />
-          </Row>
-        )}
-      </Group>
-      <Group title={t("settings.group.dedupe")}>
-        <Toggle label={t("tool.ignoreCase")} checked={settings.ignoreCase} onChange={(v) => update({ ignoreCase: v })} />
-      </Group>
-    </>
+    <Group title={t("settings.group.split")}>
+      <Row label={t("settings.defaultDelimiter")}>
+        <select value={settings.delimiter} onChange={(e) => update({ delimiter: e.target.value as JoinKind })}>
+          {JOIN_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {t(`delim.${k}` as MessageKey)}
+            </option>
+          ))}
+        </select>
+      </Row>
+      <Toggle label={t("tool.showSql")} checked={settings.showSqlPanel} onChange={(v) => update({ showSqlPanel: v })} />
+    </Group>
   );
 }
 

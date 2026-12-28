@@ -14,7 +14,7 @@ rustsplitter — 把貼上的資料切開、去重，產生 SQL IN 條件
 
 選項:
   -c, --column <名稱>     SQL 欄位名稱（預設 ima01）
-  -d, --delim <方式>      auto|newline|tab|comma|semicolon|pipe|space|<自訂字串>
+  -d, --delim <方式>      auto|newline|tab|comma|semicolon|pipe|colon|space|<自訂字串>
   -n, --unquote-numbers   純數字不加引號
       --chunk <N>         每組 IN 上限（預設 1000）
       --per-line <N>      每行幾個值（預設 0 = 不換行）
@@ -91,6 +91,7 @@ fn parse_delim(s: &str) -> Delimiter {
         "comma" => Delimiter::Comma,
         "semicolon" => Delimiter::Semicolon,
         "pipe" => Delimiter::Pipe,
+        "colon" => Delimiter::Colon,
         "space" => Delimiter::Whitespace,
         other => Delimiter::Custom(other.to_owned()),
     }

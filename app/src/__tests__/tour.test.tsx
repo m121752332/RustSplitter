@@ -16,7 +16,7 @@ describe("首次使用導覽", () => {
   it("第一次開啟顯示導覽，已看過就不顯示", () => {
     renderApp({ tourDone: false });
     expect(within(tour()).getByText("1 / 4")).toBeInTheDocument();
-    expect(within(tour()).getByRole("heading", { name: "貼上資料" })).toBeInTheDocument();
+    expect(within(tour()).getByRole("heading", { name: "資料貼上" })).toBeInTheDocument();
   });
 
   it("已看過不顯示", () => {
@@ -41,7 +41,7 @@ describe("首次使用導覽", () => {
 
   it("略過也記住，且目前步驟的目標被標示", async () => {
     renderApp({ tourDone: false });
-    expect(document.querySelector('[data-tour="input"]')).toHaveAttribute("data-tour-active", "true");
+    expect(document.querySelector('[data-tour="paste"]')).toHaveAttribute("data-tour-active", "true");
     await userEvent.click(screen.getByRole("button", { name: "略過" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(loadSettings().tourDone).toBe(true);
@@ -58,10 +58,10 @@ describe("首次使用導覽", () => {
     renderApp({ tourDone: true });
     const user = userEvent.setup();
     await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "設定" }));
-    await user.click(screen.getByRole("button", { name: /^關於/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^關於/ }));
     await user.click(screen.getByRole("button", { name: "重新播放導覽" }));
 
     expect(within(tour()).getByText("1 / 4")).toBeInTheDocument();
-    expect(screen.getByLabelText("貼上資料")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "資料貼上" })).toBeInTheDocument();
   });
 });

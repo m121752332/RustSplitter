@@ -8,6 +8,7 @@ export type Delimiter =
   | { kind: "comma" }
   | { kind: "semicolon" }
   | { kind: "pipe" }
+  | { kind: "colon" }
   | { kind: "whitespace" }
   | { kind: "custom"; value: string };
 
@@ -59,3 +60,34 @@ export async function processText(input: string, options: ProcessOptions): Promi
     throw e instanceof Error ? e : new Error(String(e));
   }
 }
+
+export interface PasteResult {
+  items: string[];
+  duplicates: Duplicate[];
+  pastedCount: number;
+}
+
+export interface AppendResult {
+  items: string[];
+  added: number;
+  skipped: number;
+  duplicates: Duplicate[];
+}
+
+/** 工具頁可選的分隔符號（與 C# 版相同）以及串接用的字元。 */
+export const JOIN_SEPARATORS = { pipe: "|", comma: ",", semicolon: ";", colon: ":", whitespace: " " } as const;
+export type JoinKind = keyof typeof JOIN_SEPARATORS;
+export const JOIN_KINDS = Object.keys(JOIN_SEPARATORS) as JoinKind[];
+
+async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(cmd, args);
+  } catch (e) {
+    throw e instanceof Error ? e : new Error(String(e));
+  }
+}
+
+export const pasteText = (text: string) => call<PasteResult>("paste_text", { text });
+export const appendText = (existing: string[], text: string) => call<AppendResult>("append_text", { existing, text });
+export const splitText = (text: string, delimiter: Delimiter) => call<string[]>("split_text", { text, delimiter });
+export const buildSql = (items: string[], options: SqlOptions) => call<string>("build_sql", { items, options });

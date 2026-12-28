@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
-import { checkForUpdate, type AvailableUpdate } from "./platform";
+import { Icon, type IconName } from "./components/Icons";
+import { checkForUpdate, GITHUB_URL, openExternal, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
 import HelpView from "./views/HelpView";
-import SettingsView from "./views/SettingsView";
+import SettingsView, { type SettingsCategory } from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
@@ -29,6 +30,12 @@ export default function App({ debounceMs = 150, now }: AppProps) {
 function Shell({ debounceMs }: { debounceMs: number }) {
   const { settings, update, t } = useSettings();
   const [view, setView] = useState<View>("tools");
+  const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
+  const [collapsed, setCollapsed] = useState(true);
+  const go = (v: View, category: SettingsCategory | null = null) => {
+    setSettingsCategory(category);
+    setView(v);
+  };
   const [showTour, setShowTour] = useState(!settings.tourDone);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
 
@@ -59,7 +66,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         setView("help");
       } else if (e.key === "," && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        setView("settings");
+        go("settings");
       } else if (e.key === "Escape") {
         if (showTour) closeTour();
         else setView("tools");
@@ -80,15 +87,24 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     return u ? "found" : "none";
   }, []) as () => Promise<"none" | "found">;
 
-  const navItems: { id: View; icon: string; label: string }[] = [
-    { id: "tools", icon: "✂", label: t("nav.tools") },
-    { id: "settings", icon: "⚙", label: t("nav.settings") },
-    { id: "help", icon: "?", label: t("nav.help") },
+  const navItems: { id: View; icon: IconName; label: string }[] = [
+    { id: "tools", icon: "database", label: t("nav.tools") },
+    { id: "settings", icon: "settings", label: t("nav.settings") },
+    { id: "help", icon: "book", label: t("nav.help") },
   ];
 
   return (
-    <div className="shell">
-      <nav className="sidebar" data-tour="nav">
+    <div className={`shell ${collapsed ? "collapsed" : ""}`}>
+      <nav className="sidebar" aria-label={t("app.name")}>
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+          title={collapsed ? t("nav.expand") : t("nav.collapse")}
+          onClick={() => setCollapsed((c) => !c)}
+        >
+          <Icon name="panelLeft" size={20} />
+        </button>
         {navItems.map((n) => (
           <button
             key={n.id}
@@ -96,17 +112,38 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             aria-label={n.label}
             title={n.label}
             aria-current={view === n.id ? "page" : undefined}
-            onClick={() => setView(n.id)}
+            onClick={() => go(n.id)}
           >
-            <span aria-hidden>{n.icon}</span>
-            <small aria-hidden>{n.label}</small>
+            <Icon name={n.icon} size={20} />
+            <span className="nav-label" aria-hidden>
+              {n.label}
+            </span>
           </button>
         ))}
+        <button type="button" aria-label={t("nav.github")} title={t("nav.github")} onClick={() => openExternal(GITHUB_URL)}>
+          <Icon name="github" size={20} />
+          <span className="nav-label" aria-hidden>
+            {t("nav.github")}
+          </span>
+        </button>
+        <button type="button" aria-label={t("nav.about")} title={t("nav.about")} onClick={() => go("settings", "about")}>
+          <Icon name="info" size={20} />
+          <span className="nav-label" aria-hidden>
+            {t("nav.about")}
+          </span>
+        </button>
       </nav>
       <main className="content">
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
-        {view === "tools" && <ToolView debounceMs={debounceMs} />}
-        {view === "settings" && <SettingsView onReplayTour={replayTour} onCheckUpdate={manualCheck} />}
+        {view === "tools" && <ToolView debounceMs={debounceMs} onStartTour={replayTour} />}
+        {view === "settings" && (
+          <SettingsView
+            key={settingsCategory ?? "home"}
+            initialCategory={settingsCategory}
+            onReplayTour={replayTour}
+            onCheckUpdate={manualCheck}
+          />
+        )}
         {view === "help" && <HelpView />}
       </main>
       {showTour && view === "tools" && <Tour onClose={closeTour} />}

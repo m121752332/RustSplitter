@@ -1,77 +1,101 @@
-/* 主題調色盤：每個主題只定義變數，版面樣式在 App.css。 */
+/* 主題調色盤（對應 C# 版 Assets/Themes/*Palette.axaml）：只定義變數，版面樣式在 App.css。 */
 :root,
 [data-theme="light"] {
   --bg: #f6f8fa;
   --panel: #ffffff;
+  --field: #ffffff;
   --ink: #1f2328;
   --mute: #59636e;
   --line: #d1d9e0;
   --accent: #0969da;
   --accent-ink: #ffffff;
-  --danger: #d1242f;
-  --sidebar: #eef1f4;
+  --success: #1f883d;
+  --danger: #cf222e;
+  --sidebar: #f6f8fa;
+  --sidebar-ink: #59636e;
+  --sidebar-active: #e7ecf0;
+  --sidebar-marker: #fd8c73;
+  --head: #f6f8fa;
+  --row-alt: #f6f8fa;
   --banner: #ddf4ff;
 }
 
 [data-theme="dark"] {
-  --bg: #0d1117;
-  --panel: #161b22;
+  --bg: #010409;
+  --panel: #0d1117;
+  --field: #0d1117;
   --ink: #e6edf3;
-  --mute: #9198a1;
+  --mute: #8d96a0;
   --line: #30363d;
   --accent: #4493f8;
   --accent-ink: #ffffff;
+  --success: #238636;
   --danger: #f85149;
   --sidebar: #010409;
+  --sidebar-ink: #8d96a0;
+  --sidebar-active: #161b22;
+  --sidebar-marker: #f78166;
+  --head: #151b23;
+  --row-alt: #151b23;
   --banner: #121d2f;
 }
 
 [data-theme="tiffany"] {
-  --bg: #f0fbfa;
+  --bg: #e8f7f5;
   --panel: #ffffff;
+  --field: #fbfefe;
   --ink: #12343b;
   --mute: #4c6f73;
   --line: #b5e4e0;
   --accent: #0a8f8a;
   --accent-ink: #ffffff;
+  --success: #0a8f8a;
   --danger: #c2410c;
-  --sidebar: #81d8d0;
+  --sidebar: #0abab5;
+  --sidebar-ink: #ffffff;
+  --sidebar-active: rgba(255, 255, 255, 0.22);
+  --sidebar-marker: #ffffff;
+  --head: #e3f6f4;
+  --row-alt: #f3fbfa;
   --banner: #d4f3f0;
 }
 
 [data-theme="rainbow"] {
-  --bg: #fffdf7;
+  --bg: #fdf9ff;
   --panel: #ffffff;
+  --field: #ffffff;
   --ink: #2b2140;
   --mute: #6b5e80;
   --line: #e7dcf5;
   --accent: #7c3aed;
   --accent-ink: #ffffff;
+  --success: #16a34a;
   --danger: #dc2626;
   --sidebar: linear-gradient(180deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #a46bff);
+  --sidebar-ink: #ffffff;
+  --sidebar-active: rgba(255, 255, 255, 0.28);
+  --sidebar-marker: #ffffff;
+  --head: #f5edff;
+  --row-alt: #faf6ff;
   --banner: #f3e8ff;
 }
 
 [data-theme="christmas"] {
-  --bg: #fffafa;
+  --bg: #fbeeee;
   --panel: #ffffff;
+  --field: #fffaf8;
   --ink: #3b0d0d;
-  --mute: #7a4a4a;
+  --mute: #8a5a5a;
   --line: #f1caca;
-  --accent: #c8102e;
+  --accent: #b3122e;
   --accent-ink: #ffffff;
-  --danger: #9b0a1f;
-  --sidebar: #c8102e;
+  --success: #b3122e;
+  --danger: #b3122e;
+  --sidebar: #b3122e;
+  --sidebar-ink: #ffffff;
+  --sidebar-active: rgba(0, 0, 0, 0.18);
+  --sidebar-marker: #ffffff;
+  --head: #fdecec;
+  --row-alt: #fff7f7;
   --banner: #e9f7ef;
-}
-
-[data-theme="tiffany"] .sidebar,
-[data-theme="rainbow"] .sidebar,
-[data-theme="christmas"] .sidebar {
-  --ink: #ffffff;
-  --mute: rgba(255, 255, 255, 0.85);
-}
-[data-theme="tiffany"] .sidebar {
-  --ink: #0b3d3a;
-  --mute: #0b3d3a;
 }

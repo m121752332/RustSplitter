@@ -11,7 +11,13 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     builder
-        .invoke_handler(tauri::generate_handler![commands::process])
+        .invoke_handler(tauri::generate_handler![
+            commands::process,
+            commands::paste_text,
+            commands::append_text,
+            commands::split_text,
+            commands::build_sql
+        ])
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");
 }

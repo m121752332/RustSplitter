@@ -37,3 +37,24 @@ fn result_serializes_to_camel_case() {
         })
     );
 }
+
+#[test]
+fn paste_results_serialize_to_camel_case() {
+    let r = rustsplitter_core::paste("A\nA\nB");
+    assert_eq!(
+        serde_json::to_value(&r).unwrap(),
+        json!({ "items": ["A", "B"], "duplicates": [{ "value": "A", "count": 2 }], "pastedCount": 3 })
+    );
+    let a = rustsplitter_core::append(&["A".to_string()], "A\nC");
+    assert_eq!(
+        serde_json::to_value(&a).unwrap(),
+        json!({ "items": ["A", "C"], "added": 1, "skipped": 1, "duplicates": [{ "value": "A", "count": 2 }] })
+    );
+}
+
+#[test]
+fn colon_delimiter_json() {
+    let d: rustsplitter_core::Delimiter =
+        serde_json::from_value(json!({ "kind": "colon" })).unwrap();
+    assert_eq!(d, rustsplitter_core::Delimiter::Colon);
+}

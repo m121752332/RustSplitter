@@ -11,6 +11,8 @@ describe("settings", () => {
     expect(s.theme).toBe("system");
     expect(s.column).toBe("ima01");
     expect(s.tourDone).toBe(false);
+    expect(s.delimiter).toBe("pipe");
+    expect(s.showSqlPanel).toBe(true);
   });
 
   it("存了再讀回來", () => {
@@ -26,7 +28,7 @@ describe("settings", () => {
   it("壞掉的 JSON 或不認得的值回到預設", () => {
     localStorage.setItem(STORAGE_KEY, "{oops");
     expect(loadSettings()).toEqual(defaultSettings);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5 }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5, delimiter: "auto" }));
     expect(loadSettings()).toEqual(defaultSettings);
   });
 });
