@@ -34,14 +34,14 @@ dependencies = [
 
 [[package]]
 name = "rustsplitter-cli"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "rustsplitter-core",
 ]
 
 [[package]]
 name = "rustsplitter-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "serde",
  "serde_json",
