@@ -100,7 +100,8 @@ test.describe("導覽列、設定與說明", () => {
   });
 
   test("恢復預設值有 toast", async ({ app }) => {
-    await nav(app, "關於").click();
+    await nav(app, "設定").click();
+    await app.locator(".cat").first().click();
     await app.getByRole("button", { name: "全部恢復預設" }).click();
     await expect(app.locator(".toast")).toHaveText("已恢復預設值");
   });
@@ -117,7 +118,7 @@ test.describe("導覽列、設定與說明", () => {
   });
 
   for (const language of ["zh-TW", "en", "ja", "ko"]) {
-    test(`設定與說明頁不橫向跑版 ${language}`, async ({ app }) => {
+    test(`設定、說明與關於頁不橫向跑版 ${language}`, async ({ app }) => {
       await app.setViewportSize({ width: 720, height: 480 });
       await app.evaluate(
         (l) =>
@@ -137,11 +138,14 @@ test.describe("導覽列、設定與說明", () => {
       await app.keyboard.press("Control+,");
       await expect(app.locator(".settings")).toBeVisible();
       expect(await overflow(), "設定首頁").toBeLessThanOrEqual(0);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 3; i++) {
         await app.locator(".cat").nth(i).click();
         expect(await overflow(), `設定分類 ${i}`).toBeLessThanOrEqual(0);
         await app.locator(".back").click();
       }
+      await app.locator(".sidebar button").last().click();
+      await expect(app.locator(".about")).toBeVisible();
+      expect(await overflow(), "關於").toBeLessThanOrEqual(0);
     });
   }
 });

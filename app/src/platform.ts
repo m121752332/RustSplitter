@@ -1,5 +1,5 @@
 // 所有 Tauri 外掛呼叫集中在這裡：畫面元件只依賴這個模組，測試時整個換掉即可。
-import { getVersion } from "@tauri-apps/api/app";
+import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { readText as readClipboard, writeText } from "@tauri-apps/plugin-clipboard-manager";
@@ -17,6 +17,7 @@ export interface AvailableUpdate {
 }
 
 export const getAppVersion = (): Promise<string> => getVersion();
+export const getFrameworkVersion = (): Promise<string> => getTauriVersion();
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 
 export type BrowserAction = "back" | "forward" | "home" | "reload";

@@ -55,18 +55,17 @@ describe("自動更新", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("設定 › 關於手動檢查：已是最新 / 失敗訊息", async () => {
+  it("關於頁手動檢查：已是最新 / 失敗訊息", async () => {
     renderApp();
     const user = userEvent.setup();
-    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "設定" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^關於/ }));
+    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "關於" }));
     expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "立即檢查更新" }));
+    await user.click(screen.getByRole("button", { name: /^v0\.1\.0/ }));
     expect(await screen.findByText("已是最新版本")).toBeInTheDocument();
 
     platform.checkForUpdate.mockRejectedValue(new Error("offline"));
-    await user.click(screen.getByRole("button", { name: "立即檢查更新" }));
+    await user.click(screen.getByRole("button", { name: /^v0\.1\.0/ }));
     expect(await screen.findByText("檢查更新失敗：offline")).toBeInTheDocument();
   });
 
@@ -74,9 +73,9 @@ describe("自動更新", () => {
     platform.checkForUpdate.mockResolvedValue(fakeUpdate());
     renderApp();
     const user = userEvent.setup();
-    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "設定" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^關於/ }));
-    await user.click(screen.getByRole("button", { name: "立即檢查更新" }));
+    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "關於" }));
+    await user.click(screen.getByRole("button", { name: /^v0\.1\.0/ }));
     expect(await screen.findByRole("status")).toHaveTextContent("有新版本 0.2.0");
+    expect(screen.getByRole("button", { name: /可更新至 v0\.2\.0/ })).toBeInTheDocument();
   });
 });

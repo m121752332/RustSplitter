@@ -4,6 +4,7 @@ import { vi } from "vitest";
 export const platform = {
   GITHUB_URL: "https://github.com/m121752332/RustSplitter",
   getAppVersion: vi.fn(async () => "0.1.0"),
+  getFrameworkVersion: vi.fn(async () => "2.13.1"),
   openExternal: vi.fn(async (_url: string) => {}),
   browser: {
     open: vi.fn(async (_bounds: unknown) => {}),
