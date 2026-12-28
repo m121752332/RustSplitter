@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
+import { useToasts } from "../components/Toasts";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
 import { getAppVersion } from "../platform";
 import { useSettings } from "../state";
@@ -176,6 +177,7 @@ function Sql() {
 
 function About({ onReplayTour, onCheckUpdate, onOpenGitHub }: SettingsViewProps) {
   const { reset, t } = useSettings();
+  const toasts = useToasts();
   const [version, setVersion] = useState("");
   const [status, setStatus] = useState<string | null>(null);
 
@@ -217,7 +219,7 @@ function About({ onReplayTour, onCheckUpdate, onOpenGitHub }: SettingsViewProps)
           <button type="button" onClick={onReplayTour}>
             {t("settings.replayTour")}
           </button>
-          <button type="button" className="danger" onClick={reset}>
+          <button type="button" className="danger" onClick={() => (reset(), toasts.show(t("toast.reset"), "info"))}>
             {t("settings.reset")}
           </button>
         </div>

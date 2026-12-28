@@ -10,11 +10,17 @@ import {
   type JoinKind,
 } from "../api";
 import { Icon } from "../components/Icons";
+import Splitter from "../components/Splitter";
 import { useToasts } from "../components/Toasts";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
 import { copyText, readText } from "../platform";
+import { defaultSettings } from "../settings";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
+
+/** Excel 貼上格式：Tab 分欄、CRLF 分列；含特殊字元的值要加引號。 */
+const excelCell = (v: string) => (/[\t\r\n"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)));
 
 interface Editing {
   index: number;
@@ -45,8 +51,12 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
   const userTyping = useRef(false);
   const sqlRequest = useRef(0);
   const splitRequest = useRef(0);
+  const panesRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLElement>(null);
+  const joinedRef = useRef<HTMLDivElement>(null);
+  const sqlRef = useRef<HTMLDivElement>(null);
 
-  const { column, itemsPerLine, unquoteNumbers, chunkSize, showSqlPanel } = settings;
+  const { column, itemsPerLine, unquoteNumbers, chunkSize, showSqlPanel, leftWidth, joinedPercent } = settings;
   const committed = editing?.isNew ? items.filter((_, i) => i !== editing.index) : items;
 
   // 資料表 → 分隔資料（使用者正在輸入分隔資料時不覆寫）。
@@ -79,19 +89,31 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
     setItems(next);
   }, []);
 
+  /** 讀不到文字時提示使用者並回傳 null。 */
+  const readClipboard = useCallback(async () => {
+    try {
+      const text = await readText();
+      if (text.trim()) return text;
+      toasts.show(t("toast.clipboardEmpty"), "warning");
+    } catch {
+      toasts.show(t("toast.clipboardFailed"), "warning");
+    }
+    return null;
+  }, [t, toasts]);
+
   const paste = useCallback(async () => {
-    const text = await readText();
-    if (!text.trim()) return toasts.show(t("toast.clipboardEmpty"), "warning");
+    const text = await readClipboard();
+    if (text === null) return;
     const r = await pasteText(text);
     replaceItems(r.items);
     setDuplicates(r.duplicates);
     setPastedCount(r.pastedCount);
     toasts.show(t("toast.pasted", { count: r.items.length }));
-  }, [replaceItems, t, toasts]);
+  }, [readClipboard, replaceItems, t, toasts]);
 
   const append = useCallback(async () => {
-    const text = await readText();
-    if (!text.trim()) return toasts.show(t("toast.clipboardEmpty"), "warning");
+    const text = await readClipboard();
+    if (text === null) return;
     const r = await appendText(committed, text);
     replaceItems(r.items);
     setDuplicates(r.duplicates);
@@ -100,7 +122,7 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
       r.skipped > 0 ? t("toast.appended", { added: r.added, skipped: r.skipped }) : t("toast.appendedAll", { added: r.added }),
       r.skipped > 0 ? "warning" : "success",
     );
-  }, [committed, replaceItems, t, toasts]);
+  }, [committed, readClipboard, replaceItems, t, toasts]);
 
   function clearAll() {
     replaceItems([]);
@@ -140,15 +162,39 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
     return () => clearTimeout(timer);
   }, [joinedText, separator, debounceMs]);
 
-  async function copy(text: string) {
-    if (!text) return;
-    await copyText(text);
-    toasts.show(t("tool.copied"));
+  async function copy(text: string, done = t("tool.copied")) {
+    if (!text) return toasts.show(t("toast.nothingToCopy"), "warning");
+    try {
+      await copyText(text);
+      toasts.show(done);
+    } catch {
+      toasts.show(t("toast.clipboardFailed"), "warning");
+    }
+  }
+
+  function copyRows() {
+    if (committed.length === 0) return copy("");
+    const rows = committed.map((v, i) => `${i + 1}\t${excelCell(v)}`);
+    const header = `${t("tool.rowNo")}\t${t("tool.content")}`;
+    return copy([header, ...rows].join("\r\n"), t("toast.copiedRows", { count: committed.length }));
+  }
+
+  // ===== 分隔條 =====
+
+  function resizeColumns(px: number) {
+    const total = panesRef.current?.clientWidth ?? 0;
+    update({ leftWidth: clamp(px, 220, total - 330) });
+  }
+
+  function resizeRows(px: number) {
+    const total = (joinedRef.current?.offsetHeight ?? 0) + (sqlRef.current?.offsetHeight ?? 0);
+    if (total > 0) update({ joinedPercent: clamp((px / total) * 100, 25, 75) });
   }
 
   // ===== 資料表編輯 =====
 
   function removeAt(index: number) {
+    toasts.show(t("toast.removed", { value: items[index] }), "info");
     userTyping.current = false;
     setEditing(null);
     setSelected(null);
@@ -176,6 +222,8 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
       if (isNew) setItems((xs) => xs.filter((_, i) => i !== index));
       return;
     }
+    if (isNew) toasts.show(t("toast.added", { value }));
+    else if (items[index] !== value) toasts.show(t("toast.updated", { value }));
     setItems((xs) => xs.map((x, i) => (i === index ? value : x)));
   }
 
@@ -239,9 +287,13 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
         </button>
       </div>
 
-      <div className="panes">
-        <section className="pane left card">
-          <div className="joined" data-tour="joined">
+      <div
+        className="panes"
+        ref={panesRef}
+        style={leftWidth ? { gridTemplateColumns: `clamp(220px, ${leftWidth}px, calc(100% - 330px)) 10px minmax(0, 1fr)` } : undefined}
+      >
+        <section className="pane left card" ref={leftRef}>
+          <div className="joined" data-tour="joined" ref={joinedRef} style={showSqlPanel ? { flexGrow: joinedPercent } : undefined}>
             <div className="pane-head">
               <h2>
                 <Icon name="database" size={18} />
@@ -264,7 +316,22 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
             />
           </div>
 
-          <div className={`sql-block ${showSqlPanel ? "" : "collapsed"}`} data-tour="sql">
+          {showSqlPanel && (
+            <Splitter
+              orientation="horizontal"
+              label={t("tool.resizeRows")}
+              measure={() => joinedRef.current?.offsetHeight ?? 0}
+              onResize={resizeRows}
+              onReset={() => update({ joinedPercent: defaultSettings.joinedPercent })}
+            />
+          )}
+
+          <div
+            className={`sql-block ${showSqlPanel ? "" : "collapsed"}`}
+            data-tour="sql"
+            ref={sqlRef}
+            style={showSqlPanel ? { flexGrow: 100 - joinedPercent } : undefined}
+          >
             <div className="pane-head">
               <h2>
                 <Icon name="edit" size={18} />
@@ -339,6 +406,14 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
           </div>
         </section>
 
+        <Splitter
+          orientation="vertical"
+          label={t("tool.resizeColumns")}
+          measure={() => leftRef.current?.offsetWidth ?? 0}
+          onResize={resizeColumns}
+          onReset={() => update({ leftWidth: defaultSettings.leftWidth })}
+        />
+
         <section className="pane right card">
           <div className="actions-bar" data-tour="paste">
             <button type="button" className="success" onClick={paste}>
@@ -364,7 +439,12 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
             <table aria-label={t("tool.listTitle")}>
               <thead>
                 <tr>
-                  <th className="no">{t("tool.rowNo")}</th>
+                  <th className="no">
+                    <button type="button" className="copy-rows" aria-label={t("tool.copyRows")} title={t("tool.copyRows")} onClick={copyRows}>
+                      {t("tool.rowNo")}
+                      <Icon name="clipboard" size={13} />
+                    </button>
+                  </th>
                   <th>
                     <span className="th-content">
                       <Icon name="edit" />
@@ -454,7 +534,6 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
           </div>
         </div>
       )}
-      {toasts.host}
     </div>
   );
 }

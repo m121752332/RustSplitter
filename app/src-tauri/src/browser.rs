@@ -3,20 +3,21 @@
 
 use serde::{Deserialize, Serialize};
 use tauri::{
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Rect, Url, Webview, WebviewUrl,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Rect, Url, Webview, WebviewUrl,
     webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder},
 };
 use tauri_plugin_opener::OpenerExt;
 
 pub const HOME: &str = "https://github.com/m121752332/RustSplitter";
 
-/// 前端量到的版面位置（CSS 像素，等於邏輯像素）。
+/// 前端量到的版面位置（實體像素）。
+/// 不能用邏輯像素：WebView2 的縮放還包含 Windows 的「文字大小」，和視窗的縮放比例不同。
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Bounds {
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -67,8 +68,8 @@ fn current(app: &AppHandle) -> Result<Webview, String> {
 fn place(webview: &Webview, b: Bounds) -> Result<(), String> {
     webview
         .set_bounds(Rect {
-            position: LogicalPosition::new(b.x, b.y).into(),
-            size: LogicalSize::new(b.width, b.height).into(),
+            position: PhysicalPosition::new(b.x, b.y).into(),
+            size: PhysicalSize::new(b.width, b.height).into(),
         })
         .map_err(msg)
 }
@@ -95,8 +96,8 @@ fn open(app: &AppHandle, b: Bounds) -> Result<(), String> {
     window
         .add_child(
             builder,
-            LogicalPosition::new(b.x, b.y),
-            LogicalSize::new(b.width, b.height),
+            PhysicalPosition::new(b.x, b.y),
+            PhysicalSize::new(b.width, b.height),
         )
         .map(|_| ())
         .map_err(msg)

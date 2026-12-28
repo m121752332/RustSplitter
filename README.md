@@ -11,6 +11,18 @@ printf 'A001\nA002\nA001\n' | cargo run -q -p rustsplitter-cli -- -c ima01
 # ima01 IN ('A001','A002')
 ```
 
+## 快速指令
+
+在專案根目錄執行，第一次會自動安裝相依套件：
+
+```bash
+npm run app               # 開發模式啟動桌面版
+npm run build             # 本機打包（目前的系統）
+npm run test:e2e          # Playwright 版面與互動測試（headless，Tauri 用假實作）
+npm --prefix app run test:e2e:headed   # 看得到瀏覽器；首次需在 app/ 執行 npx playwright install chromium
+npm run build -- linux    # 也可接 windows | linux | macos | all
+```
+
 ## 桌面版
 
 需要 Node 22+；Windows 需 WebView2（Win10/11 內建），Linux 需 `libwebkit2gtk-4.1-dev`。
@@ -22,6 +34,25 @@ npm test               # 前端測試（Vitest）
 npm run tauri dev      # 開發模式
 npm run tauri build    # 打包安裝檔
 cd src-tauri && cargo test   # Tauri 指令測試
+```
+
+### 本機打包（不上傳 GitHub）
+
+```bash
+cd app
+npm ci
+npm run build:app            # 目前的系統
+npm run build:app -- linux   # 在 Windows 上透過 WSL 打包 Linux 版
+npm run build:app -- all     # 這台電腦能做的全部平台
+```
+
+成品（桌面版與 CLI）放在 `release/<版本>/<平台>/`，已列入 `.gitignore`。macOS 版只能在 Mac 上打包。
+本機打包不產生自動更新用的簽章檔，所以不需要私鑰。
+
+WSL（Ubuntu）需先安裝 Rust（[rustup](https://rustup.rs)）、Node 22+（放在 `~/.local/node` 或 PATH 上），以及：
+
+```bash
+sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev xdg-utils
 ```
 
 ## 功能
