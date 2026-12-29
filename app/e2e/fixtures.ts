@@ -17,6 +17,8 @@ function fakeTauri() {
           return;
         case "plugin:app|version":
           return "0.0.0";
+        case "rust_version":
+          return "1.99.1";
         case "plugin:app|tauri_version":
           return "2.13.1";
         case "list_fonts":

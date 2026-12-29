@@ -11,6 +11,61 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.1.4",
+    date: "2026-12-29",
+    changes: [
+      {
+        "zh-TW": "新增鍵盤快捷鍵設定：可自訂按鍵，Windows 與 macOS 各有預設配置",
+        "zh-CN": "新增键盘快捷键设置：可自定义按键，Windows 与 macOS 各有默认配置",
+        en: "Added customizable keyboard shortcuts, with separate Windows and macOS defaults",
+        ja: "キーボードショートカットの設定を追加しました：キーを変更でき、Windows と macOS で既定値が異なります",
+        ko: "키보드 단축키 설정을 추가했습니다: 키를 바꿀 수 있고 Windows와 macOS 기본값이 다릅니다",
+      },
+      {
+        "zh-TW": "設定頁新增介面偏好（字型與字體大小）、改版資訊和開發者設置",
+        "zh-CN": "设置页新增界面偏好（字体与字号）、改版信息和开发者设置",
+        en: "Settings now has interface preferences (font and text size), release notes and developer options",
+        ja: "設定画面に表示設定（フォントと文字サイズ）、更新履歴、開発者向け設定を追加しました",
+        ko: "설정 화면에 화면 설정(글꼴과 글자 크기), 변경 내역, 개발자 설정을 추가했습니다",
+      },
+      {
+        "zh-TW": "說明頁換成完整的使用說明，提供五種語言",
+        "zh-CN": "说明页换成完整的使用说明，提供五种语言",
+        en: "The Help page is now a full user guide in five languages",
+        ja: "ヘルプ画面を 5 言語対応の詳しい使い方ガイドに置き換えました",
+        ko: "도움말 화면을 다섯 가지 언어의 전체 사용 안내로 바꾸었습니다",
+      },
+      {
+        "zh-TW": "修正切換頁面後工具頁資料消失的問題",
+        "zh-CN": "修正切换页面后工具页数据消失的问题",
+        en: "Fixed data on the tool page being lost when switching pages",
+        ja: "画面を切り替えるとツール画面のデータが消える問題を修正しました",
+        ko: "화면을 전환하면 도구 화면의 데이터가 사라지던 문제를 고쳤습니다",
+      },
+      {
+        "zh-TW": "更改預設分隔符號後，工具頁會跟著更新",
+        "zh-CN": "更改默认分隔符后，工具页会跟着更新",
+        en: "The tool page now follows changes to the default delimiter",
+        ja: "既定の区切り文字を変更すると、ツール画面にも反映されるようになりました",
+        ko: "기본 구분 기호를 바꾸면 도구 화면에도 반영됩니다",
+      },
+      {
+        "zh-TW": "提示訊息可以按 X 關閉",
+        "zh-CN": "提示消息可以点 X 关闭",
+        en: "Notifications can be closed with the X button",
+        ja: "通知を X ボタンで閉じられるようになりました",
+        ko: "알림을 X 버튼으로 닫을 수 있습니다",
+      },
+      {
+        "zh-TW": "關於頁標明後端、桌面框架與前端 UI 的版本，並更新配色",
+        "zh-CN": "关于页标明后端、桌面框架与前端 UI 的版本，并更新配色",
+        en: "The About page labels the backend, desktop framework and frontend UI versions, with new colors",
+        ja: "「このアプリについて」ページでバックエンド、デスクトップフレームワーク、フロントエンド UI のバージョンを区別し、配色を変更しました",
+        ko: "정보 페이지에 백엔드, 데스크톱 프레임워크, 프런트엔드 UI 버전을 구분해 표시하고 색상을 바꾸었습니다",
+      },
+    ],
+  },
+  {
     version: "0.1.3",
     date: "2026-12-29",
     changes: [

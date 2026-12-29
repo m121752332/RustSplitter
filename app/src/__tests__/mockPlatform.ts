@@ -5,6 +5,7 @@ export const platform = {
   GITHUB_URL: "https://github.com/m121752332/RustSplitter",
   getAppVersion: vi.fn(async () => "0.1.0"),
   getFrameworkVersion: vi.fn(async () => "2.13.1"),
+  getRustVersion: vi.fn(async () => "1.99.1"),
   listFonts: vi.fn(async () => [
     { name: "Consolas", localName: null },
     { name: "Microsoft JhengHei", localName: "微軟正黑體" },

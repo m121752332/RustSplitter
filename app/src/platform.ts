@@ -19,6 +19,8 @@ export interface AvailableUpdate {
 
 export const getAppVersion = (): Promise<string> => getVersion();
 export const getFrameworkVersion = (): Promise<string> => getTauriVersion();
+/** 編譯這個程式的 Rust 版號，建置時帶入。 */
+export const getRustVersion = (): Promise<string> => invoke<string>("rust_version");
 export const listFonts = (): Promise<FontFamily[]> => invoke("list_fonts");
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 

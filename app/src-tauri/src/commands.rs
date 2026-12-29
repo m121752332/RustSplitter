@@ -38,6 +38,12 @@ pub async fn build_sql(items: Vec<String>, options: SqlOptions) -> Result<String
     rustsplitter_core::build_in_condition(&items, &options).map_err(|e| e.to_string())
 }
 
+/// 編譯這個程式的 Rust 版號，建置時由 build.rs 帶入。
+#[tauri::command]
+pub fn rust_version() -> &'static str {
+    env!("RUSTC_VERSION")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -67,6 +73,12 @@ mod tests {
         assert_eq!(p.items, ["A", "B"]);
         let a = block_on(append_text(p.items, "B\nC".into()));
         assert_eq!((a.added, a.skipped), (1, 1));
+    }
+
+    #[test]
+    fn rust_version_is_a_version_number() {
+        let v = rust_version();
+        assert!(v.starts_with("1.") && v.split('.').count() == 3, "{v}");
     }
 
     #[test]
