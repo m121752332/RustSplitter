@@ -1,6 +1,6 @@
 import { useEffect, useState, version as reactVersion, type ReactNode } from "react";
 import { Icon, type IconName } from "../components/Icons";
-import { getAppVersion, getFrameworkVersion, GITHUB_URL } from "../platform";
+import { getAppVersion, getFrameworkVersion, getRustVersion, GITHUB_URL } from "../platform";
 import { useSettings } from "../state";
 import { useUpdateCheck, type UpdateCheckProps } from "../useUpdateCheck";
 
@@ -13,12 +13,14 @@ export interface AboutViewProps extends UpdateCheckProps {
 export default function AboutView({ availableVersion, onCheckUpdate, onReplayTour, onOpenGitHub }: AboutViewProps) {
   const { t } = useSettings();
   const [version, setVersion] = useState("");
+  const [rustVersion, setRustVersion] = useState("");
   const [tauriVersion, setTauriVersion] = useState("");
   const { check, checking, status, error } = useUpdateCheck({ availableVersion, onCheckUpdate });
 
   useEffect(() => {
     getAppVersion().then(setVersion, () => setVersion("?"));
-    // 讀不到就只顯示「Tauri」。
+    // 讀不到就只顯示名稱。
+    getRustVersion().then(setRustVersion, () => {});
     getFrameworkVersion().then(setTauriVersion, () => {});
   }, []);
 
@@ -74,9 +76,9 @@ export default function AboutView({ availableVersion, onCheckUpdate, onReplayTou
           <Item icon="layers" title={t("about.framework")}>
             <p>{t("about.framework.body")}</p>
             <div className="chips">
-              <span className="chip">{`Tauri ${tauriVersion}`.trim()}</span>
-              <span className="chip">{`React ${reactVersion}`}</span>
-              <span className="chip tech">Rust 2024 Edition</span>
+              <span className="chip rust">{`Rust ${rustVersion}`.trim()}</span>
+              <span className="chip tauri">{`Tauri ${tauriVersion}`.trim()}</span>
+              <span className="chip react">{`React ${reactVersion}`}</span>
             </div>
           </Item>
           <Item icon="user" title={t("about.developer")}>

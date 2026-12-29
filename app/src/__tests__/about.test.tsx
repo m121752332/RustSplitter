@@ -21,6 +21,7 @@ describe("關於頁", () => {
     await openAbout();
     expect(within(screen.getByRole("navigation")).getByRole("button", { name: "關於" })).toHaveAttribute("aria-current", "page");
     expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
+    expect(await screen.findByText("Rust 1.99.1")).toBeInTheDocument();
     expect(await screen.findByText("Tauri 2.13.1")).toBeInTheDocument();
     for (const h of ["RustSplitter", "應用程式資訊", "技術資訊"]) {
       expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
@@ -33,9 +34,11 @@ describe("關於頁", () => {
     expect(platform.browser.open).toHaveBeenCalledTimes(1);
   });
 
-  it("讀不到 Tauri 版本時只顯示名稱", async () => {
+  it("讀不到版本時只顯示名稱", async () => {
+    platform.getRustVersion.mockRejectedValueOnce(new Error("x"));
     platform.getFrameworkVersion.mockRejectedValueOnce(new Error("x"));
     await openAbout();
+    expect(await screen.findByText("Rust")).toBeInTheDocument();
     expect(await screen.findByText("Tauri")).toBeInTheDocument();
   });
 });

@@ -212,8 +212,11 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .about-item small { font-size: calc(13rem / 14); color: color-mix(in srgb, var(--mute) 70%, var(--ink)); }
 .about-item button.link { display: inline; padding: 0; white-space: normal; text-align: start; text-decoration: underline; text-underline-offset: 3px; color: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.chip { --tint: var(--accent); padding: 1px 8px; border-radius: 5px; font-size: calc(12rem / 14); line-height: calc(20rem / 14); font-weight: 700; background: color-mix(in srgb, var(--tint) 22%, var(--panel)); color: color-mix(in srgb, var(--tint) 45%, var(--ink)); }
-.chip.tech { --tint: var(--tech); }
+/* 實色底白字，各主題共用；白字對比都在 4.5 以上。 */
+.chip { padding: 2px 10px; border-radius: 5px; font-size: calc(12rem / 14); line-height: calc(20rem / 14); font-weight: 700; color: #fff; }
+.chip.rust { background: #b7410e; }
+.chip.tauri { background: #0b7a75; }
+.chip.react { background: #1d62d1; }
 
 /* ===== 內建瀏覽器 ===== */
 .browser { flex: 1; display: flex; flex-direction: column; min-height: 0; }
