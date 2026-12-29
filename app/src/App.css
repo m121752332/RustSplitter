@@ -48,7 +48,8 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--a
 .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--head); border: 1px solid var(--line); color: var(--mute); font-size: calc(12rem / 14); font-weight: 600; }
 
 /* ===== 工具頁 ===== */
-.tool { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
+.tool[hidden] { display: none; }
+.tool:not([hidden]) { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; padding: 10px 14px; }
 .tb-field { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .tb-field select { min-width: 130px; }
@@ -134,8 +135,8 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .changelog ul { margin: 0; padding: 12px 16px 12px 34px; border-top: 1px solid var(--line); }
 .changelog li + li { margin-top: 4px; }
 
-/* ===== 設定與說明 ===== */
-.settings, .help { padding: 20px 24px; max-width: 760px; width: 100%; }
+/* ===== 設定（說明頁在 help/help.css） ===== */
+.settings { padding: 20px 24px; max-width: 760px; width: 100%; }
 .cat-list { display: grid; gap: 10px; }
 .cat { display: flex; align-items: center; gap: 14px; text-align: start; padding: 14px 16px; font-weight: 400; }
 .cat:hover { border-color: var(--accent); }
@@ -171,11 +172,6 @@ input[role="switch"]:focus-visible { outline: 2px solid var(--accent); outline-o
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
 .group h2 + .row { border-top: 0; }
 .row input:not([type="checkbox"]), .row select { min-width: 200px; }
-.help section { padding: 14px 18px; margin-bottom: 12px; }
-.help h2 { margin-bottom: 8px; }
-.help ul { margin: 0; padding-left: 1.2em; }
-.keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
-.keys dd { margin: 0; }
 kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: var(--bg); }
 
 .update-banner { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--banner); border-bottom: 1px solid var(--line); }

@@ -181,8 +181,9 @@ RustSplitter/
 
 ### 9.6 說明頁
 
-- 內容放在語系檔，跟著語言切換，不連網也能看。章節有快速上手、分隔規則、SQL 規則、快捷鍵、關於（版本與 GitHub）。
-- GitHub 連結在程式內的瀏覽器開啟（見 9.10）。
+- 內容移植自 DataSplitter，放在 `app/src/help/<語言>.html`，隨程式打包，不連網也能看。章節有用途、快速上手、認識畫面、更多操作、常見問題、快捷鍵與設定。
+- `{tool.paste}` 這類代號會換成語系檔的文字，按鈕改名時說明會跟著改；`{icon.clipboard}` 是圖示。
+- 功能或設定項有變動時，五個語言檔都要一起改，`help.test.tsx` 會檢查結構一致。
 
 ### 9.7 自動更新
 
@@ -209,7 +210,7 @@ RustSplitter/
 | preferences.test.tsx / changelog.test.ts | 7 | 字型與字體大小、更新設置、改版資訊、開發者模式 |
 | e2e/preferences.spec.ts | 11 | 內建字型、各字體大小不跑版、開發者工具點選元素 |
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
-| help.test.tsx | 3 | F1、版本、GitHub 連結、多語 |
+| help.test.tsx | 8 | F1、語言切換、代號與目錄連結、各語言結構一致 |
 | e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
 | about.test.tsx | 3 | 內容與版本、GitHub 連結、讀不到 Tauri 版本 |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |

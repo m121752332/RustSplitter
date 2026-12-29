@@ -5,34 +5,45 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api", async (orig) => ({ ...(await orig<typeof import("../api")>()), processText: vi.fn() }));
 vi.mock("../platform", async () => (await import("./mockPlatform")).platform);
 
-import { platform, renderApp, resetPlatform } from "./helpers";
+import { helpHtml } from "../help";
+import { LANGUAGES } from "../i18n";
+import { renderApp, resetPlatform } from "./helpers";
+
+const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 
 describe("說明頁", () => {
   beforeEach(() => resetPlatform());
 
-  it("F1 開啟說明，含各章節、快捷鍵與版本", async () => {
+  it("F1 開啟說明，含 DataSplitter 的各章節", async () => {
     renderApp();
-    const user = userEvent.setup();
-    await user.keyboard("{F1}");
-
-    for (const h of ["快速上手", "分隔規則", "SQL 規則", "快捷鍵", "關於"]) {
-      expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
-    }
-    expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
-  });
-
-  it("GitHub 連結開啟內建瀏覽器", async () => {
-    renderApp();
-    const user = userEvent.setup();
-    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "說明" }));
-    await user.click(screen.getByRole("button", { name: "GitHub 專案頁" }));
-    expect(platform.browser.open).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("region", { name: "GitHub" })).toBeInTheDocument();
-  });
-
-  it("說明跟著語言切換", async () => {
-    renderApp({ language: "ja" });
     await userEvent.keyboard("{F1}");
-    expect(screen.getByRole("heading", { name: "はじめに" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "RustSplitter 使用說明" })).toBeInTheDocument();
+    for (const h of ["這個工具在做什麼", "三步驟快速上手", "認識畫面", "更多操作", "常見問題", "快捷鍵與設定"]) {
+      expect(screen.getByRole("heading", { level: 2, name: h })).toBeInTheDocument();
+    }
+  });
+
+  it("從側邊欄開啟，跟著語言切換", async () => {
+    renderApp({ language: "ja" });
+    await userEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "ヘルプ" }));
+    expect(screen.getByRole("heading", { name: "3 ステップで始める" })).toBeInTheDocument();
+  });
+
+  // 語系檔的鍵改名或刪除時，說明裡的代號會變成 undefined 或原樣留下。
+  it.each(LANGUAGES.map((l) => l.id))("%s 的代號全部換成介面文字，目錄連結都有對應章節", (lang) => {
+    const html = helpHtml(lang);
+    expect(html).not.toMatch(/undefined|[{}]/);
+    expect(html).not.toContain("DataSplitter");
+    const doc = parse(html);
+    const links = [...doc.querySelectorAll(".toc a")];
+    expect(links).toHaveLength(6);
+    for (const a of links) expect(doc.querySelector(a.getAttribute("href")!), a.outerHTML).not.toBeNull();
+  });
+
+  it("各語言的結構一致，不會有語言漏掉段落", () => {
+    const shape = (lang: (typeof LANGUAGES)[number]["id"]) =>
+      [...parse(helpHtml(lang)).querySelectorAll("h1, h2, h3, tr, summary, .legend li")].map((el) => el.tagName);
+    const base = shape("zh-TW");
+    for (const { id } of LANGUAGES) expect(shape(id), id).toEqual(base);
   });
 });
