@@ -138,7 +138,7 @@ test.describe("導覽列、設定與說明", () => {
       await app.keyboard.press("Control+,");
       await expect(app.locator(".settings")).toBeVisible();
       expect(await overflow(), "設定首頁").toBeLessThanOrEqual(0);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 6; i++) {
         await app.locator(".cat").nth(i).click();
         expect(await overflow(), `設定分類 ${i}`).toBeLessThanOrEqual(0);
         await app.locator(".back").click();

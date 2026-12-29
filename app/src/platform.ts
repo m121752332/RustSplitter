@@ -6,6 +6,7 @@ import { readText as readClipboard, writeText } from "@tauri-apps/plugin-clipboa
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
+import type { FontFamily } from "./font";
 
 export const GITHUB_URL = "https://github.com/m121752332/RustSplitter";
 
@@ -18,6 +19,7 @@ export interface AvailableUpdate {
 
 export const getAppVersion = (): Promise<string> => getVersion();
 export const getFrameworkVersion = (): Promise<string> => getTauriVersion();
+export const listFonts = (): Promise<FontFamily[]> => invoke("list_fonts");
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 
 export type BrowserAction = "back" | "forward" | "home" | "reload";

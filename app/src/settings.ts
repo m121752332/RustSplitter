@@ -1,5 +1,6 @@
 // 使用者設定：存在 localStorage（WebView 內每台機器、每個使用者一份）。
 import { JOIN_KINDS, type JoinKind } from "./api";
+import { DEV_FONT_SIZES, FONT_SIZE, type DevFontSize } from "./font";
 import { LANGUAGES, type Language } from "./i18n";
 import { ALL_THEMES, type ThemeId } from "./theme";
 
@@ -18,6 +19,13 @@ export interface Settings {
   leftWidth: number;
   /** 分隔資料在左欄佔的高度百分比。 */
   joinedPercent: number;
+  /** 系統字型名稱；空字串 = 內建字型。 */
+  font: string;
+  /** 整個 App 的字級 px。 */
+  fontSize: number;
+  /** 開啟後按 F12 顯示開發者工具。 */
+  devMode: boolean;
+  devFontSize: DevFontSize;
 }
 
 export const STORAGE_KEY = "rustsplitter.settings.v1";
@@ -35,6 +43,10 @@ export const defaultSettings: Settings = {
   chunkSize: 1000,
   leftWidth: 0,
   joinedPercent: 55,
+  font: "",
+  fontSize: FONT_SIZE.default,
+  devMode: false,
+  devFontSize: "medium",
 };
 
 type Validator<T> = (v: unknown) => v is T;
@@ -48,6 +60,10 @@ const intAtLeast =
   (min: number): Validator<number> =>
   (v): v is number =>
     Number.isInteger(v) && (v as number) >= min;
+const intBetween =
+  (min: number, max: number): Validator<number> =>
+  (v): v is number =>
+    intAtLeast(min)(v) && v <= max;
 
 const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   language: oneOf(LANGUAGES.map((l) => l.id)),
@@ -62,6 +78,10 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   chunkSize: intAtLeast(1),
   leftWidth: intAtLeast(0),
   joinedPercent: intAtLeast(1),
+  font: isString,
+  fontSize: intBetween(FONT_SIZE.min, FONT_SIZE.max),
+  devMode: isBool,
+  devFontSize: oneOf(Object.keys(DEV_FONT_SIZES) as DevFontSize[]),
 };
 
 export function loadSettings(storage: Storage = localStorage): Settings {
