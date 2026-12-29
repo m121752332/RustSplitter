@@ -27,6 +27,13 @@ const paths = {
   copyright: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M15 9.4a4 4 0 1 0 0 5.2",
   text: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 8h10M7 12h10M7 16h6",
   layers: "M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  chevronDown: "M6 9l6 6 6-6",
+  chevronRight: "M9 6l6 6-6 6",
+  code: "M8 6l-6 6 6 6M16 6l6 6-6 6",
+  font: "M4 20 12 4l8 16M7 14h10",
+  textSize: "M2 7V5h12v2M8 5v14M6 19h4M14 13v-2h8v2M18 11v8M16.5 19h3",
+  history: "M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l4 2",
+  pointer: "M4 4l7 17 2.5-7.5L21 11z",
   user: "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1",
 } as const;
 

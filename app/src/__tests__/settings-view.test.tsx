@@ -10,23 +10,24 @@ import { renderApp, resetPlatform } from "./helpers";
 
 const nav = () => screen.getByRole("navigation");
 
+const CATS = /^(一般|使用者介面|資料處理|SQL 格式|更新設置|開發者設置)/;
+
 describe("設定頁分群", () => {
   beforeEach(() => resetPlatform());
 
-  it("首頁列出三個分類，點進去看到分組，返回回到首頁", async () => {
+  it("首頁列出六個分類，點進去看到分組，返回回到首頁", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
 
-    const cats = within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式/ });
-    expect(cats).toHaveLength(3);
+    const cats = within(screen.getByRole("main")).getAllByRole("button", { name: CATS });
+    expect(cats).toHaveLength(6);
 
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
-    expect(screen.getByRole("heading", { name: "外觀" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "啟動" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "語言" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "返回設定" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button", { name: /一般|資料處理|SQL 格式/ })).toHaveLength(3);
+    expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(6);
   });
 
   it("切換語言立即生效並儲存", async () => {
@@ -37,7 +38,7 @@ describe("設定頁分群", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
 
     expect(within(nav()).getByRole("button", { name: "Settings" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Appearance" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Language" })).toBeInTheDocument();
     expect(loadSettings().language).toBe("en");
   });
 
@@ -45,7 +46,7 @@ describe("設定頁分群", () => {
     renderApp({}, { now: new Date(2026, 6, 1) });
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^使用者介面/ }));
 
     const theme = screen.getByRole("combobox", { name: "主題" });
     expect(within(theme).queryByRole("option", { name: "紅白聖誕" })).toBeNull();
@@ -58,7 +59,7 @@ describe("設定頁分群", () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^使用者介面/ }));
     expect(within(screen.getByRole("combobox", { name: "主題" })).getByRole("option", { name: "紅白聖誕" })).toBeInTheDocument();
   });
 

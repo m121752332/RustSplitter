@@ -128,7 +128,7 @@
   </details>
   <details>
     <summary>新しいバージョンに更新するには？</summary>
-    <p>起動時に自動で確認します。新しいバージョンがあると画面上部にお知らせが表示され、「{update.install}」を押すとアプリ内でダウンロードして更新します。左側のメニューの「{nav.about}」ページから手動で確認することもできます。</p>
+    <p>起動時に自動で確認します。新しいバージョンがあると画面上部にお知らせが表示され、「{update.install}」を押すとアプリ内でダウンロードして更新します。「{settings.title} › {settings.cat.update}」または左側のメニューの「{nav.about}」ページから手動で確認することもできます。</p>
   </details>
 
   <h2 id="keys">ショートカットと設定</h2>
@@ -146,6 +146,7 @@
       <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼り付け：クリップボードの内容をデータ表の既存の行の後ろに追加します（重複はスキップ）。</td></tr>
       <tr><td class="nowrap"><kbd>Insert</kbd></td><td>データ表で選択した行の下に 1 行挿入します（先に行をクリック）。</td></tr>
       <tr><td class="nowrap"><kbd>Delete</kbd></td><td>データ表で選択した行を削除します（先に行をクリック）。</td></tr>
+      <tr><td class="nowrap"><kbd>F12</kbd></td><td>開発者ツールを開閉します。先に「{settings.title} › {settings.cat.dev}」で「{settings.dev.mode}」をオンにしてください。開いているときに <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> を押すと、画面上の要素を選択できます。</td></tr>
     </tbody>
   </table>
 
@@ -160,15 +161,17 @@
   </ul>
 
   <h3>設定ページで変更できる項目</h3>
-  <p>設定は分類に分かれています。分類カードをクリックしてから、中の項目を変更します。左上の「{settings.back}」で分類一覧に戻ります。変更はすぐに反映され、自動で保存されます。</p>
+  <p>設定は分類に分かれています。分類カードをクリックしてから、中の項目を変更します。左上の「{settings.title}」で分類一覧に戻ります。変更はすぐに反映され、自動で保存されます。</p>
   <table>
     <thead><tr><th class="nowrap">項目</th><th>説明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
-      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
-      <tr><td class="nowrap">{settings.checkUpdates}</td><td>既定でオン。オフにした場合は「{nav.about}」ページから手動で確認します。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>すべての設定を既定値に戻します。</td></tr>
+      <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
+      <tr><td class="nowrap">{settings.font}</td><td>画面とデータ領域で使うフォントです。内蔵の Noto Sans TC か、このパソコンにインストール済みのフォントを選べます。</td></tr>
+      <tr><td class="nowrap">{settings.fontSize}</td><td>文字が小さいときはここで大きくします（10～24 pt）。このヘルプの文字も一緒に大きくなります。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>起動時と「{tool.clear}」の後に使う区切り文字です。</td></tr>
       <tr><td class="nowrap">{tool.showSql}</td><td>オフにするとツールページの SQL 条件が折りたたまれます。目のボタンと同じ設定です。</td></tr>
@@ -177,6 +180,13 @@
       <tr><td class="nowrap">{tool.unquote}</td><td>数値だけの値を引用符で囲みません。</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括弧内を N 件ごとに改行します。</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>この件数を超えると複数の組に分け、<code>OR</code> でつなぎます。</td></tr>
+      <tr><th colspan="2">{settings.cat.update}</th></tr>
+      <tr><td class="nowrap">{settings.version}</td><td>現在のバージョンを表示し、新しいバージョンを手動で確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>既定でオン。オフにした場合は、ここか「{nav.about}」ページから手動で確認します。</td></tr>
+      <tr><td class="nowrap">{changelog.title}</td><td>各バージョンの変更内容を確認できます。</td></tr>
+      <tr><th colspan="2">{settings.cat.dev}</th></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>既定でオフ。オンにすると <kbd>F12</kbd> で開発者ツールを開き、画面の要素ツリーとプロパティを確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開発者ツールの文字サイズです。アプリの文字サイズとは別に設定します。</td></tr>
     </tbody>
   </table>
 

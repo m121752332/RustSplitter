@@ -128,7 +128,7 @@
   </details>
   <details>
     <summary>How do I update to a new version?</summary>
-    <p>The app checks at startup. When a new version is available, a notice appears at the top; click "{update.install}" to download and install it inside the app. You can also check manually on the "{nav.about}" page in the left menu.</p>
+    <p>The app checks at startup. When a new version is available, a notice appears at the top; click "{update.install}" to download and install it inside the app. You can also check manually in "{settings.title} › {settings.cat.update}" or on the "{nav.about}" page in the left menu.</p>
   </details>
 
   <h2 id="keys">Shortcuts and settings</h2>
@@ -146,6 +146,7 @@
       <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Append: adds the clipboard after the existing rows in the data table, skipping duplicates.</td></tr>
       <tr><td class="nowrap"><kbd>Insert</kbd></td><td>Adds a row below the selected row in the data table (click the row first).</td></tr>
       <tr><td class="nowrap"><kbd>Delete</kbd></td><td>Deletes the selected row in the data table (click the row first).</td></tr>
+      <tr><td class="nowrap"><kbd>F12</kbd></td><td>Opens or closes the developer tools. Turn on "{settings.dev.mode}" in "{settings.title} › {settings.cat.dev}" first. While they are open, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> to pick an element on screen.</td></tr>
     </tbody>
   </table>
 
@@ -160,15 +161,17 @@
   </ul>
 
   <h3>What you can change on the Settings page</h3>
-  <p>Settings are grouped into categories: click a category card, then change the options inside. "{settings.back}" at the top left returns to the list. Changes take effect and are saved immediately.</p>
+  <p>Settings are grouped into categories: click a category card, then change the options inside. "{settings.title}" at the top left returns to the list. Changes take effect and are saved immediately.</p>
   <table>
     <thead><tr><th class="nowrap">Setting</th><th>Description</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
-      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas} (December only).</td></tr>
-      <tr><td class="nowrap">{settings.checkUpdates}</td><td>On by default. When off, check manually on the "{nav.about}" page.</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>Returns every setting to its default.</td></tr>
+      <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas} (December only).</td></tr>
+      <tr><td class="nowrap">{settings.font}</td><td>The font for the interface and the data area: the built-in Noto Sans TC or any font installed on this computer.</td></tr>
+      <tr><td class="nowrap">{settings.fontSize}</td><td>Make the text larger here if it is too small (10–24 pt). The text in this help grows with it.</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
       <tr><td class="nowrap">{tool.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page. This is the same setting as the eye button.</td></tr>
@@ -177,6 +180,13 @@
       <tr><td class="nowrap">{tool.unquote}</td><td>Only values that are plain numbers lose their quotes.</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>Wraps every N values inside the parentheses.</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>Longer lists are split into groups joined by <code>OR</code>.</td></tr>
+      <tr><th colspan="2">{settings.cat.update}</th></tr>
+      <tr><td class="nowrap">{settings.version}</td><td>Shows the current version and lets you check for a new one.</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>On by default. When off, check manually here or on the "{nav.about}" page.</td></tr>
+      <tr><td class="nowrap">{changelog.title}</td><td>See what changed in each version.</td></tr>
+      <tr><th colspan="2">{settings.cat.dev}</th></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>Off by default. When on, press <kbd>F12</kbd> to open the developer tools and inspect the element tree and properties.</td></tr>
+      <tr><td class="nowrap">{settings.dev.fontSize}</td><td>Text size of the developer tools, separate from the app's text size.</td></tr>
     </tbody>
   </table>
 

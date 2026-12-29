@@ -60,9 +60,12 @@ sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindic
 - 貼上自動判斷分隔、去重、產生 SQL `IN` 條件（超過 1000 筆自動拆 OR）
 - 五種語系（繁中、簡中、英、日、韓），六套主題（含 12 月限定的紅白聖誕）
 - 設定頁分群、首次使用導覽、內建說明（F1）
-- 自動更新（GitHub Releases）
+- 可調整字型與字體大小；開發者模式（F12）可檢視畫面元素
+- 自動更新（GitHub Releases），設定裡可查看改版資訊
 
 ## 發版
+
+發版前先改版本號，並在 `app/src/changelog.ts` 加上這一版的內容。
 
 1. `npx tauri signer generate -w ~/.tauri/rustsplitter.key` 產生金鑰，公鑰貼到 `app/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。
 2. repo Settings › Secrets 加上 `TAURI_SIGNING_PRIVATE_KEY`（私鑰內容）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。

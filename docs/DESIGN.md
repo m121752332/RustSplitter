@@ -156,16 +156,22 @@ RustSplitter/
 
 | 分類 | 分組 | 設定項 |
 |---|---|---|
-| 一般 | 外觀 | 語言、主題 |
-|  | 啟動 | 啟動時檢查更新 |
+| 一般 | 語言 | 語言 |
 |  | 重設 | 全部恢復預設 |
+| 使用者介面偏好設置 | － | 主題、字型、字體大小（10～24） |
 | 資料處理 | 切分 | 預設分隔符號（自訂字串） |
 |  | 去重 | 忽略大小寫 |
 | SQL 格式 | 欄位與值 | 欄位名稱、數字不加引號 |
 |  | 排版 | 每行幾個值、每組 IN 上限（1~1000） |
+| 更新設置 | － | 目前版本與檢查更新、啟動時檢查更新、改版資訊 |
+| 開發者設置 | 開發者選項 | 開發者模式、開發者工具文字大小 |
 
 - 設定存在 localStorage（`rustsplitter.settings.v1`）。讀取時逐欄驗證，壞檔或不認得的值會回到預設；舊版存檔缺少的欄位會補上預設值。
 - 工具頁的選項以設定為初始值。在工具頁臨時修改不會寫回設定。
+- 字體大小直接改 `<html>` 的 `font-size`。`App.css` 的字級一律寫成 `calc(Nrem / 14)`（14 px 為基準），不要寫死 px，否則不會跟著縮放。
+- 內建字型 Noto Sans TC 由 `@fontsource-variable/noto-sans-tc` 打包進程式（約 8 MB，SIL OFL 授權），其他選項是系統已安裝的字型，由 Rust 的 `list_fonts` 列出（`fonts.rs`）。
+- 改版資訊寫在 `app/src/changelog.ts`。改版本號時要一起加一筆，否則 `changelog.test.ts` 會失敗。
+- 開發者工具（F12）比照 DataSplitter 自己做（`DevPanel.tsx`），不是 WebView 內建的 DevTools：內建的在正式版沒有開啟，也不能從程式設定文字大小。
 - 「全部恢復預設」會保留「已看過導覽」的紀錄。
 
 ### 9.5 首次使用導覽
@@ -175,8 +181,9 @@ RustSplitter/
 
 ### 9.6 說明頁
 
-- 內容放在語系檔，跟著語言切換，不連網也能看。章節有快速上手、分隔規則、SQL 規則、快捷鍵、關於（版本與 GitHub）。
-- GitHub 連結在程式內的瀏覽器開啟（見 9.10）。
+- 內容移植自 DataSplitter，放在 `app/src/help/<語言>.html`，隨程式打包，不連網也能看。章節有用途、快速上手、認識畫面、更多操作、常見問題、快捷鍵與設定。
+- `{tool.paste}` 這類代號會換成語系檔的文字，按鈕改名時說明會跟著改；`{icon.clipboard}` 是圖示。
+- 功能或設定項有變動時，五個語言檔都要一起改，`help.test.tsx` 會檢查結構一致。
 
 ### 9.7 自動更新
 
@@ -200,8 +207,10 @@ RustSplitter/
 |---|---|---|
 | App.test.tsx | 9 | 貼上、選項、複製、錯誤、競態、設定初始值 |
 | settings / i18n / theme | 15 | 存讀與驗證、五語系鍵一致、聖誕月份 |
+| preferences.test.tsx / changelog.test.ts | 7 | 字型與字體大小、更新設置、改版資訊、開發者模式 |
+| e2e/preferences.spec.ts | 11 | 內建字型、各字體大小不跑版、開發者工具點選元素 |
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
-| help.test.tsx | 3 | F1、版本、GitHub 連結、多語 |
+| help.test.tsx | 8 | F1、語言切換、代號與目錄連結、各語言結構一致 |
 | e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
 | about.test.tsx | 3 | 內容與版本、GitHub 連結、讀不到 Tauri 版本 |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |

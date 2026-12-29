@@ -128,7 +128,7 @@
   </details>
   <details>
     <summary>怎麼更新到新版本？</summary>
-    <p>程式啟動時會自動檢查。有新版本時畫面上方會出現提示，按「{update.install}」就會在程式內下載並更新。也可以到左側選單的「{nav.about}」頁手動檢查。</p>
+    <p>程式啟動時會自動檢查。有新版本時畫面上方會出現提示，按「{update.install}」就會在程式內下載並更新。也可以到「{settings.title} › {settings.cat.update}」或左側選單的「{nav.about}」頁手動檢查。</p>
   </details>
 
   <h2 id="keys">快捷鍵與設定</h2>
@@ -146,6 +146,7 @@
       <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼上：把剪貼簿內容接在資料表現有資料後面，重複的略過。</td></tr>
       <tr><td class="nowrap"><kbd>Insert</kbd></td><td>在資料表選取的那一列下面插入一筆（先點一下該列）。</td></tr>
       <tr><td class="nowrap"><kbd>Delete</kbd></td><td>刪除資料表選取的那一列（先點一下該列）。</td></tr>
+      <tr><td class="nowrap"><kbd>F12</kbd></td><td>開啟或關閉開發者工具，要先在「{settings.title} › {settings.cat.dev}」打開「{settings.dev.mode}」。開啟後按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> 可以在畫面上點選元素。</td></tr>
     </tbody>
   </table>
 
@@ -160,15 +161,17 @@
   </ul>
 
   <h3>「{settings.title}」頁可以調整的項目</h3>
-  <p>設定頁有分類：先點分類卡片，再調整裡面的項目。左上角的「{settings.back}」可以回到分類清單。改了馬上生效並自動儲存。</p>
+  <p>設定頁有分類：先點分類卡片，再調整裡面的項目。左上角的「{settings.title}」可以回到分類清單。改了馬上生效並自動儲存。</p>
   <table>
     <thead><tr><th class="nowrap">項目</th><th>說明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
-      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
-      <tr><td class="nowrap">{settings.checkUpdates}</td><td>預設開啟。關掉後就只能到「{nav.about}」頁手動檢查。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有設定回到預設值。</td></tr>
+      <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
+      <tr><td class="nowrap">{settings.font}</td><td>介面與資料區使用的字型，可以選內建的 Noto Sans TC 或這台電腦已安裝的字型。</td></tr>
+      <tr><td class="nowrap">{settings.fontSize}</td><td>覺得字太小可以在這裡放大（10～24 pt），這份說明的字也會一起變大。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次開啟程式和按「{tool.clear}」後使用的分隔符號。</td></tr>
       <tr><td class="nowrap">{tool.showSql}</td><td>關掉後工具頁不展開 SQL 條件，和眼睛按鈕是同一個設定。</td></tr>
@@ -177,6 +180,13 @@
       <tr><td class="nowrap">{tool.unquote}</td><td>只有純數字的值不加引號。</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括號內每 N 筆換一行。</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>超過這個筆數就拆成多組，用 <code>OR</code> 串起來。</td></tr>
+      <tr><th colspan="2">{settings.cat.update}</th></tr>
+      <tr><td class="nowrap">{settings.version}</td><td>顯示目前版本，可以手動檢查是否有新版本。</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>預設開啟。關掉後就只能在這裡或「{nav.about}」頁手動檢查。</td></tr>
+      <tr><td class="nowrap">{changelog.title}</td><td>查看每個版本更新了什麼。</td></tr>
+      <tr><th colspan="2">{settings.cat.dev}</th></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>預設關閉。開啟後按 <kbd>F12</kbd> 可以打開開發者工具，檢視畫面的元素樹與屬性。</td></tr>
+      <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開發者工具的文字大小，和 App 的字體大小分開。</td></tr>
     </tbody>
   </table>
 

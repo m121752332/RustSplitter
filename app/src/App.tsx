@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import DevPanel from "./components/DevPanel";
 import { ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
@@ -36,6 +37,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const { settings, update, t } = useSettings();
   const [view, setView] = useState<View>("tools");
   const [collapsed, setCollapsed] = useState(true);
+  const [devOpen, setDevOpen] = useState(false);
   const openGitHub = () => setView("github");
   const [showTour, setShowTour] = useState(!settings.tourDone);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
@@ -68,6 +70,9 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       } else if (e.key === "," && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         setView("settings");
+      } else if (e.key === "F12" && settings.devMode) {
+        e.preventDefault();
+        setDevOpen((o) => !o);
       } else if (e.key === "Escape") {
         if (showTour) closeTour();
         else setView("tools");
@@ -75,7 +80,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showTour, closeTour]);
+  }, [showTour, closeTour, settings.devMode]);
 
   const replayTour = useCallback(() => {
     setView("tools");
@@ -97,7 +102,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   ];
 
   return (
-    <div className={`shell ${collapsed ? "collapsed" : ""}`}>
+    <div className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""}`}>
       <nav className="sidebar" aria-label={t("app.name")}>
         <button
           type="button"
@@ -128,7 +133,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {/* 工具頁一直掛著、只隱藏：切到別頁再回來，貼上的資料才會還在。 */}
         <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} />
-        {view === "settings" && <SettingsView />}
+        {view === "settings" && <SettingsView availableVersion={pendingUpdate?.version} onCheckUpdate={manualCheck} />}
         {view === "help" && <HelpView />}
         {view === "github" && <GitHubView />}
         {view === "about" && (
@@ -141,6 +146,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         )}
       </main>
       {showTour && view === "tools" && <Tour onClose={closeTour} />}
+      {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
     </div>
   );
 }
