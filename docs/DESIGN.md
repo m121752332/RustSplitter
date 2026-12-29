@@ -212,6 +212,7 @@ RustSplitter/
 | help.test.tsx | 3 | F1、版本、GitHub 連結、多語 |
 | e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
 | about.test.tsx | 4 | 內容與版本、GitHub 連結、讀不到版本 |
+| e2e/about.spec.ts | 11 | 版本角色標示、五個主題的標籤對比（含改版資訊的「最新」）、最小視窗與最大字體不跑版 |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |
 | tour.test.tsx | 6 | 首次顯示、上一步／下一步、略過、Esc、重播 |
 | update.test.tsx | 6 | 啟動檢查、安裝後重新啟動、稍後、離線、手動檢查 |
