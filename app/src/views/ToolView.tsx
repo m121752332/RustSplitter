@@ -17,6 +17,7 @@ import { copyText, readText } from "../platform";
 import { defaultSettings } from "../settings";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
+import { runShortcut, useShortcutHandlers, useShortcuts } from "../useShortcuts";
 
 /** Excel 貼上格式：Tab 分欄、CRLF 分列；含特殊字元的值要加引號。 */
 const excelCell = (v: string) => (/[\t\r\n"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -33,9 +34,20 @@ interface Editing {
  * 上方工具列（分隔符號／語言／主題／導覽）、左側分隔資料與 SQL 條件、右側資料表。
  * 資料表（items）是唯一的資料來源，分隔資料與 SQL 都由它推導。
  */
-export default function ToolView({ active, debounceMs, onStartTour }: { active: boolean; debounceMs: number; onStartTour: () => void }) {
+export default function ToolView({
+  active,
+  debounceMs,
+  onStartTour,
+  onOpenShortcuts,
+}: {
+  active: boolean;
+  debounceMs: number;
+  onStartTour: () => void;
+  onOpenShortcuts: () => void;
+}) {
   const { settings, update, t, now } = useSettings();
   const toasts = useToasts();
+  const { bindings, keyText, withKey } = useShortcuts();
 
   const [items, setItems] = useState<string[]>([]);
   const [separator, setSeparator] = useState<JoinKind>(settings.delimiter);
@@ -136,18 +148,6 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
   // 在設定頁改了預設分隔符號，回來時直接套用。
   useEffect(() => setSeparator(settings.delimiter), [settings.delimiter]);
 
-  // Alt+P 貼上、Alt+Shift+P 追加（與 C# 版相同）；在別頁時不作用，免得看不到就改了資料。
-  useEffect(() => {
-    if (!active) return;
-    function onKey(e: KeyboardEvent) {
-      if (!e.altKey || e.key.toLowerCase() !== "p") return;
-      e.preventDefault();
-      void (e.shiftKey ? append() : paste());
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active, append, paste]);
-
   // 直接編輯分隔資料 → 切開成資料表。
   useEffect(() => {
     if (!userTyping.current) return;
@@ -236,16 +236,36 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
     setEditing(null);
   }
 
+  /** 選取列的快捷鍵只在焦點位於資料表時作用。 */
   function onTableKey(e: ReactKeyboardEvent) {
     if (editing || selected === null) return;
-    if (e.key === "Insert") {
-      e.preventDefault();
-      startNewRow(selected + 1);
-    } else if (e.key === "Delete") {
-      e.preventDefault();
-      removeAt(selected);
-    }
+    // 焦點在列上的按鈕時，Enter 和空白鍵是按下按鈕。
+    if ((e.key === "Enter" || e.key === " ") && e.target instanceof Element && e.target.closest("button")) return;
+    runShortcut(e.nativeEvent, bindings, {
+      insertRow: () => startNewRow(selected + 1),
+      editRow: () => setEditing({ index: selected, value: items[selected], isNew: false }),
+      removeRow: () => removeAt(selected),
+    });
   }
+
+  const toggleSql = () => update({ showSqlPanel: !showSqlPanel });
+  const copySql = () => copy(sql);
+
+  // 在別頁或開著對話框時不作用，免得看不到就改了資料。
+  useShortcutHandlers(
+    {
+      paste,
+      append,
+      copyJoined: () => copy(joinedText),
+      copySql,
+      copyRows,
+      duplicates: () => duplicates.length > 0 && setShowDuplicates(true),
+      toggleSql,
+      clear: clearAll,
+      addRow: () => !editing && startNewRow(items.length),
+    },
+    active && !showDuplicates,
+  );
 
   const sep = (k: JoinKind) => t(`delim.${k}` as MessageKey);
 
@@ -285,10 +305,21 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
           </select>
         </div>
         <span className="spacer" />
-        <button type="button" className="pill accent-text" onClick={onStartTour}>
-          <Icon name="compass" />
-          {t("tool.guide")}
-        </button>
+        <div className="head-actions">
+          <button
+            type="button"
+            className="pill accent-text"
+            aria-label={t("settings.cat.shortcuts")}
+            title={withKey(t("shortcut.shortcuts"), "shortcuts")}
+            onClick={onOpenShortcuts}
+          >
+            <Icon name="keyboard" />
+          </button>
+          <button type="button" className="pill accent-text" onClick={onStartTour}>
+            <Icon name="compass" />
+            {t("tool.guide")}
+          </button>
+        </div>
       </div>
 
       <div
@@ -303,7 +334,7 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
                 <Icon name="database" size={18} />
                 <label htmlFor="joined">{t("tool.joinedTitle")}</label>
               </h2>
-              <button type="button" className="icon-btn" aria-label={t("tool.copyJoined")} title={t("tool.copyJoined")} onClick={() => copy(joinedText)}>
+              <button type="button" className="icon-btn" aria-label={t("tool.copyJoined")} title={withKey(t("tool.copyJoined"), "copyJoined")} onClick={() => copy(joinedText)}>
                 <Icon name="clipboard" />
               </button>
             </div>
@@ -354,7 +385,7 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
                     >
                       <Icon name="sliders" />
                     </button>
-                    <button type="button" className="icon-btn" aria-label={t("tool.copy")} title={t("tool.copy")} onClick={() => copy(sql)} disabled={!sql}>
+                    <button type="button" className="icon-btn" aria-label={t("tool.copy")} title={withKey(t("tool.copy"), "copySql")} onClick={copySql} disabled={!sql}>
                       <Icon name="clipboard" />
                     </button>
                   </>
@@ -363,8 +394,8 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
                   type="button"
                   className="icon-btn"
                   aria-label={showSqlPanel ? t("tool.hideSql") : t("tool.showSql")}
-                  title={showSqlPanel ? t("tool.hideSql") : t("tool.showSql")}
-                  onClick={() => update({ showSqlPanel: !showSqlPanel })}
+                  title={withKey(showSqlPanel ? t("tool.hideSql") : t("tool.showSql"), "toggleSql")}
+                  onClick={toggleSql}
                 >
                   <Icon name={showSqlPanel ? "eyeOff" : "eye"} />
                 </button>
@@ -420,19 +451,19 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
 
         <section className="pane right card">
           <div className="actions-bar" data-tour="paste">
-            <button type="button" className="success" onClick={paste}>
+            <button type="button" className="success" title={withKey(t("tool.paste"), "paste")} onClick={paste}>
               <Icon name="clipboard" />
               {t("tool.paste")}
             </button>
-            <button type="button" onClick={append}>
+            <button type="button" title={withKey(t("tool.append"), "append")} onClick={append}>
               <Icon name="clipboardPlus" />
               {t("tool.append")}
             </button>
-            <button type="button" onClick={() => setShowDuplicates(true)} disabled={duplicates.length === 0}>
+            <button type="button" title={withKey(t("shortcut.duplicates"), "duplicates")} onClick={() => setShowDuplicates(true)} disabled={duplicates.length === 0}>
               <Icon name="list" />
               {t("tool.duplicatesCount", { count: duplicates.length })}
             </button>
-            <button type="button" className="danger-outline" onClick={clearAll}>
+            <button type="button" className="danger-outline" title={withKey(t("tool.clear"), "clear")} onClick={clearAll}>
               <Icon name="x" />
               {t("tool.clear")}
             </button>
@@ -443,7 +474,7 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
               <thead>
                 <tr>
                   <th className="no">
-                    <button type="button" className="copy-rows" aria-label={t("tool.copyRows")} title={t("tool.copyRows")} onClick={copyRows}>
+                    <button type="button" className="copy-rows" aria-label={t("tool.copyRows")} title={withKey(t("tool.copyRows"), "copyRows")} onClick={copyRows}>
                       {t("tool.rowNo")}
                       <Icon name="clipboard" size={13} />
                     </button>
@@ -492,7 +523,7 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
                       )}
                     </td>
                     <td className="row-actions">
-                      <button type="button" className="icon-btn ghost" title={t("tool.removeRow")} onClick={(e) => (e.stopPropagation(), removeAt(i))}>
+                      <button type="button" className="icon-btn ghost" title={withKey(t("tool.removeRow"), "removeRow")} onClick={(e) => (e.stopPropagation(), removeAt(i))}>
                         <Icon name="x" size={14} />
                         <span className="sr-only">{t("tool.removeRow")}</span>
                       </button>
@@ -508,15 +539,23 @@ export default function ToolView({ active, debounceMs, onStartTour }: { active: 
               </div>
             )}
           </div>
-          <button type="button" className="add-row" onClick={() => startNewRow(items.length)}>
+          <button type="button" className="add-row" title={withKey(t("shortcut.addRow"), "addRow")} onClick={() => startNewRow(items.length)}>
             <Icon name="plus" />
-            {t("tool.addRow")}
+            {t("tool.addRow", { key: keyText("insertRow") })}
           </button>
         </section>
       </div>
 
       {showDuplicates && (
-        <div className="modal-backdrop" onClick={() => setShowDuplicates(false)}>
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowDuplicates(false)}
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            setShowDuplicates(false);
+          }}
+        >
           <div role="dialog" aria-modal="true" aria-label={t("tool.dupTitle")} className="modal card" onClick={(e) => e.stopPropagation()}>
             <h2>{t("tool.dupTitle")}</h2>
             <p className="muted">{t("tool.dupSummary", { pasted: pastedCount, kinds: duplicates.length })}</p>

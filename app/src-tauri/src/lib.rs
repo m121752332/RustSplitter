@@ -19,6 +19,7 @@ pub fn run() {
             commands::append_text,
             commands::split_text,
             commands::build_sql,
+            commands::rust_version,
             fonts::list_fonts,
             browser::browser_open,
             browser::browser_set_bounds,

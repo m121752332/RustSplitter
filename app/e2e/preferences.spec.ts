@@ -23,7 +23,7 @@ for (const language of ["zh-TW", "en", "ja", "ko"]) {
       const overflow = () => app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth);
       expect(await overflow(), "工具").toBeLessThanOrEqual(0);
       await app.keyboard.press("Control+,");
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         await app.locator(".cat").nth(i).click();
         expect(await overflow(), `設定分類 ${i}`).toBeLessThanOrEqual(0);
         await app.locator(".back").click();

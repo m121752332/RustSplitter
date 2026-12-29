@@ -38,6 +38,8 @@
 .help .excel td { padding: 4px 16px; }
 .help .nowrap { width: 28%; }
 
+.help .nobr { white-space: nowrap; }
+
 /* 步驟 */
 .help .steps { list-style: none; padding: 0; margin: 16px 0; counter-reset: step; }
 .help .steps > li { counter-increment: step; position: relative; padding: 2px 0 20px 54px; min-height: 44px; }

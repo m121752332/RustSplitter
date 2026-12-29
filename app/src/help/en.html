@@ -40,7 +40,7 @@
   <ol class="steps">
     <li>
       <h3>Copy one column in Excel</h3>
-      <p>Select the cells you want to convert (one column, as many rows as you like) and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+      <p>Select the cells you want to convert (one column, as many rows as you like) and press {mod} + <kbd>C</kbd>.</p>
     </li>
     <li>
       <h3>Come back here and click "{tool.paste}"</h3>
@@ -48,12 +48,12 @@
     </li>
     <li>
       <h3>Copy the result you need</h3>
-      <p>"{tool.joinedTitle}" and "{tool.sql}" are filled in on the left at the same time. Click the copy button <span class="mock-icon">{icon.clipboard}</span> next to either title, then press <kbd>Ctrl</kbd> + <kbd>V</kbd> in your ERP or SQL tool.</p>
+      <p>"{tool.joinedTitle}" and "{tool.sql}" are filled in on the left at the same time. Click the copy button <span class="mock-icon">{icon.clipboard}</span> next to either title, then press {mod} + <kbd>V</kbd> in your ERP or SQL tool.</p>
     </li>
   </ol>
 
   <div class="card tip">
-    <span class="tip-title">Note</span>Use the "{tool.paste}" button instead of pressing <kbd>Ctrl</kbd> + <kbd>V</kbd> in the text box. The button keeps only the first column. Pasting into the text box still splits every row into its own value, but the other columns of a row are not removed.
+    <span class="tip-title">Note</span>Use the "{tool.paste}" button instead of pressing {mod} + <kbd>V</kbd> in the text box. The button keeps only the first column. Pasting into the text box still splits every row into its own value, but the other columns of a row are not removed.
   </div>
 
   <h2 id="screen">The screen</h2>
@@ -80,8 +80,8 @@
       <tr><td class="nowrap">Use another delimiter</td><td>Pick it from the "{tool.delimiter}" list in the top toolbar. Data already pasted is rejoined with the new one right away.</td></tr>
       <tr><td class="nowrap">Drop a few values</td><td>Hover the row in the data table and click the ✕ on the right.</td></tr>
       <tr><td class="nowrap">Add or edit by hand</td><td>Type in the "{tool.joinedTitle}" box, with the current delimiter between values, for example <code>A-001|A-002</code>.</td></tr>
-      <tr><td class="nowrap">Add more without replacing</td><td>Click "{tool.append}" next to "{tool.paste}" or press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>. The clipboard is added after the existing rows and values already there are skipped. You can also click "+ Add a row" at the bottom of the table, type a value and press <kbd>Enter</kbd>, or click a row and press <kbd>Insert</kbd> to add one below it.</td></tr>
-      <tr><td class="nowrap">Edit a value</td><td>Double-click it in the table. <kbd>Enter</kbd> or clicking elsewhere confirms, <kbd>Esc</kbd> cancels. A value that already exists in another row, or an empty value, is not accepted; to delete a row, click ✕ or press <kbd>Delete</kbd>. The delimited data and SQL on the left update too.</td></tr>
+      <tr><td class="nowrap">Add more without replacing</td><td>Click "{tool.append}" next to "{tool.paste}" or press {key.append}. The clipboard is added after the existing rows and values already there are skipped. You can also click "+ Add a row" at the bottom of the table, type a value and press <kbd>Enter</kbd>, or click a row and press {key.insertRow} to add one below it.</td></tr>
+      <tr><td class="nowrap">Edit a value</td><td>Double-click it in the table. <kbd>Enter</kbd> or clicking elsewhere confirms, <kbd>Esc</kbd> cancels. A value that already exists in another row, or an empty value, is not accepted; to delete a row, click ✕ or press {key.removeRow}. The delimited data and SQL on the left update too.</td></tr>
       <tr><td class="nowrap">Hide the SQL condition</td><td>Click the eye button {icon.eyeOff} next to the "{tool.sql}" title to collapse it; the delimited data box above fills the space. Click again to show it. The app remembers your choice next time.</td></tr>
       <tr><td class="nowrap">Add a column name or change the SQL format</td><td>Click the "{tool.sqlOptions}" button {icon.sliders} next to the "{tool.sql}" title. You can enter a "{tool.column}" (for example <code>ima01</code> or <code>ima_file.ima01</code>), tick "{tool.unquote}" (only values that are plain numbers lose their quotes; part numbers with leading zeros such as <code>001</code> stay quoted), and set "{tool.itemsPerLine}" (wrap every N values inside the parentheses; 0 means no wrapping, handy for 4GL or SQL*Plus). The options are remembered next time.</td></tr>
       <tr><td class="nowrap">Copy the column back to Excel</td><td>Click the "{tool.rowNo}" header at the top left of the table. The row numbers and values are copied with a header row, and paste into Excel as two columns.</td></tr>
@@ -96,7 +96,7 @@
   <h2 id="faq">FAQ</h2>
   <details open>
     <summary>I clicked "{tool.paste}" but no data came in.</summary>
-    <p>If you see "{toast.clipboardEmpty}", go back to Excel, select the cells, press <kbd>Ctrl</kbd> + <kbd>C</kbd>, then click the button again.</p>
+    <p>If you see "{toast.clipboardEmpty}", go back to Excel, select the cells, press {mod} + <kbd>C</kbd>, then click the button again.</p>
   </details>
   <details>
     <summary>I copied several columns. Why do I only get the first one?</summary>
@@ -132,21 +132,17 @@
   </details>
 
   <h2 id="keys">Shortcuts and settings</h2>
+  <p>These are the default shortcuts. Change them in "{settings.title} › {settings.cat.shortcuts}"; the rest of this help shows your current ones.</p>
+  {shortcuts}
+  <h3>Fixed keys</h3>
   <table>
     <thead><tr><th class="nowrap">Key</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td class="nowrap"><kbd>F1</kbd></td><td>Opens this help from any page.</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>Opens Settings from any page. On a Mac, press <kbd>⌘</kbd> + <kbd>,</kbd>.</td></tr>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>Goes back to the Tools page. During the tour it skips the tour, and while editing a value it cancels the edit.</td></tr>
       <tr><td class="nowrap">{tool.guide} (top right of Tools)</td><td>Replays the quick tour, which also plays once on first launch. Press <kbd>Esc</kbd> to skip it.</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Copies the selected text in a text box or in the data table.</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Pastes text into the "{tool.joinedTitle}" box.</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Selects everything in a text box.</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>On the Tools page, pastes the clipboard into the table on the right, same as clicking "{tool.paste}".</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Append: adds the clipboard after the existing rows in the data table, skipping duplicates.</td></tr>
-      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>Adds a row below the selected row in the data table (click the row first).</td></tr>
-      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>Deletes the selected row in the data table (click the row first).</td></tr>
-      <tr><td class="nowrap"><kbd>F12</kbd></td><td>Opens or closes the developer tools. Turn on "{settings.dev.mode}" in "{settings.title} › {settings.cat.dev}" first. While they are open, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> to pick an element on screen.</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>Copies the selected text in a text box or in the data table.</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>Pastes text into the "{tool.joinedTitle}" box.</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>Selects everything in a text box.</td></tr>
     </tbody>
   </table>
 
@@ -154,10 +150,10 @@
   <p>The numbers match the shortcuts below.</p>
   {mock.keys}
   <ul class="legend">
-    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>Help</strong>: opens this help.</div></li>
-    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>Settings</strong>: opens the Settings page.</div></li>
-    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>: press it right after copying from Excel; the data goes into the table on the right.</div></li>
-    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>: adds after the existing rows.</div></li>
+    <li><span class="num">1</span><div>{key.help} <strong>Help</strong>: opens this help.</div></li>
+    <li><span class="num">2</span><div>{key.settings} <strong>Settings</strong>: opens the Settings page.</div></li>
+    <li><span class="num">3</span><div>{key.paste} <strong>{tool.paste}</strong>: press it right after copying from Excel; the data goes into the table on the right.</div></li>
+    <li><span class="num">4</span><div>{key.append} <strong>{tool.append}</strong>: adds after the existing rows.</div></li>
   </ul>
 
   <h3>What you can change on the Settings page</h3>
@@ -185,9 +181,9 @@
       <tr><td class="nowrap">{settings.checkUpdates}</td><td>On by default. When off, check manually here or on the "{nav.about}" page.</td></tr>
       <tr><td class="nowrap">{changelog.title}</td><td>See what changed in each version.</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
-      <tr><td class="nowrap">{settings.dev.mode}</td><td>Off by default. When on, press <kbd>F12</kbd> to open the developer tools and inspect the element tree and properties.</td></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>Off by default. When on, press {key.devtools} to open the developer tools and inspect the element tree and properties.</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>Text size of the developer tools, separate from the app's text size.</td></tr>
     </tbody>
   </table>
 
-  <footer>RustSplitter · Press <kbd>F1</kbd> at any time to come back to this help.</footer>
+  <footer>RustSplitter · Press {key.help} at any time to come back to this help.</footer>

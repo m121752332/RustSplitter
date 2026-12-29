@@ -10,24 +10,24 @@ import { renderApp, resetPlatform } from "./helpers";
 
 const nav = () => screen.getByRole("navigation");
 
-const CATS = /^(一般|使用者介面|資料處理|SQL 格式|更新設置|開發者設置)/;
+const CATS = /^(一般|使用者介面|鍵盤快捷鍵|資料處理|SQL 格式|更新設置|開發者設置)/;
 
 describe("設定頁分群", () => {
   beforeEach(() => resetPlatform());
 
-  it("首頁列出六個分類，點進去看到分組，返回回到首頁", async () => {
+  it("首頁列出七個分類，點進去看到分組，返回回到首頁", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
 
     const cats = within(screen.getByRole("main")).getAllByRole("button", { name: CATS });
-    expect(cats).toHaveLength(6);
+    expect(cats).toHaveLength(7);
 
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
     expect(screen.getByRole("heading", { name: "語言" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "返回設定" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(6);
+    expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(7);
   });
 
   it("切換語言立即生效並儲存", async () => {
