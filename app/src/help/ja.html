@@ -1,0 +1,193 @@
+  <header>
+    <h1>RustSplitter ヘルプ</h1>
+    <p class="lead">Excel の 1 列を、ワンクリックで「区切り文字でつないだ文字列」と「SQL の IN 条件」に変換します。初めての方は最初の 2 つの章だけで使い始められます。</p>
+    <ul class="toc">
+      <li><a href="#what">このツールでできること</a></li>
+      <li><a href="#quick">3 ステップで始める</a></li>
+      <li><a href="#screen">画面の見かた</a></li>
+      <li><a href="#more">その他の操作</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="#keys">ショートカットと設定</a></li>
+    </ul>
+  </header>
+
+  <h2 id="what">このツールでできること</h2>
+  <p>Excel に品番・伝票番号・コードなどの列があり、それを ERP の検索や SQL の <code>WHERE ... IN</code> に使いたいとします。区切り文字や引用符を 1 つずつ手で付けるのは時間がかかり、間違いのもとです。このツールなら列全体を一度に変換できます。</p>
+
+  <div class="convert">
+    <div>
+      <div class="box-title">Excel の 1 列</div>
+      <table class="excel">
+        <thead><tr><th>A</th></tr></thead>
+        <tbody>
+          <tr><td>A-001</td></tr>
+          <tr><td>A-002</td></tr>
+          <tr><td>B-105</td></tr>
+          <tr><td>C-330</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arrow">→</div>
+    <div>
+      <div class="box-title">区切りデータ（ERP やレポートの複数値検索欄に貼り付け）</div>
+      <div class="out">A-001|A-002|B-105|C-330</div>
+      <div class="box-title">SQL 条件（WHERE の後ろに貼り付け。列名は変更できます）</div>
+      <div class="out sql">ima01 IN ('A-001','A-002','B-105','C-330')</div>
+    </div>
+  </div>
+
+  <h2 id="quick">3 ステップで始める</h2>
+  <ol class="steps">
+    <li>
+      <h3>Excel で 1 列をコピー</h3>
+      <p>変換したいセル（1 列、行数は自由）を選択して <kbd>Ctrl</kbd> + <kbd>C</kbd> を押します。</p>
+    </li>
+    <li>
+      <h3>ここに戻って「{tool.paste}」をクリック</h3>
+      <p>ツールページで、右上の <span class="btn btn-primary">{tool.paste}</span> を押します。各データが右側の表に 1 行ずつ表示されます。空行と重複した値は自動的に除かれます。</p>
+    </li>
+    <li>
+      <h3>必要な結果をコピー</h3>
+      <p>左側に「{tool.joinedTitle}」と「{tool.sql}」が同時に作成されます。それぞれのタイトルの右にあるコピーボタン <span class="mock-icon">{icon.clipboard}</span> を押し、ERP や SQL ツールで <kbd>Ctrl</kbd> + <kbd>V</kbd> を押して貼り付けます。</p>
+    </li>
+  </ol>
+
+  <div class="card tip">
+    <span class="tip-title">ご注意</span>テキストボックスで <kbd>Ctrl</kbd> + <kbd>V</kbd> を押すのではなく、「{tool.paste}」ボタンを使ってください。ボタンは先頭の列だけを取り込みます。テキストボックスに貼り付けた場合も 1 行ずつに分かれますが、同じ行のほかの列は除かれません。
+  </div>
+
+  <h2 id="screen">画面の見かた</h2>
+  <p>ツールページの概略図です。番号は下の説明に対応しています。</p>
+
+  {mock.tool}
+
+  <ul class="legend">
+    <li><span class="num">1</span><div><strong>{tool.delimiter}</strong>：データをつなぐ記号を選びます。パイプ <code>|</code>、カンマ <code>,</code>、セミコロン <code>;</code>、コロン <code>:</code>、空白の 5 種類です。</div></li>
+    <li><span class="num">2</span><div><strong>{tool.paste}</strong>：クリップボードの内容を読み込みます。表の右上に件数が表示されます。隣の「{tool.append}」は既存の行の後ろに追加します。</div></li>
+    <li><span class="num">3</span><div><strong>データ表</strong>：行番号付きで全データを表示するので、件数と内容を確認できます。</div></li>
+    <li><span class="num">4</span><div><strong>{tool.joinedTitle}</strong>：区切り文字でつないだ結果です。ここに直接入力して編集することもできます。</div></li>
+    <li><span class="num">5</span><div><strong>{tool.sql}</strong>：引用符と括弧を付けた結果です。コピー専用で、編集はできません。</div></li>
+    <li><span class="num">6</span><div><strong>1 件だけ削除</strong>：行の右側の ✕ をクリックします。行番号は振り直されます。</div></li>
+    <li><span class="num">7</span><div><strong>{tool.clear}</strong>：すべてのデータを消し、区切り文字も設定の既定値（初期値はパイプ）に戻します。</div></li>
+    <li><span class="num">8</span><div><strong>重複</strong>：今回の貼り付けで重複していた値の数です。クリックすると、どの値が何回あったかを確認できます。</div></li>
+  </ul>
+  <p class="muted">データ表と区切りデータは連動しています。片方を変更すると、もう片方と SQL 条件もすぐに更新されます。</p>
+
+  <h2 id="more">その他の操作</h2>
+  <table>
+    <thead><tr><th class="nowrap">やりたいこと</th><th>方法</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">別の区切り文字を使う</td><td>上部ツールバーの「{tool.delimiter}」リストから選びます。貼り付け済みのデータは新しい記号ですぐにつなぎ直されます。</td></tr>
+      <tr><td class="nowrap">一部の値を除く</td><td>データ表の行にマウスを乗せ、右側の ✕ をクリックします。</td></tr>
+      <tr><td class="nowrap">手動で追加・編集する</td><td>「{tool.joinedTitle}」欄に直接入力します。値の間は現在の区切り文字で区切ります（例：<code>A-001|A-002</code>）。</td></tr>
+      <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力して <kbd>Enter</kbd> で確定するか、行をクリックして <kbd>Insert</kbd> を押すとその下に挿入できます。</td></tr>
+      <tr><td class="nowrap">値を修正する</td><td>表の値をダブルクリックすると直接編集できます。<kbd>Enter</kbd> かほかの場所のクリックで確定、<kbd>Esc</kbd> で取り消し。ほかの行と同じ値や空の値にはできません。削除するには ✕ か <kbd>Delete</kbd> を押します。左の区切りデータと SQL も更新されます。</td></tr>
+      <tr><td class="nowrap">SQL 条件を隠す</td><td>「{tool.sql}」タイトル右の目のボタン {icon.eyeOff} を押すと折りたたまれ、上の区切りデータ欄が広がります。もう一度押すと表示されます。状態は次回の起動時も引き継がれます。</td></tr>
+      <tr><td class="nowrap">SQL に列名を付ける・書式を変える</td><td>「{tool.sql}」タイトル右の「{tool.sqlOptions}」ボタン {icon.sliders} を押すと、「{tool.column}」（例：<code>ima01</code>、<code>ima_file.ima01</code>）、「{tool.unquote}」（数値だけの値が対象。<code>001</code> のような先頭ゼロ付きの品番は引用符で囲みます）、「{tool.itemsPerLine}」（括弧内を N 件ごとに改行。0 は改行なし。4GL や SQL*Plus に貼るときに便利）を設定できます。設定は次回も引き継がれます。</td></tr>
+      <tr><td class="nowrap">列を Excel に戻す</td><td>表の左上にある「{tool.rowNo}」見出しをクリックします。全データの行番号と内容が見出し付きでコピーされ、Excel に貼り付けると 2 列になります。</td></tr>
+      <tr><td class="nowrap">最初からやり直す</td><td>「{tool.clear}」をクリックします。</td></tr>
+      <tr><td class="nowrap">パネルの幅を変える</td><td>左右のパネルの間のバーをドラッグします。位置は記憶され、バーをダブルクリックすると既定に戻ります。</td></tr>
+      <tr><td class="nowrap">上下の高さを変える</td><td>「{tool.joinedTitle}」と「{tool.sql}」の間のバーをドラッグします。位置は記憶され、バーをダブルクリックすると既定に戻ります。</td></tr>
+      <tr><td class="nowrap">重複した値を確認する</td><td>データ表の上の「重複」ボタンを押すと、重複した値と回数が表示されます。重複がないときは押せません。</td></tr>
+      <tr><td class="nowrap">GitHub のプロジェクトページを見る</td><td>左側のメニューの「{nav.github}」を押すと、アプリ内でページが開きます（インターネット接続が必要）。</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">よくある質問</h2>
+  <details open>
+    <summary>「{tool.paste}」を押してもデータが入りません。</summary>
+    <p>「{toast.clipboardEmpty}」と表示された場合は、Excel に戻ってセルを選択し、<kbd>Ctrl</kbd> + <kbd>C</kbd> を押してから、もう一度ボタンを押してください。</p>
+  </details>
+  <details>
+    <summary>複数列をコピーしたのに、なぜ先頭の列だけになるのですか？</summary>
+    <p>仕様です。各行の先頭の列だけを使います（先頭の列が空の場合は、右側で最初に内容がある列）。別の列が必要な場合は、Excel でその列だけを選択してコピーしてください。</p>
+  </details>
+  <details>
+    <summary>Excel より件数が少ないのはなぜですか？</summary>
+    <p>空行と重複した値が除かれるため、件数は重複を除いた値の数になります。どの値が重複していたかは、データ表の上の「重複」で確認できます。</p>
+  </details>
+  <details>
+    <summary>値の一部が切れてしまいました。</summary>
+    <p>貼り付け時、行の中に Tab、カンマ <code>,</code>、セミコロン <code>;</code>、縦線 <code>|</code> があると列の区切りとみなされ、最初の部分だけが残ります。たとえば <code>A-001,red</code> は <code>A-001</code> になります。値自体にこれらの記号が含まれる場合は、表の値をダブルクリックして補うか、<code>"A-001,red"</code> のように二重引用符で囲んでから貼り付けてください。</p>
+  </details>
+  <details>
+    <summary>値に単一引用符が含まれていても SQL は壊れませんか？</summary>
+    <p>大丈夫です。単一引用符は自動的に 2 つになり、<code>O'Brien</code> は <code>'O''Brien'</code> と書かれます。これは SQL の標準的な書き方です。</p>
+  </details>
+  <details>
+    <summary>1000 件を超えると Oracle で ORA-01795 になりますか？</summary>
+    <p>なりません。Oracle の IN リストは 1 つにつき最大 1000 件のため、超えた場合は 1000 件ごとのグループに分けて <code>OR</code> でつなぎます（例：<code>(ima01 IN (...) OR ima01 IN (...))</code>）。全体を括弧で囲むので、ほかの <code>AND</code> 条件の後ろに付けても正しく動きます。1 組の上限は「{settings.title} › {settings.cat.sql}」で小さくできます。</p>
+  </details>
+  <details>
+    <summary>ツールバーで区切り文字を変えたのに、次回は元に戻っていました。</summary>
+    <p>ツールバーでの区切り文字の切り替えは一時的なものです。保存したい場合は「{settings.title} › {settings.cat.data}」の「{settings.defaultDelimiter}」を変更してください。言語とテーマはそのまま記憶されます。</p>
+  </details>
+  <details>
+    <summary>設定はどこに保存されますか？</summary>
+    <p>このパソコンの、ご自身のユーザーアカウントに自動で保存されます。別のパソコンやユーザーでは既定値になります。貼り付けたデータは保存されません。</p>
+  </details>
+  <details>
+    <summary>新しいバージョンに更新するには？</summary>
+    <p>起動時に自動で確認します。新しいバージョンがあると画面上部にお知らせが表示され、「{update.install}」を押すとアプリ内でダウンロードして更新します。「{settings.title} › {settings.cat.update}」または左側のメニューの「{nav.about}」ページから手動で確認することもできます。</p>
+  </details>
+
+  <h2 id="keys">ショートカットと設定</h2>
+  <table>
+    <thead><tr><th class="nowrap">キー</th><th>動作</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><kbd>F1</kbd></td><td>どのページからでもこのヘルプを開きます。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>どのページからでも「{settings.title}」を開きます。Mac では <kbd>⌘</kbd> + <kbd>,</kbd> を押します。</td></tr>
+      <tr><td class="nowrap"><kbd>Esc</kbd></td><td>「ツール」ページに戻ります。ガイド中はガイドをスキップし、値の編集中は編集を取り消します。</td></tr>
+      <tr><td class="nowrap">{tool.guide}（ツール右上）</td><td>操作ガイドをもう一度見ます。初回起動時にも一度自動で再生されます。<kbd>Esc</kbd> でスキップできます。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>テキストボックスまたはデータ表で選択した内容をコピーします。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>「{tool.joinedTitle}」欄にテキストを貼り付けます。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>テキストボックス内をすべて選択します。</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>「ツール」ページで、クリップボードの内容を右側のデータ表に貼り付けます（「{tool.paste}」と同じ）。</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼り付け：クリップボードの内容をデータ表の既存の行の後ろに追加します（重複はスキップ）。</td></tr>
+      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>データ表で選択した行の下に 1 行挿入します（先に行をクリック）。</td></tr>
+      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>データ表で選択した行を削除します（先に行をクリック）。</td></tr>
+      <tr><td class="nowrap"><kbd>F12</kbd></td><td>開発者ツールを開閉します。先に「{settings.title} › {settings.cat.dev}」で「{settings.dev.mode}」をオンにしてください。開いているときに <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> を押すと、画面上の要素を選択できます。</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="shortcut-map">ショートカット対応図</h3>
+  <p>番号は下のショートカットに対応しています。</p>
+  {mock.keys}
+  <ul class="legend">
+    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>ヘルプ</strong>：このヘルプを開きます。</div></li>
+    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>設定</strong>：設定ページを開きます。</div></li>
+    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>：Excel でコピーした直後に押すと、右側のデータ表に入ります。</div></li>
+    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>：既存の行の後ろに追加します。</div></li>
+  </ul>
+
+  <h3>設定ページで変更できる項目</h3>
+  <p>設定は分類に分かれています。分類カードをクリックしてから、中の項目を変更します。左上の「{settings.title}」で分類一覧に戻ります。変更はすぐに反映され、自動で保存されます。</p>
+  <table>
+    <thead><tr><th class="nowrap">項目</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.reset}</td><td>すべての設定を既定値に戻します。</td></tr>
+      <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
+      <tr><td class="nowrap">{settings.font}</td><td>画面とデータ領域で使うフォントです。内蔵の Noto Sans TC か、このパソコンにインストール済みのフォントを選べます。</td></tr>
+      <tr><td class="nowrap">{settings.fontSize}</td><td>文字が小さいときはここで大きくします（10～24 pt）。このヘルプの文字も一緒に大きくなります。</td></tr>
+      <tr><th colspan="2">{settings.cat.data}</th></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>起動時と「{tool.clear}」の後に使う区切り文字です。</td></tr>
+      <tr><td class="nowrap">{tool.showSql}</td><td>オフにするとツールページの SQL 条件が折りたたまれます。目のボタンと同じ設定です。</td></tr>
+      <tr><th colspan="2">{settings.cat.sql}</th></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>SQL 条件で使う列名です。空にはできません。</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>数値だけの値を引用符で囲みません。</td></tr>
+      <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括弧内を N 件ごとに改行します。</td></tr>
+      <tr><td class="nowrap">{settings.chunkSize}</td><td>この件数を超えると複数の組に分け、<code>OR</code> でつなぎます。</td></tr>
+      <tr><th colspan="2">{settings.cat.update}</th></tr>
+      <tr><td class="nowrap">{settings.version}</td><td>現在のバージョンを表示し、新しいバージョンを手動で確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>既定でオン。オフにした場合は、ここか「{nav.about}」ページから手動で確認します。</td></tr>
+      <tr><td class="nowrap">{changelog.title}</td><td>各バージョンの変更内容を確認できます。</td></tr>
+      <tr><th colspan="2">{settings.cat.dev}</th></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>既定でオフ。オンにすると <kbd>F12</kbd> で開発者ツールを開き、画面の要素ツリーとプロパティを確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開発者ツールの文字サイズです。アプリの文字サイズとは別に設定します。</td></tr>
+    </tbody>
+  </table>
+
+  <footer>RustSplitter · <kbd>F1</kbd> キーでいつでもこのヘルプに戻れます。</footer>

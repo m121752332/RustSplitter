@@ -1,0 +1,36 @@
+<div class="mock" aria-hidden="true">
+  <div class="mock-side">
+    <span class="on">{icon.database}</span><span>{icon.settings}</span><span>{icon.book}</span><span>{icon.github}</span><span>{icon.info}</span>
+  </div>
+  <div class="mock-main">
+    <div class="mock-bar">
+      <span class="mock-field"><span class="num">1</span> {tool.delimiter} <span class="mock-select">{delim.pipe}</span></span>
+      <span class="mock-field">{settings.language} <span class="mock-select">{language}</span></span>
+      <span class="mock-field">{settings.theme} <span class="mock-select">{theme.dark}</span></span>
+    </div>
+    <div class="mock-body">
+      <div class="mock-panel">
+        <div class="mock-title"><span class="num">4</span> {tool.joinedTitle} <span class="grow"></span><span class="mock-icon">{icon.clipboard}</span></div>
+        <div class="mock-text">A-001|A-002|B-105|C-330</div>
+        <div class="mock-title"><span class="num">5</span> {tool.sql} <span class="grow"></span><span class="mock-icon">{icon.sliders}</span><span class="mock-icon">{icon.clipboard}</span><span class="mock-icon">{icon.eyeOff}</span></div>
+        <div class="mock-text sql">ima01 IN ('A-001','A-002','B-105','C-330')</div>
+      </div>
+      <div class="mock-panel">
+        <div class="mock-actions">
+          <span class="num">2</span><span class="btn btn-primary">{tool.paste}</span>
+          <span class="btn">{tool.append}</span>
+          <span class="grow"></span>
+          <span class="num">8</span><span class="btn">{tool.duplicatesCount}</span>
+          <span class="num">7</span><span class="btn btn-danger">{tool.clear}</span>
+        </div>
+        <div class="mock-table">
+          <div class="mock-row head"><div>{tool.rowNo}</div><div><span class="num">3</span> {tool.content} <span class="grow"></span><span class="badge">{tool.total}</span></div><div></div></div>
+          <div class="mock-row"><div>1</div><div>A-001</div><div></div></div>
+          <div class="mock-row even"><div>2</div><div>A-002 <span class="grow"></span><span class="num">6</span></div><div class="mock-x">✕</div></div>
+          <div class="mock-row"><div>3</div><div>B-105</div><div></div></div>
+          <div class="mock-row even"><div>4</div><div>C-330</div><div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

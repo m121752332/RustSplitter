@@ -1,0 +1,193 @@
+  <header>
+    <h1>RustSplitter Help</h1>
+    <p class="lead">Turn one Excel column into a delimiter-joined string and a SQL IN condition with one click. If this is your first time, the first two sections are all you need.</p>
+    <ul class="toc">
+      <li><a href="#what">What this tool does</a></li>
+      <li><a href="#quick">Quick start in 3 steps</a></li>
+      <li><a href="#screen">The screen</a></li>
+      <li><a href="#more">More actions</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#keys">Shortcuts and settings</a></li>
+    </ul>
+  </header>
+
+  <h2 id="what">What this tool does</h2>
+  <p>You have a column of item numbers, order numbers or codes in Excel, and you want to use them in an ERP query or in a SQL <code>WHERE ... IN</code>. Adding delimiters and quotes by hand is slow and easy to get wrong. This tool converts the whole column at once.</p>
+
+  <div class="convert">
+    <div>
+      <div class="box-title">One column in Excel</div>
+      <table class="excel">
+        <thead><tr><th>A</th></tr></thead>
+        <tbody>
+          <tr><td>A-001</td></tr>
+          <tr><td>A-002</td></tr>
+          <tr><td>B-105</td></tr>
+          <tr><td>C-330</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arrow">→</div>
+    <div>
+      <div class="box-title">Delimited data (for multi-value query fields in an ERP or report)</div>
+      <div class="out">A-001|A-002|B-105|C-330</div>
+      <div class="box-title">SQL condition (goes after WHERE; you can change the column name)</div>
+      <div class="out sql">ima01 IN ('A-001','A-002','B-105','C-330')</div>
+    </div>
+  </div>
+
+  <h2 id="quick">Quick start in 3 steps</h2>
+  <ol class="steps">
+    <li>
+      <h3>Copy one column in Excel</h3>
+      <p>Select the cells you want to convert (one column, as many rows as you like) and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+    </li>
+    <li>
+      <h3>Come back here and click "{tool.paste}"</h3>
+      <p>On the Tools page, click <span class="btn btn-primary">{tool.paste}</span> at the top right. Each value appears as a row in the table on the right. Blank lines and duplicate values are removed automatically.</p>
+    </li>
+    <li>
+      <h3>Copy the result you need</h3>
+      <p>"{tool.joinedTitle}" and "{tool.sql}" are filled in on the left at the same time. Click the copy button <span class="mock-icon">{icon.clipboard}</span> next to either title, then press <kbd>Ctrl</kbd> + <kbd>V</kbd> in your ERP or SQL tool.</p>
+    </li>
+  </ol>
+
+  <div class="card tip">
+    <span class="tip-title">Note</span>Use the "{tool.paste}" button instead of pressing <kbd>Ctrl</kbd> + <kbd>V</kbd> in the text box. The button keeps only the first column. Pasting into the text box still splits every row into its own value, but the other columns of a row are not removed.
+  </div>
+
+  <h2 id="screen">The screen</h2>
+  <p>This is a sketch of the Tools page. The numbers match the list below.</p>
+
+  {mock.tool}
+
+  <ul class="legend">
+    <li><span class="num">1</span><div><strong>{tool.delimiter}</strong>: the character used to join the values. Choose pipe <code>|</code>, comma <code>,</code>, semicolon <code>;</code>, colon <code>:</code> or whitespace.</div></li>
+    <li><span class="num">2</span><div><strong>{tool.paste}</strong>: reads the clipboard. The row count is shown at the top right of the table. "{tool.append}" next to it adds after the existing rows.</div></li>
+    <li><span class="num">3</span><div><strong>Data table</strong>: every value with a row number, so you can check the count and content.</div></li>
+    <li><span class="num">4</span><div><strong>{tool.joinedTitle}</strong>: the values joined by the delimiter. You can also type and edit here.</div></li>
+    <li><span class="num">5</span><div><strong>{tool.sql}</strong>: the values with quotes and brackets added. Copy only, not editable.</div></li>
+    <li><span class="num">6</span><div><strong>Remove one row</strong>: click the ✕ on the right of a row. The row numbers are renumbered.</div></li>
+    <li><span class="num">7</span><div><strong>{tool.clear}</strong>: removes everything and sets the delimiter back to the default in Settings (pipe unless you change it).</div></li>
+    <li><span class="num">8</span><div><strong>Duplicates</strong>: how many values were repeated in this paste. Click it to see which ones and how often.</div></li>
+  </ul>
+  <p class="muted">The table and the delimited data stay in sync: change one, and the other and the SQL condition update immediately.</p>
+
+  <h2 id="more">More actions</h2>
+  <table>
+    <thead><tr><th class="nowrap">You want to</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">Use another delimiter</td><td>Pick it from the "{tool.delimiter}" list in the top toolbar. Data already pasted is rejoined with the new one right away.</td></tr>
+      <tr><td class="nowrap">Drop a few values</td><td>Hover the row in the data table and click the ✕ on the right.</td></tr>
+      <tr><td class="nowrap">Add or edit by hand</td><td>Type in the "{tool.joinedTitle}" box, with the current delimiter between values, for example <code>A-001|A-002</code>.</td></tr>
+      <tr><td class="nowrap">Add more without replacing</td><td>Click "{tool.append}" next to "{tool.paste}" or press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>. The clipboard is added after the existing rows and values already there are skipped. You can also click "+ Add a row" at the bottom of the table, type a value and press <kbd>Enter</kbd>, or click a row and press <kbd>Insert</kbd> to add one below it.</td></tr>
+      <tr><td class="nowrap">Edit a value</td><td>Double-click it in the table. <kbd>Enter</kbd> or clicking elsewhere confirms, <kbd>Esc</kbd> cancels. A value that already exists in another row, or an empty value, is not accepted; to delete a row, click ✕ or press <kbd>Delete</kbd>. The delimited data and SQL on the left update too.</td></tr>
+      <tr><td class="nowrap">Hide the SQL condition</td><td>Click the eye button {icon.eyeOff} next to the "{tool.sql}" title to collapse it; the delimited data box above fills the space. Click again to show it. The app remembers your choice next time.</td></tr>
+      <tr><td class="nowrap">Add a column name or change the SQL format</td><td>Click the "{tool.sqlOptions}" button {icon.sliders} next to the "{tool.sql}" title. You can enter a "{tool.column}" (for example <code>ima01</code> or <code>ima_file.ima01</code>), tick "{tool.unquote}" (only values that are plain numbers lose their quotes; part numbers with leading zeros such as <code>001</code> stay quoted), and set "{tool.itemsPerLine}" (wrap every N values inside the parentheses; 0 means no wrapping, handy for 4GL or SQL*Plus). The options are remembered next time.</td></tr>
+      <tr><td class="nowrap">Copy the column back to Excel</td><td>Click the "{tool.rowNo}" header at the top left of the table. The row numbers and values are copied with a header row, and paste into Excel as two columns.</td></tr>
+      <tr><td class="nowrap">Start over</td><td>Click "{tool.clear}".</td></tr>
+      <tr><td class="nowrap">Resize the panels</td><td>Drag the bar between the left and right panels. The position is remembered; double-click the bar to reset it.</td></tr>
+      <tr><td class="nowrap">Resize top and bottom</td><td>Drag the bar between "{tool.joinedTitle}" and "{tool.sql}". The position is remembered; double-click the bar to reset it.</td></tr>
+      <tr><td class="nowrap">See repeated values</td><td>Click the "Duplicates" button above the table to list the repeated values and how often each appeared. The button is disabled when there are none.</td></tr>
+      <tr><td class="nowrap">Open the GitHub project page</td><td>Click "{nav.github}" in the left menu. The project page opens inside the app (internet required).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">FAQ</h2>
+  <details open>
+    <summary>I clicked "{tool.paste}" but no data came in.</summary>
+    <p>If you see "{toast.clipboardEmpty}", go back to Excel, select the cells, press <kbd>Ctrl</kbd> + <kbd>C</kbd>, then click the button again.</p>
+  </details>
+  <details>
+    <summary>I copied several columns. Why do I only get the first one?</summary>
+    <p>That is by design: only the first column of each row is used (if it is blank, the next column with content). If you need a different column, select only that column in Excel and copy it.</p>
+  </details>
+  <details>
+    <summary>Why is the row count lower than in Excel?</summary>
+    <p>Blank rows and duplicate values are removed, so the count is the number of unique values. To see which values were repeated, click "Duplicates" above the table.</p>
+  </details>
+  <details>
+    <summary>Part of my value was cut off.</summary>
+    <p>When pasting, a Tab, comma <code>,</code>, semicolon <code>;</code> or pipe <code>|</code> inside a row is treated as a column separator, and only the first part is kept. For example <code>A-001,red</code> becomes <code>A-001</code>. If your values contain these characters, double-click the value in the table to complete it, or wrap it in double quotes before pasting, for example <code>"A-001,red"</code>.</p>
+  </details>
+  <details>
+    <summary>My values contain single quotes. Will the SQL break?</summary>
+    <p>No. A single quote is doubled automatically, so <code>O'Brien</code> is written as <code>'O''Brien'</code>, which is the standard SQL way.</p>
+  </details>
+  <details>
+    <summary>With more than 1000 values, will Oracle report ORA-01795?</summary>
+    <p>No. An Oracle IN list holds at most 1000 values. Above that, the app splits the list into groups of 1000 joined by <code>OR</code>, for example <code>(ima01 IN (...) OR ima01 IN (...))</code>, wrapped in parentheses so it stays correct after other <code>AND</code> conditions. You can lower the group size in "{settings.title} › {settings.cat.sql}".</p>
+  </details>
+  <details>
+    <summary>I changed the delimiter in the toolbar, but it was back to the old one next time.</summary>
+    <p>The toolbar only switches the delimiter for now. To keep the change, set "{settings.defaultDelimiter}" in "{settings.title} › {settings.cat.data}". Language and theme are remembered right away.</p>
+  </details>
+  <details>
+    <summary>Where are settings stored?</summary>
+    <p>Settings are stored on this computer under your own user account and saved automatically. On another computer or user account you start with the defaults. Pasted data is not saved.</p>
+  </details>
+  <details>
+    <summary>How do I update to a new version?</summary>
+    <p>The app checks at startup. When a new version is available, a notice appears at the top; click "{update.install}" to download and install it inside the app. You can also check manually in "{settings.title} › {settings.cat.update}" or on the "{nav.about}" page in the left menu.</p>
+  </details>
+
+  <h2 id="keys">Shortcuts and settings</h2>
+  <table>
+    <thead><tr><th class="nowrap">Key</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><kbd>F1</kbd></td><td>Opens this help from any page.</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>Opens Settings from any page. On a Mac, press <kbd>⌘</kbd> + <kbd>,</kbd>.</td></tr>
+      <tr><td class="nowrap"><kbd>Esc</kbd></td><td>Goes back to the Tools page. During the tour it skips the tour, and while editing a value it cancels the edit.</td></tr>
+      <tr><td class="nowrap">{tool.guide} (top right of Tools)</td><td>Replays the quick tour, which also plays once on first launch. Press <kbd>Esc</kbd> to skip it.</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Copies the selected text in a text box or in the data table.</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Pastes text into the "{tool.joinedTitle}" box.</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Selects everything in a text box.</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>On the Tools page, pastes the clipboard into the table on the right, same as clicking "{tool.paste}".</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Append: adds the clipboard after the existing rows in the data table, skipping duplicates.</td></tr>
+      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>Adds a row below the selected row in the data table (click the row first).</td></tr>
+      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>Deletes the selected row in the data table (click the row first).</td></tr>
+      <tr><td class="nowrap"><kbd>F12</kbd></td><td>Opens or closes the developer tools. Turn on "{settings.dev.mode}" in "{settings.title} › {settings.cat.dev}" first. While they are open, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> to pick an element on screen.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="shortcut-map">Shortcut map</h3>
+  <p>The numbers match the shortcuts below.</p>
+  {mock.keys}
+  <ul class="legend">
+    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>Help</strong>: opens this help.</div></li>
+    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>Settings</strong>: opens the Settings page.</div></li>
+    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>: press it right after copying from Excel; the data goes into the table on the right.</div></li>
+    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>: adds after the existing rows.</div></li>
+  </ul>
+
+  <h3>What you can change on the Settings page</h3>
+  <p>Settings are grouped into categories: click a category card, then change the options inside. "{settings.title}" at the top left returns to the list. Changes take effect and are saved immediately.</p>
+  <table>
+    <thead><tr><th class="nowrap">Setting</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
+      <tr><td class="nowrap">{settings.reset}</td><td>Returns every setting to its default.</td></tr>
+      <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas} (December only).</td></tr>
+      <tr><td class="nowrap">{settings.font}</td><td>The font for the interface and the data area: the built-in Noto Sans TC or any font installed on this computer.</td></tr>
+      <tr><td class="nowrap">{settings.fontSize}</td><td>Make the text larger here if it is too small (10–24 pt). The text in this help grows with it.</td></tr>
+      <tr><th colspan="2">{settings.cat.data}</th></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
+      <tr><td class="nowrap">{tool.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page. This is the same setting as the eye button.</td></tr>
+      <tr><th colspan="2">{settings.cat.sql}</th></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>The column name used in the SQL condition. It cannot be empty.</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>Only values that are plain numbers lose their quotes.</td></tr>
+      <tr><td class="nowrap">{settings.itemsPerLine}</td><td>Wraps every N values inside the parentheses.</td></tr>
+      <tr><td class="nowrap">{settings.chunkSize}</td><td>Longer lists are split into groups joined by <code>OR</code>.</td></tr>
+      <tr><th colspan="2">{settings.cat.update}</th></tr>
+      <tr><td class="nowrap">{settings.version}</td><td>Shows the current version and lets you check for a new one.</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>On by default. When off, check manually here or on the "{nav.about}" page.</td></tr>
+      <tr><td class="nowrap">{changelog.title}</td><td>See what changed in each version.</td></tr>
+      <tr><th colspan="2">{settings.cat.dev}</th></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>Off by default. When on, press <kbd>F12</kbd> to open the developer tools and inspect the element tree and properties.</td></tr>
+      <tr><td class="nowrap">{settings.dev.fontSize}</td><td>Text size of the developer tools, separate from the app's text size.</td></tr>
+    </tbody>
+  </table>
+
+  <footer>RustSplitter · Press <kbd>F1</kbd> at any time to come back to this help.</footer>

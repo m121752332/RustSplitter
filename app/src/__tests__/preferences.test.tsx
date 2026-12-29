@@ -27,7 +27,7 @@ describe("使用者介面偏好設置", () => {
     expect(root.style.fontSize).toBe("14px");
 
     await screen.findByRole("option", { name: "微軟正黑體 (Microsoft JhengHei)" });
-    await user.selectOptions(screen.getByLabelText("字型"), "Consolas");
+    await user.selectOptions(screen.getByRole("combobox", { name: "字型" }), "Consolas");
     await user.click(screen.getByText("字體大小"));
     fireEvent.change(screen.getByRole("slider", { name: "字體大小" }), { target: { value: "18" } });
     expect(root.style.getPropertyValue("--font")).toMatch(/^"Consolas", "Noto Sans TC Variable"/);
@@ -44,7 +44,7 @@ describe("字型清單讀取失敗", () => {
     resetPlatform();
     platform.listFonts.mockRejectedValueOnce(new Error("no"));
     await openCategory(/^使用者介面/, { font: "Gone Font" });
-    expect(screen.getByLabelText("字型")).toHaveValue("Gone Font");
+    expect(screen.getByRole("combobox", { name: "字型" })).toHaveValue("Gone Font");
     expect(screen.getByRole("option", { name: "Noto Sans TC（內建）" })).toBeInTheDocument();
   });
 });
@@ -81,12 +81,12 @@ describe("開發者設置", () => {
 
   it("預設關閉，按 F12 沒有反應；開啟後 F12 切換面板", async () => {
     const user = await openCategory(/^開發者設置/);
-    expect(screen.getByLabelText("開發者工具文字大小")).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "開發者工具文字大小" })).toBeDisabled();
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
 
     await user.click(screen.getByRole("switch", { name: "開發者模式" }));
-    await user.selectOptions(screen.getByLabelText("開發者工具文字大小"), "large");
+    await user.selectOptions(screen.getByRole("combobox", { name: "開發者工具文字大小" }), "large");
     await user.keyboard("{F12}");
     expect(panel()).toHaveStyle({ fontSize: "16px" });
     await user.keyboard("{F12}");
