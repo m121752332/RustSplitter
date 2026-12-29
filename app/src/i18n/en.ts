@@ -88,6 +88,7 @@ export const en: Dictionary = {
   "toast.added": "Added \"{value}\"",
   "toast.updated": "Updated \"{value}\"",
   "toast.removed": "Removed \"{value}\"",
+  "toast.close": "Dismiss notification",
   "toast.reset": "Defaults restored",
   "nav.github": "GitHub",
   "browser.back": "Back",
