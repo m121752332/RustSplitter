@@ -1,0 +1,14 @@
+/* 內建字型只有 Noto Sans TC（main.tsx 載入）；其他選項用系統已安裝的字型。 */
+:root,
+[data-font="noto"] {
+  --font: "Noto Sans TC Variable", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif;
+}
+[data-font="jhenghei"] {
+  --font: "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC Variable", sans-serif;
+}
+[data-font="system"] {
+  --font: system-ui, "Noto Sans TC Variable", sans-serif;
+}
+[data-font="mono"] {
+  --font: "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", "Noto Sans TC Variable", monospace;
+}

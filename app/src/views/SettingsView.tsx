@@ -1,16 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
+import { Icon, type IconName } from "../components/Icons";
 import { useToasts } from "../components/Toasts";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
 import { useSettings } from "../state";
-import { availableThemes, type ThemeId } from "../theme";
+import type { UpdateCheckProps } from "../useUpdateCheck";
+import DevSettings from "./settings/DevSettings";
+import UiSettings from "./settings/UiSettings";
+import UpdateSettings from "./settings/UpdateSettings";
 
-type SettingsCategory = "general" | "data" | "sql";
-const CATEGORIES: SettingsCategory[] = ["general", "data", "sql"];
-const ICONS: Record<SettingsCategory, string> = { general: "⚙", data: "✂", sql: "⌗" };
+type SettingsCategory = "general" | "ui" | "data" | "sql" | "update" | "dev";
+const CATEGORIES: { id: SettingsCategory; icon: IconName }[] = [
+  { id: "general", icon: "settings" },
+  { id: "ui", icon: "palette" },
+  { id: "data", icon: "list" },
+  { id: "sql", icon: "database" },
+  { id: "update", icon: "reload" },
+  { id: "dev", icon: "code" },
+];
 
-/** 設定頁：首頁（分類卡片）→ 分類頁（分組）兩層，對應 DataSplitter 的分群設計。 */
-export default function SettingsView() {
+/** 設定頁：首頁（分類卡片）→ 分類頁兩層，對應 DataSplitter 的分群設計。 */
+export default function SettingsView(updateProps: UpdateCheckProps) {
   const { t } = useSettings();
   const [category, setCategory] = useState<SettingsCategory | null>(null);
 
@@ -19,14 +29,12 @@ export default function SettingsView() {
       <div className="settings">
         <h1>{t("settings.title")}</h1>
         <div className="cat-list">
-          {CATEGORIES.map((c) => (
-            <button key={c} type="button" className="cat card" onClick={() => setCategory(c)}>
-              <span className="cat-icon" aria-hidden>
-                {ICONS[c]}
-              </span>
+          {CATEGORIES.map(({ id, icon }) => (
+            <button key={id} type="button" className="cat card" onClick={() => setCategory(id)}>
+              <Icon name={icon} size={22} />
               <span className="cat-text">
-                <strong>{t(`settings.cat.${c}` as MessageKey)}</strong>
-                <small>{t(`settings.cat.${c}.desc` as MessageKey)}</small>
+                <strong>{t(`settings.cat.${id}` as MessageKey)}</strong>
+                <small>{t(`settings.cat.${id}.desc` as MessageKey)}</small>
               </span>
             </button>
           ))}
@@ -37,14 +45,19 @@ export default function SettingsView() {
 
   return (
     <div className="settings">
-      <button type="button" className="link back" onClick={() => setCategory(null)}>
-        <span aria-hidden>← </span>
-        {t("settings.back")}
-      </button>
-      <h1>{t(`settings.cat.${category}` as MessageKey)}</h1>
+      <div className="crumbs">
+        <button type="button" className="back" aria-label={t("settings.back")} title={t("settings.back")} onClick={() => setCategory(null)}>
+          {t("settings.title")}
+        </button>
+        <Icon name="chevronRight" size={20} />
+        <h1>{t(`settings.cat.${category}` as MessageKey)}</h1>
+      </div>
       {category === "general" && <General />}
+      {category === "ui" && <UiSettings />}
       {category === "data" && <Data />}
       {category === "sql" && <Sql />}
+      {category === "update" && <UpdateSettings {...updateProps} />}
+      {category === "dev" && <DevSettings />}
     </div>
   );
 }
@@ -77,11 +90,11 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 function General() {
-  const { settings, update, reset, t, now } = useSettings();
+  const { settings, update, reset, t } = useSettings();
   const toasts = useToasts();
   return (
     <>
-      <Group title={t("settings.group.appearance")}>
+      <Group title={t("settings.language")}>
         <Row label={t("settings.language")}>
           <select value={settings.language} onChange={(e) => update({ language: e.target.value as Language })}>
             {LANGUAGES.map((l) => (
@@ -91,22 +104,6 @@ function General() {
             ))}
           </select>
         </Row>
-        <Row label={t("settings.theme")}>
-          <select value={settings.theme} onChange={(e) => update({ theme: e.target.value as ThemeId })}>
-            {availableThemes(now).map((id) => (
-              <option key={id} value={id}>
-                {t(`theme.${id}` as MessageKey)}
-              </option>
-            ))}
-          </select>
-        </Row>
-      </Group>
-      <Group title={t("settings.group.startup")}>
-        <Toggle
-          label={t("settings.checkUpdates")}
-          checked={settings.checkUpdatesOnStartup}
-          onChange={(v) => update({ checkUpdatesOnStartup: v })}
-        />
       </Group>
       <Group title={t("settings.group.reset")}>
         <div className="row">

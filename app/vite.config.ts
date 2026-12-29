@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react()],
   clearScreen: false,
   server: { port: 1420, strictPort: true },
+  // CSP 不允許 data: 字型，小檔也要保留成獨立檔案。
+  build: { assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined) },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
