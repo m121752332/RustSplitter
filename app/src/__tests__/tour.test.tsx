@@ -54,11 +54,10 @@ describe("首次使用導覽", () => {
     expect(loadSettings().tourDone).toBe(true);
   });
 
-  it("可從關於頁重新播放", async () => {
+  it("可從工具頁的「導覽」重新播放", async () => {
     renderApp({ tourDone: true });
     const user = userEvent.setup();
-    await user.click(within(screen.getByRole("navigation")).getByRole("button", { name: "關於" }));
-    await user.click(screen.getByRole("button", { name: "重新播放導覽" }));
+    await user.click(screen.getByRole("button", { name: "導覽" }));
 
     expect(within(tour()).getByText("1 / 4")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "資料貼上" })).toBeInTheDocument();

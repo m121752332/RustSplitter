@@ -36,7 +36,6 @@ export const ko: Dictionary = {
   "settings.itemsPerLine": "줄당 값 개수 (0 = 줄바꿈 없음)",
   "settings.chunkSize": "IN 한 묶음 최대 개수 (Oracle 최대 1000)",
   "settings.github": "GitHub 프로젝트",
-  "settings.replayTour": "둘러보기 다시 보기",
   "settings.reset": "모두 기본값으로",
   "settings.cat.general.desc": "언어, 기본값 복원",
   "settings.cat.ui": "화면 설정",

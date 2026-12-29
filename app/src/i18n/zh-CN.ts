@@ -36,7 +36,6 @@ export const zhCN: Dictionary = {
   "settings.itemsPerLine": "每行几个值（0 = 不换行）",
   "settings.chunkSize": "每组 IN 上限（Oracle 最多 1000）",
   "settings.github": "GitHub 项目页",
-  "settings.replayTour": "重新播放导览",
   "settings.reset": "全部恢复默认",
   "settings.cat.general.desc": "语言、恢复默认",
   "settings.cat.ui": "用户界面偏好设置",

@@ -36,7 +36,6 @@ export const en: Dictionary = {
   "settings.itemsPerLine": "Values per line (0 = single line)",
   "settings.chunkSize": "Max values per IN (Oracle limit 1000)",
   "settings.github": "GitHub project",
-  "settings.replayTour": "Replay tour",
   "settings.reset": "Reset all to defaults",
   "settings.cat.general.desc": "Language, reset",
   "settings.cat.ui": "Interface preferences",

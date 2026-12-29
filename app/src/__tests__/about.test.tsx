@@ -28,6 +28,11 @@ describe("關於頁", () => {
     }
   });
 
+  it("不放重新播放導覽，導覽只從工具頁開", async () => {
+    await openAbout();
+    expect(screen.queryByRole("button", { name: /導覽/ })).toBeNull();
+  });
+
   it("GitHub 連結開啟內建瀏覽器", async () => {
     const user = await openAbout();
     await user.click(screen.getByRole("button", { name: "github.com/m121752332/RustSplitter" }));

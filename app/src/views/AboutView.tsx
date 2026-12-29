@@ -5,12 +5,11 @@ import { useSettings } from "../state";
 import { useUpdateCheck, type UpdateCheckProps } from "../useUpdateCheck";
 
 export interface AboutViewProps extends UpdateCheckProps {
-  onReplayTour: () => void;
   onOpenGitHub: () => void;
 }
 
 /** 關於頁：上方主視覺（版本、檢查更新），下方兩張資訊卡，版面參考 DataSplitter。 */
-export default function AboutView({ availableVersion, onCheckUpdate, onReplayTour, onOpenGitHub }: AboutViewProps) {
+export default function AboutView({ availableVersion, onCheckUpdate, onOpenGitHub }: AboutViewProps) {
   const { t } = useSettings();
   const [version, setVersion] = useState("");
   const [rustVersion, setRustVersion] = useState("");
@@ -32,17 +31,11 @@ export default function AboutView({ availableVersion, onCheckUpdate, onReplayTou
         <img src="/logo.png" alt="" />
         <h1>RustSplitter</h1>
         <p>{t("about.tagline")}</p>
-        <div className="hero-actions">
-          <button type="button" className="pill version" disabled={checking} onClick={check}>
-            <Icon name="reload" size={15} />
-            <span>{version && `v${version}`}</span>
-            <span aria-live="polite">{status ?? t("about.check")}</span>
-          </button>
-          <button type="button" className="pill" onClick={onReplayTour}>
-            <Icon name="compass" size={15} />
-            {t("settings.replayTour")}
-          </button>
-        </div>
+        <button type="button" className="pill version" disabled={checking} onClick={check}>
+          <Icon name="reload" size={15} />
+          <span>{version && `v${version}`}</span>
+          <span aria-live="polite">{status ?? t("about.check")}</span>
+        </button>
         {error && (
           <p role="alert" className="about-error">
             {error}

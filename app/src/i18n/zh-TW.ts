@@ -39,7 +39,6 @@ export const zhTW = {
   "settings.itemsPerLine": "每行幾個值（0 = 不換行）",
   "settings.chunkSize": "每組 IN 上限（Oracle 最多 1000）",
   "settings.github": "GitHub 專案頁",
-  "settings.replayTour": "重新播放導覽",
   "settings.reset": "全部恢復預設",
   "settings.cat.general.desc": "語言、恢復預設",
   "settings.cat.ui": "使用者介面偏好設置",

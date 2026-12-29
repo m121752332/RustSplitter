@@ -36,7 +36,6 @@ export const ja: Dictionary = {
   "settings.itemsPerLine": "1 行あたりの値の数（0 = 改行しない）",
   "settings.chunkSize": "IN 1 組の上限（Oracle は最大 1000）",
   "settings.github": "GitHub プロジェクト",
-  "settings.replayTour": "ガイドをもう一度見る",
   "settings.reset": "すべて既定に戻す",
   "settings.cat.general.desc": "言語、既定に戻す",
   "settings.cat.ui": "表示の設定",
