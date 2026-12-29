@@ -34,6 +34,13 @@ describe("自動更新", () => {
     await waitFor(() => expect(platform.relaunchApp).toHaveBeenCalled());
   });
 
+  it("通知列只顯示各項版更內容，滑鼠停留可看完整說明", async () => {
+    const notes = "- 新增甲\n- 修正乙\n\n已安裝的使用者可在程式內直接更新。";
+    platform.checkForUpdate.mockResolvedValue({ ...fakeUpdate(), notes });
+    renderApp({ checkUpdatesOnStartup: true });
+    expect((await screen.findByText("新增甲；修正乙")).title).toBe(notes);
+  });
+
   it("關閉啟動檢查時不檢查", async () => {
     renderApp({ checkUpdatesOnStartup: false });
     await new Promise((r) => setTimeout(r, 10));
