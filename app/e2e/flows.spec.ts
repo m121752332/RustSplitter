@@ -117,6 +117,33 @@ test.describe("導覽列、設定與說明", () => {
     await expect(tour).toHaveCount(0);
   });
 
+  test("切到別頁再回來，工具頁資料還在", async ({ app }) => {
+    await setClipboard(app, "A\nB");
+    await app.keyboard.press("Alt+p");
+    const rows = app.locator(".tool tbody tr");
+    await expect(rows).toHaveCount(2);
+    for (const name of ["說明", "設定", "關於"]) {
+      await nav(app, name).click();
+      await expect(app.locator(".tool")).toBeHidden();
+    }
+    // 在別頁按 Alt+P 不會動到資料。
+    await setClipboard(app, "X");
+    await app.keyboard.press("Alt+p");
+    await nav(app, "工具").click();
+    await expect(rows).toHaveCount(2);
+    await expect(joined(app)).toHaveValue("A|B");
+  });
+
+  test("改了預設分隔符號，回工具頁直接套用到現有資料", async ({ app }) => {
+    await setClipboard(app, "A\nB");
+    await app.keyboard.press("Alt+p");
+    await nav(app, "設定").click();
+    await app.locator(".cat", { hasText: "資料處理" }).click();
+    await app.getByRole("combobox", { name: "預設分隔符號" }).selectOption("comma");
+    await nav(app, "工具").click();
+    await expect(joined(app)).toHaveValue("A,B");
+  });
+
   test("說明頁目錄跳到章節，常見問題可展開", async ({ app }) => {
     await app.keyboard.press("F1");
     const help = app.locator(".help");

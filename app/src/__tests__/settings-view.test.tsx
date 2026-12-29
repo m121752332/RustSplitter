@@ -34,7 +34,7 @@ describe("設定頁分群", () => {
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
-    await user.selectOptions(screen.getByLabelText("語言"), "en");
+    await user.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
 
     expect(within(nav()).getByRole("button", { name: "Settings" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Appearance" })).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("設定頁分群", () => {
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
 
-    const theme = screen.getByLabelText("主題");
+    const theme = screen.getByRole("combobox", { name: "主題" });
     expect(within(theme).queryByRole("option", { name: "紅白聖誕" })).toBeNull();
     await user.selectOptions(theme, "tiffany");
     expect(document.documentElement.dataset.theme).toBe("tiffany");
@@ -59,7 +59,7 @@ describe("設定頁分群", () => {
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
-    expect(within(screen.getByLabelText("主題")).getByRole("option", { name: "紅白聖誕" })).toBeInTheDocument();
+    expect(within(screen.getByRole("combobox", { name: "主題" })).getByRole("option", { name: "紅白聖誕" })).toBeInTheDocument();
   });
 
   it("SQL 格式的預設欄位回到工具頁生效", async () => {
@@ -67,7 +67,7 @@ describe("設定頁分群", () => {
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^SQL 格式/ }));
-    const col = screen.getByLabelText("欄位名稱");
+    const col = screen.getByRole("textbox", { name: "欄位名稱" });
     await user.clear(col);
     await user.type(col, "pmk01");
     await user.click(within(nav()).getByRole("button", { name: "工具" }));

@@ -33,7 +33,7 @@ interface Editing {
  * 上方工具列（分隔符號／語言／主題／導覽）、左側分隔資料與 SQL 條件、右側資料表。
  * 資料表（items）是唯一的資料來源，分隔資料與 SQL 都由它推導。
  */
-export default function ToolView({ debounceMs, onStartTour }: { debounceMs: number; onStartTour: () => void }) {
+export default function ToolView({ active, debounceMs, onStartTour }: { active: boolean; debounceMs: number; onStartTour: () => void }) {
   const { settings, update, t, now } = useSettings();
   const toasts = useToasts();
 
@@ -133,8 +133,12 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
     toasts.show(t("toast.cleared"), "info");
   }
 
-  // Alt+P 貼上、Alt+Shift+P 追加（與 C# 版相同）。
+  // 在設定頁改了預設分隔符號，回來時直接套用。
+  useEffect(() => setSeparator(settings.delimiter), [settings.delimiter]);
+
+  // Alt+P 貼上、Alt+Shift+P 追加（與 C# 版相同）；在別頁時不作用，免得看不到就改了資料。
   useEffect(() => {
+    if (!active) return;
     function onKey(e: KeyboardEvent) {
       if (!e.altKey || e.key.toLowerCase() !== "p") return;
       e.preventDefault();
@@ -142,7 +146,7 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [append, paste]);
+  }, [active, append, paste]);
 
   // 直接編輯分隔資料 → 切開成資料表。
   useEffect(() => {
@@ -246,7 +250,7 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
   const sep = (k: JoinKind) => t(`delim.${k}` as MessageKey);
 
   return (
-    <div className="tool">
+    <div className="tool" hidden={!active}>
       <div className="toolbar card" data-tour="toolbar">
         <div className="tb-field">
           <span aria-hidden>{t("tool.delimiter")}</span>

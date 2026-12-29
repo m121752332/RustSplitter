@@ -126,7 +126,8 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       </nav>
       <main className="content">
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
-        {view === "tools" && <ToolView debounceMs={debounceMs} onStartTour={replayTour} />}
+        {/* 工具頁一直掛著、只隱藏：切到別頁再回來，貼上的資料才會還在。 */}
+        <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} />
         {view === "settings" && <SettingsView />}
         {view === "help" && <HelpView />}
         {view === "github" && <GitHubView />}
