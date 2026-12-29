@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api", async (orig) => ({ ...(await orig<typeof import("../api")>()), processText: vi.fn() }));
 vi.mock("../platform", async () => (await import("./mockPlatform")).platform);
 
-import { helpHtml } from "../help";
-import { LANGUAGES } from "../i18n";
+import { helpHtml as render } from "../help";
+import { LANGUAGES, type Language } from "../i18n";
+import { resolveShortcuts } from "../shortcuts";
 import { renderApp, resetPlatform } from "./helpers";
 
+const helpHtml = (lang: Language, mac = false, custom = {}) => render(lang, resolveShortcuts(custom, mac), mac);
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 
 describe("說明頁", () => {
@@ -38,6 +40,15 @@ describe("說明頁", () => {
     const links = [...doc.querySelectorAll(".toc a")];
     expect(links).toHaveLength(6);
     for (const a of links) expect(doc.querySelector(a.getAttribute("href")!), a.outerHTML).not.toBeNull();
+  });
+
+  it("快捷鍵顯示目前的設定，預設表同時列出 Windows 與 macOS", () => {
+    const table = parse(helpHtml("zh-TW")).querySelector("#keys ~ table")!;
+    const row = [...table.querySelectorAll("tbody tr")].find((tr) => tr.textContent!.startsWith("資料貼上"))!;
+    expect([...row.children].map((c) => c.textContent)).toEqual(["資料貼上", "Alt + PCtrl + Shift + V", "⇧ + ⌘ + V"]);
+    expect(parse(helpHtml("zh-TW", true)).querySelector("footer")!.textContent).toContain("⇧ + ⌘ + /");
+    expect(parse(helpHtml("zh-TW", false, { help: ["Ctrl+H"] })).querySelector("footer")!.textContent).toContain("Ctrl + H");
+    expect(parse(helpHtml("zh-TW", false, { help: [] })).querySelector("footer")!.textContent).toContain("隨時按 無");
   });
 
   it("各語言的結構一致，不會有語言漏掉段落", () => {

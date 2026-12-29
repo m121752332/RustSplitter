@@ -40,7 +40,7 @@
   <ol class="steps">
     <li>
       <h3>在 Excel 複製一欄資料</h3>
-      <p>用滑鼠選取要轉換的儲存格（同一欄，可以很多列），按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 複製。</p>
+      <p>用滑鼠選取要轉換的儲存格（同一欄，可以很多列），按 {mod} + <kbd>C</kbd> 複製。</p>
     </li>
     <li>
       <h3>回到本程式，按「{tool.paste}」</h3>
@@ -48,12 +48,12 @@
     </li>
     <li>
       <h3>複製你要的結果</h3>
-      <p>左邊會同時產生「{tool.joinedTitle}」和「{tool.sql}」。按各自標題右邊的複製按鈕 <span class="mock-icon">{icon.clipboard}</span>，再到 ERP 或 SQL 工具按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上。</p>
+      <p>左邊會同時產生「{tool.joinedTitle}」和「{tool.sql}」。按各自標題右邊的複製按鈕 <span class="mock-icon">{icon.clipboard}</span>，再到 ERP 或 SQL 工具按 {mod} + <kbd>V</kbd> 貼上。</p>
     </li>
   </ol>
 
   <div class="card tip">
-    <span class="tip-title">提醒</span>請用「{tool.paste}」按鈕，不要直接在輸入框按 <kbd>Ctrl</kbd> + <kbd>V</kbd>。按鈕會自動只取第一欄；直接貼進輸入框時，每一列會拆成一筆，但同一列的其他欄不會去掉。
+    <span class="tip-title">提醒</span>請用「{tool.paste}」按鈕，不要直接在輸入框按 {mod} + <kbd>V</kbd>。按鈕會自動只取第一欄；直接貼進輸入框時，每一列會拆成一筆，但同一列的其他欄不會去掉。
   </div>
 
   <h2 id="screen">認識畫面</h2>
@@ -80,8 +80,8 @@
       <tr><td class="nowrap">換一種分隔符號</td><td>在上方工具列的「{tool.delimiter}」選單選擇。已貼上的資料會立刻用新符號重新串接。</td></tr>
       <tr><td class="nowrap">拿掉其中幾筆</td><td>滑鼠移到資料表的那一列，按右邊的 ✕。</td></tr>
       <tr><td class="nowrap">手動加資料或修改</td><td>直接在「{tool.joinedTitle}」框裡打字，每一筆之間用目前的分隔符號隔開，例如 <code>A-001|A-002</code>。</td></tr>
-      <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認；或點一下某一列再按 <kbd>Insert</kbd>，在它下面插入一筆。</td></tr>
-      <tr><td class="nowrap">修改某一筆</td><td>在資料表雙擊那一筆就能直接修改，<kbd>Enter</kbd> 或點別處確認、<kbd>Esc</kbd> 取消。改成和別筆一樣的值，或整個清空，都不會生效；要刪除請按 ✕ 或 <kbd>Delete</kbd>。左邊的分隔資料和 SQL 會一起更新。</td></tr>
+      <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 {key.append}，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認；或點一下某一列再按 {key.insertRow}，在它下面插入一筆。</td></tr>
+      <tr><td class="nowrap">修改某一筆</td><td>在資料表雙擊那一筆就能直接修改，<kbd>Enter</kbd> 或點別處確認、<kbd>Esc</kbd> 取消。改成和別筆一樣的值，或整個清空，都不會生效；要刪除請按 ✕ 或 {key.removeRow}。左邊的分隔資料和 SQL 會一起更新。</td></tr>
       <tr><td class="nowrap">不需要 SQL 條件</td><td>按「{tool.sql}」標題右邊的眼睛按鈕 {icon.eyeOff} 就會收起來，上方的分隔資料框會撐滿；再按一次打開。程式會記住，下次開啟時維持一樣。</td></tr>
       <tr><td class="nowrap">SQL 加上欄位名稱或改格式</td><td>按「{tool.sql}」標題右邊的「{tool.sqlOptions}」按鈕 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>）、勾選「{tool.unquote}」（只有純數字的值不加引號，有前導零的料號如 <code>001</code> 仍會加引號），以及設定「{tool.itemsPerLine}」（括號內每 N 筆換一行，0 代表不換行，方便貼進 4GL 或 SQL*Plus）。設定會記住，下次開啟沿用。</td></tr>
       <tr><td class="nowrap">把整欄複製回 Excel</td><td>按資料表左上角的「{tool.rowNo}」表頭，會複製全部資料的行號與內容（含標題列），貼到 Excel 會分成兩欄。</td></tr>
@@ -96,7 +96,7 @@
   <h2 id="faq">常見問題</h2>
   <details open>
     <summary>按了「{tool.paste}」，資料卻沒有進來？</summary>
-    <p>如果跳出「{toast.clipboardEmpty}」，請先回 Excel 選取儲存格並按 <kbd>Ctrl</kbd> + <kbd>C</kbd>，再回來按一次。</p>
+    <p>如果跳出「{toast.clipboardEmpty}」，請先回 Excel 選取儲存格並按 {mod} + <kbd>C</kbd>，再回來按一次。</p>
   </details>
   <details>
     <summary>我複製了好幾欄，為什麼只出現第一欄？</summary>
@@ -132,21 +132,17 @@
   </details>
 
   <h2 id="keys">快捷鍵與設定</h2>
+  <p>下表是預設的快捷鍵。可以到「{settings.title} › {settings.cat.shortcuts}」改成自己習慣的按鍵；說明裡其他地方顯示的是你目前的設定。</p>
+  {shortcuts}
+  <h3>固定的按鍵</h3>
   <table>
     <thead><tr><th class="nowrap">按鍵</th><th>功能</th></tr></thead>
     <tbody>
-      <tr><td class="nowrap"><kbd>F1</kbd></td><td>開啟這份說明（在任何頁面都可以按）。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>開啟「{settings.title}」頁（在任何頁面都可以按）。Mac 請按 <kbd>⌘</kbd> + <kbd>,</kbd>。</td></tr>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>回到「工具」頁；導覽進行中則是略過導覽，編輯資料時則是取消修改。</td></tr>
       <tr><td class="nowrap">工具頁右上角「{tool.guide}」</td><td>重看操作導覽（第一次開啟程式時會自動播放一次）。導覽中可按 <kbd>Esc</kbd> 略過。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>複製輸入框或資料表中選取的文字。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>在「{tool.joinedTitle}」框內貼上文字。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>在輸入框內全選。</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>在「工具」頁把剪貼簿內容貼到右側的資料表，等同按「{tool.paste}」。</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼上：把剪貼簿內容接在資料表現有資料後面，重複的略過。</td></tr>
-      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>在資料表選取的那一列下面插入一筆（先點一下該列）。</td></tr>
-      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>刪除資料表選取的那一列（先點一下該列）。</td></tr>
-      <tr><td class="nowrap"><kbd>F12</kbd></td><td>開啟或關閉開發者工具，要先在「{settings.title} › {settings.cat.dev}」打開「{settings.dev.mode}」。開啟後按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> 可以在畫面上點選元素。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>複製輸入框或資料表中選取的文字。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>在「{tool.joinedTitle}」框內貼上文字。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>在輸入框內全選。</td></tr>
     </tbody>
   </table>
 
@@ -154,10 +150,10 @@
   <p>數字對應下方的快捷鍵。</p>
   {mock.keys}
   <ul class="legend">
-    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>說明</strong>：開啟這份說明。</div></li>
-    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>設定</strong>：開啟設定頁。</div></li>
-    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>：從 Excel 複製後直接按，資料會進到右側資料表。</div></li>
-    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>：接在現有資料後面。</div></li>
+    <li><span class="num">1</span><div>{key.help} <strong>說明</strong>：開啟這份說明。</div></li>
+    <li><span class="num">2</span><div>{key.settings} <strong>設定</strong>：開啟設定頁。</div></li>
+    <li><span class="num">3</span><div>{key.paste} <strong>{tool.paste}</strong>：從 Excel 複製後直接按，資料會進到右側資料表。</div></li>
+    <li><span class="num">4</span><div>{key.append} <strong>{tool.append}</strong>：接在現有資料後面。</div></li>
   </ul>
 
   <h3>「{settings.title}」頁可以調整的項目</h3>
@@ -185,9 +181,9 @@
       <tr><td class="nowrap">{settings.checkUpdates}</td><td>預設開啟。關掉後就只能在這裡或「{nav.about}」頁手動檢查。</td></tr>
       <tr><td class="nowrap">{changelog.title}</td><td>查看每個版本更新了什麼。</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
-      <tr><td class="nowrap">{settings.dev.mode}</td><td>預設關閉。開啟後按 <kbd>F12</kbd> 可以打開開發者工具，檢視畫面的元素樹與屬性。</td></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>預設關閉。開啟後按 {key.devtools} 可以打開開發者工具，檢視畫面的元素樹與屬性。</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開發者工具的文字大小，和 App 的字體大小分開。</td></tr>
     </tbody>
   </table>
 
-  <footer>RustSplitter · 隨時按 <kbd>F1</kbd> 可以回到這份說明。</footer>
+  <footer>RustSplitter · 隨時按 {key.help} 可以回到這份說明。</footer>

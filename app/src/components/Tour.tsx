@@ -1,12 +1,14 @@
 import { useLayoutEffect, useState } from "react";
 import type { MessageKey } from "../i18n";
 import { useSettings } from "../state";
+import { useShortcuts } from "../useShortcuts";
 
 /** 每一步對應畫面上一個 data-tour 目標。 */
 export const TOUR_STEPS = ["paste", "joined", "sql", "toolbar"] as const;
 
 export default function Tour({ onClose }: { onClose: () => void }) {
   const { t } = useSettings();
+  const { keyText } = useShortcuts();
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const id = TOUR_STEPS[step];
@@ -33,7 +35,7 @@ export default function Tour({ onClose }: { onClose: () => void }) {
       <div role="dialog" aria-modal="true" aria-label={t("tour.title")} className="tour card" style={style}>
         <small className="muted">{t("tour.step", { n: step + 1, total: TOUR_STEPS.length })}</small>
         <h2>{t(`tour.${id}.title` as MessageKey)}</h2>
-        <p>{t(`tour.${id}.body` as MessageKey)}</p>
+        <p>{t(`tour.${id}.body` as MessageKey, { key: keyText("help") })}</p>
         <div className="actions">
           <button type="button" className="link" onClick={onClose}>
             {t("tour.skip")}

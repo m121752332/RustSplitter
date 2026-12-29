@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { DEV_FONT_SIZES } from "../font";
 import { useSettings } from "../state";
+import { useShortcutHandlers, useShortcuts } from "../useShortcuts";
 import { Icon } from "./Icons";
 
 /** 一層最多列幾個子元素，避免上萬筆資料列把面板卡住。 */
@@ -13,11 +14,12 @@ const nameOf = (el: Element) =>
   el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + [...el.classList].map((c) => `.${c}`).join("");
 
 /**
- * 開發者工具（F12）：檢視畫面的元素樹與屬性。
+ * 開發者工具：檢視畫面的元素樹與屬性。
  * 做在 App 裡而不是用 WebView 內建的 DevTools，三個平台行為一致，文字大小也才能由設定控制。
  */
 export default function DevPanel({ onClose }: { onClose: () => void }) {
   const { settings, t } = useSettings();
+  const { withKey } = useShortcuts();
   const panel = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<Element>(document.body);
   const [expanded, setExpanded] = useState<ReadonlySet<Element>>(() => new Set([document.body]));
@@ -58,16 +60,7 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
     });
   }, []);
 
-  // Ctrl+Shift+C 切換選取模式，和瀏覽器的 DevTools 相同。
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.key.toLowerCase() !== "c") return;
-      e.preventDefault();
-      setPicking((p) => !p);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useShortcutHandlers({ pick: () => setPicking((p) => !p) });
 
   // 選取模式：攔下畫面上的滑鼠事件，不觸發原本的按鈕。
   useEffect(() => {
@@ -160,12 +153,12 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
       {box && <div className="dev-highlight" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} />}
       <header>
         <strong>{t("dev.title")}</strong>
-        <button type="button" className={picking ? "primary" : undefined} aria-pressed={picking} title="Ctrl+Shift+C" onClick={() => setPicking((p) => !p)}>
+        <button type="button" className={picking ? "primary" : undefined} aria-pressed={picking} title={withKey(t("dev.pick"), "pick")} onClick={() => setPicking((p) => !p)}>
           <Icon name="pointer" size={14} />
           {t("dev.pick")}
         </button>
         <span className="spacer" />
-        <button type="button" className="icon-btn ghost" aria-label={t("tool.close")} title={`${t("tool.close")} (F12)`} onClick={onClose}>
+        <button type="button" className="icon-btn ghost" aria-label={t("tool.close")} title={withKey(t("tool.close"), "devtools")} onClick={onClose}>
           <Icon name="x" />
         </button>
       </header>

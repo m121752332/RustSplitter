@@ -131,11 +131,7 @@ RustSplitter/
 - 資料表是唯一的資料來源，分隔資料和 SQL 都從它推導。貼上時每行取第一欄並去重，規則在 Rust 的 `paste` 模組。
 - App 圖示沿用 C# 版的 TT 圖示。
 
-| 快捷鍵 | 動作 |
-|---|---|
-| F1 | 說明 |
-| Ctrl+,（mac 用 ⌘,） | 設定 |
-| Esc | 回到工具；導覽進行中則略過導覽 |
+快捷鍵見 9.12。
 
 ### 9.2 多語系
 
@@ -159,6 +155,7 @@ RustSplitter/
 | 一般 | 語言 | 語言 |
 |  | 重設 | 全部恢復預設 |
 | 使用者介面偏好設置 | － | 主題、字型、字體大小（10～24） |
+| 鍵盤快捷鍵 | 資料處理、資料表、一般、開發者 | 每個動作的組合鍵（見 9.12） |
 | 資料處理 | 切分 | 預設分隔符號（自訂字串） |
 |  | 去重 | 忽略大小寫 |
 | SQL 格式 | 欄位與值 | 欄位名稱、數字不加引號 |
@@ -183,6 +180,7 @@ RustSplitter/
 
 - 內容移植自 DataSplitter，放在 `app/src/help/<語言>.html`，隨程式打包，不連網也能看。章節有用途、快速上手、認識畫面、更多操作、常見問題、快捷鍵與設定。
 - `{tool.paste}` 這類代號會換成語系檔的文字，按鈕改名時說明會跟著改；`{icon.clipboard}` 是圖示。
+- `{key.paste}` 會換成目前生效的快捷鍵，`{shortcuts}` 是 Windows 與 macOS 的預設值對照表，由 `shortcuts.ts` 產生。
 - 功能或設定項有變動時，五個語言檔都要一起改，`help.test.tsx` 會檢查結構一致。
 
 ### 9.7 自動更新
@@ -210,7 +208,9 @@ RustSplitter/
 | preferences.test.tsx / changelog.test.ts | 7 | 字型與字體大小、更新設置、改版資訊、開發者模式 |
 | e2e/preferences.spec.ts | 11 | 內建字型、各字體大小不跑版、開發者工具點選元素 |
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
-| help.test.tsx | 8 | F1、語言切換、代號與目錄連結、各語言結構一致 |
+| shortcuts.test.ts / shortcut-settings.test.tsx | 17 | 兩個平台的預設值不衝突、按鍵解析、改鍵、重複詢問、恢復預設 |
+| e2e/shortcuts.spec.ts | 6 | 全鍵盤操作、自訂後重開仍有效、各語言不跑版 |
+| help.test.tsx | 9 | F1、語言切換、代號與目錄連結、各語言結構一致 |
 | e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
 | about.test.tsx | 3 | 內容與版本、GitHub 連結、讀不到 Tauri 版本 |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |
@@ -231,3 +231,11 @@ RustSplitter/
 - 版面參考 DataSplitter：上方主視覺卡有圖示、版本按鈕（按了就檢查更新）和「重新播放導覽」，下方是應用程式資訊和技術資訊兩張卡。
 - 顏色跟著主題走。`themes.css` 的 `--hero`、`--hero-accent` 是主視覺卡，`--tech` 是技術資訊卡，卡片底色由 `color-mix` 算出。
 - Tauri 和 React 版本在執行時讀取，升級套件不用改文字。
+
+### 9.12 鍵盤快捷鍵
+
+- 動作與兩個平台的預設值都定義在 `app/src/shortcuts.ts`，設定頁、說明頁、按鈕提示都由它產生。新增動作時加在這裡，再用 `useShortcutHandlers` 接上處理函式。
+- 平台由 `navigator.userAgent` 判斷，Linux 使用 Windows 的預設值。只儲存使用者改過的動作（`settings.shortcuts`），之後調整預設值時，沒改過的人會自動跟上。
+- 一組按鍵只能給一個動作，重複時先詢問再移過去。系統與文字編輯用的按鍵（Ctrl+C、⌘Q 等）不能指定；單鍵只能用 F1～F24，資料表選取列的動作另外可用 Insert、Delete 等。
+- 字母看 `key`，其他情況看 `code`：macOS 的 ⌥ 和注音輸入法會讓 `key` 變成別的字元。
+- Esc 固定，不能改。內建瀏覽器的網頁有焦點時，按鍵由網頁接收，App 的快捷鍵不作用。
