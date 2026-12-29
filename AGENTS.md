@@ -27,7 +27,7 @@ scripts/           本機打包、自動安裝相依套件
 docs/DESIGN.md     設計文件
 ```
 
-`docs/DESIGN.md` 第 9 節是桌面版各功能的現況與設計理由，改功能前先讀對應小節。第 1～8 節是最初的草案，部分已過時（例如設定實際存在 localStorage，不是 `tauri-plugin-store`）。
+`docs/DESIGN.md` 記錄產品範圍、介面規格與設計理由，改功能或介面前先讀對應小節。
 
 必須維持的分工：
 
