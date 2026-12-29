@@ -99,6 +99,7 @@ export const ko: Dictionary = {
   "toast.added": "\"{value}\" 추가했습니다",
   "toast.updated": "\"{value}\" 수정했습니다",
   "toast.removed": "\"{value}\" 삭제했습니다",
+  "toast.close": "알림 닫기",
   "toast.reset": "기본값으로 되돌렸습니다",
   "nav.github": "GitHub",
   "browser.back": "뒤로",

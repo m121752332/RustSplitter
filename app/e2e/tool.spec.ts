@@ -110,3 +110,52 @@ for (const size of SIZES) {
     });
   }
 }
+
+test("toast 可以按 X 立即關閉，只關掉那一則", async ({ app }) => {
+  await app.getByRole("button", { name: "複製分隔資料" }).click();
+  await app.getByRole("button", { name: "清空資料" }).click();
+  await expect(app.locator(".toast")).toHaveCount(2);
+  await app.locator(".toast").first().getByRole("button", { name: "關閉通知" }).click();
+  await expect(app.locator(".toast")).toHaveText("畫面已清理回初始狀態", { timeout: 1000 });
+});
+
+test("很長的 toast 不超出視窗，X 仍看得到", async ({ app }) => {
+  await setClipboard(app, "X".repeat(300));
+  await app.keyboard.press("Alt+p");
+  await app.locator("tbody td.no").click();
+  await app.keyboard.press("Delete");
+  await expect(app.locator(".toast").last()).toContainText("已移除");
+  const toast = await box(app, ".toast:last-child");
+  const close = await box(app, ".toast:last-child button");
+  expect(toast.x).toBeGreaterThanOrEqual(0);
+  expect(close.x + close.width).toBeLessThanOrEqual(toast.x + toast.width);
+});
+
+// 935 是 Windows 文字大小 107% 時，預設視窗的實際版面寬度。
+for (const width of [935, 1000, 1600]) {
+  test(`資料表按鈕緊接成一排 寬度 ${width}`, async ({ app }) => {
+    await app.setViewportSize({ width, height: 640 });
+    const boxes = await app.locator(".actions-bar button").evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top };
+      }),
+    );
+    expect(boxes).toHaveLength(4);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].top).toBe(boxes[0].top);
+      expect(boxes[i].left - boxes[i - 1].right).toBeLessThanOrEqual(10);
+    }
+  });
+}
+
+test("滑鼠移到「新增一筆」時變色", async ({ app }) => {
+  const add = app.getByRole("button", { name: /新增一筆/ });
+  const style = () => add.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
+  const accent = await app.locator(".pane-head h2").first().evaluate((el) => getComputedStyle(el).color);
+  const [, idle] = await style();
+  await add.hover();
+  const [color, background] = await style();
+  expect(color).toBe(accent);
+  expect(background).not.toBe(idle);
+});
