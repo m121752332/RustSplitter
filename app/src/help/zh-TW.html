@@ -1,0 +1,185 @@
+<main>
+  <header>
+    <h1>RustSplitter 使用說明</h1>
+    <p class="lead">把 Excel 的一欄資料，一鍵變成「分隔符號字串」和「SQL IN 條件」。第一次使用，看完前兩節就會了。</p>
+    <ul class="toc">
+      <li><a href="#what">這個工具在做什麼</a></li>
+      <li><a href="#quick">三步驟快速上手</a></li>
+      <li><a href="#screen">認識畫面</a></li>
+      <li><a href="#more">更多操作</a></li>
+      <li><a href="#faq">常見問題</a></li>
+      <li><a href="#keys">快捷鍵與設定</a></li>
+    </ul>
+  </header>
+
+  <h2 id="what">這個工具在做什麼</h2>
+  <p>你在 Excel 有一欄料號、單號或代碼，想拿去 ERP 查詢，或寫進 SQL 的 <code>WHERE ... IN</code>。自己一個一個加分隔符號和引號很花時間，也容易漏。這個工具幫你一次轉好。</p>
+
+  <div class="convert">
+    <div>
+      <div class="box-title">Excel 裡的一欄</div>
+      <table class="excel">
+        <thead><tr><th>A</th></tr></thead>
+        <tbody>
+          <tr><td>A-001</td></tr>
+          <tr><td>A-002</td></tr>
+          <tr><td>B-105</td></tr>
+          <tr><td>C-330</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arrow">→</div>
+    <div>
+      <div class="box-title">分隔資料（貼到 ERP 或報表的多值查詢欄位）</div>
+      <div class="out">A-001|A-002|B-105|C-330</div>
+      <div class="box-title">SQL 條件（接在 WHERE 後面，欄位名稱可以改）</div>
+      <div class="out sql">ima01 IN ('A-001','A-002','B-105','C-330')</div>
+    </div>
+  </div>
+
+  <h2 id="quick">三步驟快速上手</h2>
+  <ol class="steps">
+    <li>
+      <h3>在 Excel 複製一欄資料</h3>
+      <p>用滑鼠選取要轉換的儲存格（同一欄，可以很多列），按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 複製。</p>
+    </li>
+    <li>
+      <h3>回到本程式，按「{tool.paste}」</h3>
+      <p>在左側選單的「工具」頁，按右上方的 <span class="btn btn-primary">{tool.paste}</span>。資料會一筆一筆列在右邊的表格，空白行和重複的值會自動去掉。</p>
+    </li>
+    <li>
+      <h3>複製你要的結果</h3>
+      <p>左邊會同時產生「{tool.joinedTitle}」和「{tool.sql}」。按各自標題右邊的複製按鈕 <span class="mock-icon">{icon.clipboard}</span>，再到 ERP 或 SQL 工具按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 貼上。</p>
+    </li>
+  </ol>
+
+  <div class="card tip">
+    <span class="tip-title">提醒</span>請用「{tool.paste}」按鈕，不要直接在輸入框按 <kbd>Ctrl</kbd> + <kbd>V</kbd>。按鈕會自動只取第一欄；直接貼進輸入框時，每一列會拆成一筆，但同一列的其他欄不會去掉。
+  </div>
+
+  <h2 id="screen">認識畫面</h2>
+  <p>下圖是「工具」頁的示意圖，數字對應下方的說明。</p>
+
+  {mock.tool}
+
+  <ul class="legend">
+    <li><span class="num">1</span><div><strong>{tool.delimiter}</strong>：選擇用什麼符號把資料串起來，有豎線 <code>|</code>、逗號 <code>,</code>、分號 <code>;</code>、冒號 <code>:</code>、空白五種。</div></li>
+    <li><span class="num">2</span><div><strong>{tool.paste}</strong>：把剪貼簿裡的資料讀進來，資料表右上角會顯示總筆數。旁邊的「{tool.append}」則是接在現有資料後面。</div></li>
+    <li><span class="num">3</span><div><strong>資料表</strong>：逐筆列出並編號，方便核對筆數和內容。</div></li>
+    <li><span class="num">4</span><div><strong>{tool.joinedTitle}</strong>：用分隔符號串好的結果。這一格也可以直接打字修改。</div></li>
+    <li><span class="num">5</span><div><strong>{tool.sql}</strong>：加好單引號和括號的結果，只能複製，不能修改。</div></li>
+    <li><span class="num">6</span><div><strong>移除單筆</strong>：按該列右邊的 ✕，就會移除那一筆，行號自動重排。</div></li>
+    <li><span class="num">7</span><div><strong>{tool.clear}</strong>：清掉所有資料，分隔符號也會回到設定裡的預設值（原本是豎線）。</div></li>
+    <li><span class="num">8</span><div><strong>重複項</strong>：顯示這次貼上有幾個值重複，按下去可以看是哪些值、各出現幾次。</div></li>
+  </ul>
+  <p class="muted">資料表和分隔資料會互相同步：改了其中一邊，另一邊和 SQL 條件會立刻跟著更新。</p>
+
+  <h2 id="more">更多操作</h2>
+  <table>
+    <thead><tr><th class="nowrap">想做的事</th><th>怎麼做</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">換一種分隔符號</td><td>在上方工具列的「{tool.delimiter}」選單選擇。已貼上的資料會立刻用新符號重新串接。</td></tr>
+      <tr><td class="nowrap">拿掉其中幾筆</td><td>滑鼠移到資料表的那一列，按右邊的 ✕。</td></tr>
+      <tr><td class="nowrap">手動加資料或修改</td><td>直接在「{tool.joinedTitle}」框裡打字，每一筆之間用目前的分隔符號隔開，例如 <code>A-001|A-002</code>。</td></tr>
+      <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認；或點一下某一列再按 <kbd>Insert</kbd>，在它下面插入一筆。</td></tr>
+      <tr><td class="nowrap">修改某一筆</td><td>在資料表雙擊那一筆就能直接修改，<kbd>Enter</kbd> 或點別處確認、<kbd>Esc</kbd> 取消。改成和別筆一樣的值，或整個清空，都不會生效；要刪除請按 ✕ 或 <kbd>Delete</kbd>。左邊的分隔資料和 SQL 會一起更新。</td></tr>
+      <tr><td class="nowrap">不需要 SQL 條件</td><td>按「{tool.sql}」標題右邊的眼睛按鈕 {icon.eyeOff} 就會收起來，上方的分隔資料框會撐滿；再按一次打開。程式會記住，下次開啟時維持一樣。</td></tr>
+      <tr><td class="nowrap">SQL 加上欄位名稱或改格式</td><td>按「{tool.sql}」標題右邊的「{tool.sqlOptions}」按鈕 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>）、勾選「{tool.unquote}」（只有純數字的值不加引號，有前導零的料號如 <code>001</code> 仍會加引號），以及設定「{tool.itemsPerLine}」（括號內每 N 筆換一行，0 代表不換行，方便貼進 4GL 或 SQL*Plus）。設定會記住，下次開啟沿用。</td></tr>
+      <tr><td class="nowrap">把整欄複製回 Excel</td><td>按資料表左上角的「{tool.rowNo}」表頭，會複製全部資料的行號與內容（含標題列），貼到 Excel 會分成兩欄。</td></tr>
+      <tr><td class="nowrap">重新開始</td><td>按「{tool.clear}」。</td></tr>
+      <tr><td class="nowrap">調整左右寬度</td><td>用滑鼠拖曳左右兩個面板中間的分隔條，位置會記住；雙擊分隔條恢復預設。</td></tr>
+      <tr><td class="nowrap">調整上下高度</td><td>拖曳「{tool.joinedTitle}」與「{tool.sql}」中間的分隔條，位置會記住；雙擊分隔條恢復預設。</td></tr>
+      <tr><td class="nowrap">查看重複的值</td><td>按資料表上方的「重複項」按鈕，會列出重複的值和出現次數。沒有重複時按鈕不能按。</td></tr>
+      <tr><td class="nowrap">看 GitHub 專案頁</td><td>按左側選單的「{nav.github}」，專案頁會直接在程式裡開啟（需要網路）。</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">常見問題</h2>
+  <details open>
+    <summary>按了「{tool.paste}」，資料卻沒有進來？</summary>
+    <p>如果跳出「{toast.clipboardEmpty}」，請先回 Excel 選取儲存格並按 <kbd>Ctrl</kbd> + <kbd>C</kbd>，再回來按一次。</p>
+  </details>
+  <details>
+    <summary>我複製了好幾欄，為什麼只出現第一欄？</summary>
+    <p>這是設計如此：每一列只取第一欄（第一欄是空白時，取右邊第一個有內容的欄）。如果你要的是其他欄，請在 Excel 只選那一欄再複製。</p>
+  </details>
+  <details>
+    <summary>筆數比 Excel 的列數少？</summary>
+    <p>空白列和重複的值會自動去掉，所以筆數是「不重複的資料」數量。想知道哪些值重複，按資料表上方的「重複項」。</p>
+  </details>
+  <details>
+    <summary>資料被切掉了一半？</summary>
+    <p>貼上時，如果一列裡面有 Tab、逗號 <code>,</code>、分號 <code>;</code> 或豎線 <code>|</code>，程式會把它當成欄位分隔，只留下第一段。例如 <code>A-001,紅色</code> 會變成 <code>A-001</code>。資料本身含有這些符號時，請在資料表雙擊該筆補上，或先用雙引號包起來再貼上，例如 <code>"A-001,紅色"</code>。</p>
+  </details>
+  <details>
+    <summary>資料裡有單引號，SQL 會不會壞掉？</summary>
+    <p>不會。單引號會自動變成兩個單引號，例如 <code>O'Brien</code> 會輸出成 <code>'O''Brien'</code>，這是 SQL 的標準寫法。</p>
+  </details>
+  <details>
+    <summary>超過 1000 筆，Oracle 會不會出現 ORA-01795？</summary>
+    <p>不會。Oracle 的單一 IN 清單最多 1000 個值，超過時程式會自動每 1000 筆拆成一組，用 <code>OR</code> 串起來，例如 <code>(ima01 IN (...) OR ima01 IN (...))</code>，外面再包一層括號，接在其他 <code>AND</code> 條件後面也不會出錯。每組上限可以在「{settings.title} › {settings.cat.sql}」調小。</p>
+  </details>
+  <details>
+    <summary>我在工具列換了分隔符號，下次開啟又變回來？</summary>
+    <p>工具列上的分隔符號只是暫時切換。要永久改變，請到「{settings.title} › {settings.cat.data}」調整「{settings.defaultDelimiter}」。語言和主題則會直接記住。</p>
+  </details>
+  <details>
+    <summary>設定存在哪裡？</summary>
+    <p>設定存在這台電腦、你自己的使用者帳號底下，會自動儲存，不需要按儲存。換電腦或換使用者登入，就會是預設值。貼上的資料不會存檔。</p>
+  </details>
+  <details>
+    <summary>怎麼更新到新版本？</summary>
+    <p>程式啟動時會自動檢查。有新版本時畫面上方會出現提示，按「{update.install}」就會在程式內下載並更新。也可以到左側選單的「{nav.about}」頁手動檢查。</p>
+  </details>
+
+  <h2 id="keys">快捷鍵與設定</h2>
+  <table>
+    <thead><tr><th class="nowrap">按鍵</th><th>功能</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><kbd>F1</kbd></td><td>開啟這份說明（在任何頁面都可以按）。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>開啟「{settings.title}」頁（在任何頁面都可以按）。Mac 請按 <kbd>⌘</kbd> + <kbd>,</kbd>。</td></tr>
+      <tr><td class="nowrap"><kbd>Esc</kbd></td><td>回到「工具」頁；導覽進行中則是略過導覽，編輯資料時則是取消修改。</td></tr>
+      <tr><td class="nowrap">工具頁右上角「{tool.guide}」</td><td>重看操作導覽（第一次開啟程式時會自動播放一次）。導覽中可按 <kbd>Esc</kbd> 略過。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>複製輸入框或資料表中選取的文字。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>在「{tool.joinedTitle}」框內貼上文字。</td></tr>
+      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>在輸入框內全選。</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>在「工具」頁把剪貼簿內容貼到右側的資料表，等同按「{tool.paste}」。</td></tr>
+      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼上：把剪貼簿內容接在資料表現有資料後面，重複的略過。</td></tr>
+      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>在資料表選取的那一列下面插入一筆（先點一下該列）。</td></tr>
+      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>刪除資料表選取的那一列（先點一下該列）。</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="shortcut-map">快捷鍵對照圖</h3>
+  <p>數字對應下方的快捷鍵。</p>
+  {mock.keys}
+  <ul class="legend">
+    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>說明</strong>：開啟這份說明。</div></li>
+    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>設定</strong>：開啟設定頁。</div></li>
+    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>：從 Excel 複製後直接按，資料會進到右側資料表。</div></li>
+    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>：接在現有資料後面。</div></li>
+  </ul>
+
+  <h3>「{settings.title}」頁可以調整的項目</h3>
+  <p>設定頁有分類：先點分類卡片，再調整裡面的項目。左上角的「{settings.back}」可以回到分類清單。改了馬上生效並自動儲存。</p>
+  <table>
+    <thead><tr><th class="nowrap">項目</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
+      <tr><td class="nowrap">{settings.checkUpdates}</td><td>預設開啟。關掉後就只能到「{nav.about}」頁手動檢查。</td></tr>
+      <tr><td class="nowrap">{settings.reset}</td><td>所有設定回到預設值。</td></tr>
+      <tr><th colspan="2">{settings.cat.data}</th></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次開啟程式和按「{tool.clear}」後使用的分隔符號。</td></tr>
+      <tr><td class="nowrap">{tool.showSql}</td><td>關掉後工具頁不展開 SQL 條件，和眼睛按鈕是同一個設定。</td></tr>
+      <tr><th colspan="2">{settings.cat.sql}</th></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>SQL 條件使用的欄位名稱，不能空白。</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>只有純數字的值不加引號。</td></tr>
+      <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括號內每 N 筆換一行。</td></tr>
+      <tr><td class="nowrap">{settings.chunkSize}</td><td>超過這個筆數就拆成多組，用 <code>OR</code> 串起來。</td></tr>
+    </tbody>
+  </table>
+
+  <footer>RustSplitter · 隨時按 <kbd>F1</kbd> 可以回到這份說明。</footer>
+</main>

@@ -117,6 +117,17 @@ test.describe("導覽列、設定與說明", () => {
     await expect(tour).toHaveCount(0);
   });
 
+  test("說明頁目錄跳到章節，常見問題可展開", async ({ app }) => {
+    await app.keyboard.press("F1");
+    const help = app.locator(".help");
+    await help.getByRole("link", { name: "快捷鍵與設定" }).click();
+    await expect(help.getByRole("heading", { name: "快捷鍵與設定" })).toBeInViewport();
+    const answer = help.getByText("Oracle 的單一 IN 清單最多 1000 個值");
+    await expect(answer).toBeHidden();
+    await help.getByText("超過 1000 筆").click();
+    await expect(answer).toBeVisible();
+  });
+
   for (const language of ["zh-TW", "en", "ja", "ko"]) {
     test(`設定、說明與關於頁不橫向跑版 ${language}`, async ({ app }) => {
       await app.setViewportSize({ width: 720, height: 480 });

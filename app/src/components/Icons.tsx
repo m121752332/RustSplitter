@@ -51,3 +51,7 @@ export function Icon({ name, size = 16, ...rest }: { name: IconName; size?: numb
     </svg>
   );
 }
+
+/** 給說明頁的靜態 HTML 用；外觀與 <Icon> 相同，大小跟著文字。 */
+export const iconSvg = (name: IconName) =>
+  `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;

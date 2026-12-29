@@ -128,7 +128,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {view === "tools" && <ToolView debounceMs={debounceMs} onStartTour={replayTour} />}
         {view === "settings" && <SettingsView />}
-        {view === "help" && <HelpView onOpenGitHub={openGitHub} />}
+        {view === "help" && <HelpView />}
         {view === "github" && <GitHubView />}
         {view === "about" && (
           <AboutView

@@ -121,8 +121,8 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .toast.warning { border-left-color: #d29922; }
 .toast.info { border-left-color: var(--accent); }
 
-/* ===== 設定與說明 ===== */
-.settings, .help { padding: 20px 24px; max-width: 760px; width: 100%; }
+/* ===== 設定（說明頁在 help/help.css） ===== */
+.settings { padding: 20px 24px; max-width: 760px; width: 100%; }
 .cat-list { display: grid; gap: 10px; }
 .cat { display: flex; align-items: center; gap: 14px; text-align: start; padding: 14px 16px; font-weight: 400; }
 .cat:hover { border-color: var(--accent); }
@@ -135,11 +135,6 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
 .group h2 + .row { border-top: 0; }
 .row input:not([type="checkbox"]), .row select { min-width: 200px; }
-.help section { padding: 14px 18px; margin-bottom: 12px; }
-.help h2 { margin-bottom: 8px; }
-.help ul { margin: 0; padding-left: 1.2em; }
-.keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
-.keys dd { margin: 0; }
 kbd { font: 12px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; background: var(--bg); }
 
 .update-banner { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--banner); border-bottom: 1px solid var(--line); }
