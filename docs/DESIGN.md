@@ -229,4 +229,4 @@ RustSplitter/
 
 - 版面參考 DataSplitter：上方主視覺卡有圖示和版本按鈕（按了就檢查更新），下方是應用程式資訊和技術資訊兩張卡。
 - 顏色跟著主題走。`themes.css` 的 `--hero`、`--hero-accent` 是主視覺卡，`--tech` 是技術資訊卡，卡片底色由 `color-mix` 算出。
-- 版本標籤是 Rust、Tauri、React 的實際版號，都不寫死：Rust 由 `build.rs` 在建置時帶入編譯器版號（正式版是 CI 的 stable 版本），Tauri 和 React 在執行時讀取。標籤用實色底白字，各主題共用。
+- 版本標籤是 Rust、Tauri、React 的實際版號，都不寫死：Rust 由 `build.rs` 在建置時帶入編譯器版號（正式版是 CI 的 stable 版本），Tauri 和 React 在執行時讀取。標籤用實色底白字，各主題共用，前面標明角色：後端 Rust、桌面框架 Tauri、前端 UI React。

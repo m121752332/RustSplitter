@@ -67,12 +67,14 @@ export default function AboutView({ availableVersion, onCheckUpdate, onOpenGitHu
             {t("about.tech.title")}
           </h2>
           <Item icon="layers" title={t("about.framework")}>
-            <p>{t("about.framework.body")}</p>
-            <div className="chips">
-              <span className="chip rust">{`Rust ${rustVersion}`.trim()}</span>
-              <span className="chip tauri">{`Tauri ${tauriVersion}`.trim()}</span>
-              <span className="chip react">{`React ${reactVersion}`}</span>
-            </div>
+            <dl className="stack">
+              <dt>{t("about.role.backend")}</dt>
+              <dd className="chip rust">{`Rust ${rustVersion}`.trim()}</dd>
+              <dt>{t("about.role.shell")}</dt>
+              <dd className="chip tauri">{`Tauri ${tauriVersion}`.trim()}</dd>
+              <dt>{t("about.role.frontend")}</dt>
+              <dd className="chip react">{`React ${reactVersion}`}</dd>
+            </dl>
           </Item>
           <Item icon="user" title={t("about.developer")}>
             <p>Tiger Tseng</p>

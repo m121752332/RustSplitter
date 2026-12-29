@@ -209,7 +209,8 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .about-item p { margin: 0; }
 .about-item small { font-size: calc(13rem / 14); color: color-mix(in srgb, var(--mute) 70%, var(--ink)); }
 .about-item button.link { display: inline; padding: 0; white-space: normal; text-align: start; text-decoration: underline; text-underline-offset: 3px; color: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.stack { display: grid; grid-template-columns: fit-content(60%) max-content; align-items: center; gap: 6px 14px; margin: 6px 0 0; }
+.stack dd { margin: 0; text-align: center; }
 /* 關於頁的版本：實色底白字，各主題共用；白字對比都在 4.5 以上。 */
 .chip { padding: 2px 10px; border-radius: 5px; font-size: calc(12rem / 14); line-height: calc(20rem / 14); font-weight: 700; color: #fff; }
 .chip.rust { background: #b7410e; }

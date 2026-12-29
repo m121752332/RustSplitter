@@ -23,6 +23,11 @@ describe("關於頁", () => {
     expect(await screen.findByText("v0.1.0")).toBeInTheDocument();
     expect(await screen.findByText("Rust 1.99.1")).toBeInTheDocument();
     expect(await screen.findByText("Tauri 2.13.1")).toBeInTheDocument();
+    // 每個版本前面都標明角色。
+    const role = (tech: RegExp) => screen.getByText(tech).previousElementSibling;
+    expect(role(/^Rust 1/)).toHaveTextContent("後端");
+    expect(role(/^Tauri/)).toHaveTextContent("桌面框架");
+    expect(role(/^React/)).toHaveTextContent("前端（UI 畫面）");
     for (const h of ["RustSplitter", "應用程式資訊", "技術資訊"]) {
       expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
     }
