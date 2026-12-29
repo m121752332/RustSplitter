@@ -1,18 +1,21 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
 import { Icon, type IconName } from "../components/Icons";
 import { useToasts } from "../components/Toasts";
 import { LANGUAGES, type Language, type MessageKey } from "../i18n";
 import { useSettings } from "../state";
 import type { UpdateCheckProps } from "../useUpdateCheck";
+import { useShortcuts } from "../useShortcuts";
 import DevSettings from "./settings/DevSettings";
+import ShortcutSettings from "./settings/ShortcutSettings";
 import UiSettings from "./settings/UiSettings";
 import UpdateSettings from "./settings/UpdateSettings";
 
-type SettingsCategory = "general" | "ui" | "data" | "sql" | "update" | "dev";
+export type SettingsCategory = "general" | "ui" | "shortcuts" | "data" | "sql" | "update" | "dev";
 const CATEGORIES: { id: SettingsCategory; icon: IconName }[] = [
   { id: "general", icon: "settings" },
   { id: "ui", icon: "palette" },
+  { id: "shortcuts", icon: "keyboard" },
   { id: "data", icon: "list" },
   { id: "sql", icon: "database" },
   { id: "update", icon: "reload" },
@@ -20,9 +23,13 @@ const CATEGORIES: { id: SettingsCategory; icon: IconName }[] = [
 ];
 
 /** 設定頁：首頁（分類卡片）→ 分類頁兩層，對應 DataSplitter 的分群設計。 */
-export default function SettingsView(updateProps: UpdateCheckProps) {
+export default function SettingsView({
+  category,
+  onCategory,
+  ...updateProps
+}: UpdateCheckProps & { category: SettingsCategory | null; onCategory: (c: SettingsCategory | null) => void }) {
   const { t } = useSettings();
-  const [category, setCategory] = useState<SettingsCategory | null>(null);
+  const { keyText } = useShortcuts();
 
   if (!category) {
     return (
@@ -30,11 +37,11 @@ export default function SettingsView(updateProps: UpdateCheckProps) {
         <h1>{t("settings.title")}</h1>
         <div className="cat-list">
           {CATEGORIES.map(({ id, icon }) => (
-            <button key={id} type="button" className="cat card" onClick={() => setCategory(id)}>
+            <button key={id} type="button" className="cat card" onClick={() => onCategory(id)}>
               <Icon name={icon} size={22} />
               <span className="cat-text">
                 <strong>{t(`settings.cat.${id}` as MessageKey)}</strong>
-                <small>{t(`settings.cat.${id}.desc` as MessageKey)}</small>
+                <small>{t(`settings.cat.${id}.desc` as MessageKey, { key: keyText("devtools") })}</small>
               </span>
             </button>
           ))}
@@ -46,7 +53,7 @@ export default function SettingsView(updateProps: UpdateCheckProps) {
   return (
     <div className="settings">
       <div className="crumbs">
-        <button type="button" className="back" aria-label={t("settings.back")} title={t("settings.back")} onClick={() => setCategory(null)}>
+        <button type="button" className="back" aria-label={t("settings.back")} title={t("settings.back")} onClick={() => onCategory(null)}>
           {t("settings.title")}
         </button>
         <Icon name="chevronRight" size={20} />
@@ -54,6 +61,7 @@ export default function SettingsView(updateProps: UpdateCheckProps) {
       </div>
       {category === "general" && <General />}
       {category === "ui" && <UiSettings />}
+      {category === "shortcuts" && <ShortcutSettings />}
       {category === "data" && <Data />}
       {category === "sql" && <Sql />}
       {category === "update" && <UpdateSettings {...updateProps} />}

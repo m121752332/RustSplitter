@@ -40,7 +40,7 @@
   <ol class="steps">
     <li>
       <h3>Excel で 1 列をコピー</h3>
-      <p>変換したいセル（1 列、行数は自由）を選択して <kbd>Ctrl</kbd> + <kbd>C</kbd> を押します。</p>
+      <p>変換したいセル（1 列、行数は自由）を選択して {mod} + <kbd>C</kbd> を押します。</p>
     </li>
     <li>
       <h3>ここに戻って「{tool.paste}」をクリック</h3>
@@ -48,12 +48,12 @@
     </li>
     <li>
       <h3>必要な結果をコピー</h3>
-      <p>左側に「{tool.joinedTitle}」と「{tool.sql}」が同時に作成されます。それぞれのタイトルの右にあるコピーボタン <span class="mock-icon">{icon.clipboard}</span> を押し、ERP や SQL ツールで <kbd>Ctrl</kbd> + <kbd>V</kbd> を押して貼り付けます。</p>
+      <p>左側に「{tool.joinedTitle}」と「{tool.sql}」が同時に作成されます。それぞれのタイトルの右にあるコピーボタン <span class="mock-icon">{icon.clipboard}</span> を押し、ERP や SQL ツールで {mod} + <kbd>V</kbd> を押して貼り付けます。</p>
     </li>
   </ol>
 
   <div class="card tip">
-    <span class="tip-title">ご注意</span>テキストボックスで <kbd>Ctrl</kbd> + <kbd>V</kbd> を押すのではなく、「{tool.paste}」ボタンを使ってください。ボタンは先頭の列だけを取り込みます。テキストボックスに貼り付けた場合も 1 行ずつに分かれますが、同じ行のほかの列は除かれません。
+    <span class="tip-title">ご注意</span>テキストボックスで {mod} + <kbd>V</kbd> を押すのではなく、「{tool.paste}」ボタンを使ってください。ボタンは先頭の列だけを取り込みます。テキストボックスに貼り付けた場合も 1 行ずつに分かれますが、同じ行のほかの列は除かれません。
   </div>
 
   <h2 id="screen">画面の見かた</h2>
@@ -80,8 +80,8 @@
       <tr><td class="nowrap">別の区切り文字を使う</td><td>上部ツールバーの「{tool.delimiter}」リストから選びます。貼り付け済みのデータは新しい記号ですぐにつなぎ直されます。</td></tr>
       <tr><td class="nowrap">一部の値を除く</td><td>データ表の行にマウスを乗せ、右側の ✕ をクリックします。</td></tr>
       <tr><td class="nowrap">手動で追加・編集する</td><td>「{tool.joinedTitle}」欄に直接入力します。値の間は現在の区切り文字で区切ります（例：<code>A-001|A-002</code>）。</td></tr>
-      <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力して <kbd>Enter</kbd> で確定するか、行をクリックして <kbd>Insert</kbd> を押すとその下に挿入できます。</td></tr>
-      <tr><td class="nowrap">値を修正する</td><td>表の値をダブルクリックすると直接編集できます。<kbd>Enter</kbd> かほかの場所のクリックで確定、<kbd>Esc</kbd> で取り消し。ほかの行と同じ値や空の値にはできません。削除するには ✕ か <kbd>Delete</kbd> を押します。左の区切りデータと SQL も更新されます。</td></tr>
+      <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か {key.append} を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力して <kbd>Enter</kbd> で確定するか、行をクリックして {key.insertRow} を押すとその下に挿入できます。</td></tr>
+      <tr><td class="nowrap">値を修正する</td><td>表の値をダブルクリックすると直接編集できます。<kbd>Enter</kbd> かほかの場所のクリックで確定、<kbd>Esc</kbd> で取り消し。ほかの行と同じ値や空の値にはできません。削除するには ✕ か {key.removeRow} を押します。左の区切りデータと SQL も更新されます。</td></tr>
       <tr><td class="nowrap">SQL 条件を隠す</td><td>「{tool.sql}」タイトル右の目のボタン {icon.eyeOff} を押すと折りたたまれ、上の区切りデータ欄が広がります。もう一度押すと表示されます。状態は次回の起動時も引き継がれます。</td></tr>
       <tr><td class="nowrap">SQL に列名を付ける・書式を変える</td><td>「{tool.sql}」タイトル右の「{tool.sqlOptions}」ボタン {icon.sliders} を押すと、「{tool.column}」（例：<code>ima01</code>、<code>ima_file.ima01</code>）、「{tool.unquote}」（数値だけの値が対象。<code>001</code> のような先頭ゼロ付きの品番は引用符で囲みます）、「{tool.itemsPerLine}」（括弧内を N 件ごとに改行。0 は改行なし。4GL や SQL*Plus に貼るときに便利）を設定できます。設定は次回も引き継がれます。</td></tr>
       <tr><td class="nowrap">列を Excel に戻す</td><td>表の左上にある「{tool.rowNo}」見出しをクリックします。全データの行番号と内容が見出し付きでコピーされ、Excel に貼り付けると 2 列になります。</td></tr>
@@ -96,7 +96,7 @@
   <h2 id="faq">よくある質問</h2>
   <details open>
     <summary>「{tool.paste}」を押してもデータが入りません。</summary>
-    <p>「{toast.clipboardEmpty}」と表示された場合は、Excel に戻ってセルを選択し、<kbd>Ctrl</kbd> + <kbd>C</kbd> を押してから、もう一度ボタンを押してください。</p>
+    <p>「{toast.clipboardEmpty}」と表示された場合は、Excel に戻ってセルを選択し、{mod} + <kbd>C</kbd> を押してから、もう一度ボタンを押してください。</p>
   </details>
   <details>
     <summary>複数列をコピーしたのに、なぜ先頭の列だけになるのですか？</summary>
@@ -132,21 +132,17 @@
   </details>
 
   <h2 id="keys">ショートカットと設定</h2>
+  <p>下の表は既定のショートカットです。「{settings.title} › {settings.cat.shortcuts}」で変更できます。このヘルプのほかの箇所には、現在の設定が表示されます。</p>
+  {shortcuts}
+  <h3>固定のキー</h3>
   <table>
     <thead><tr><th class="nowrap">キー</th><th>動作</th></tr></thead>
     <tbody>
-      <tr><td class="nowrap"><kbd>F1</kbd></td><td>どのページからでもこのヘルプを開きます。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>どのページからでも「{settings.title}」を開きます。Mac では <kbd>⌘</kbd> + <kbd>,</kbd> を押します。</td></tr>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>「ツール」ページに戻ります。ガイド中はガイドをスキップし、値の編集中は編集を取り消します。</td></tr>
       <tr><td class="nowrap">{tool.guide}（ツール右上）</td><td>操作ガイドをもう一度見ます。初回起動時にも一度自動で再生されます。<kbd>Esc</kbd> でスキップできます。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>テキストボックスまたはデータ表で選択した内容をコピーします。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>「{tool.joinedTitle}」欄にテキストを貼り付けます。</td></tr>
-      <tr><td class="nowrap"><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>テキストボックス内をすべて選択します。</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>P</kbd></td><td>「ツール」ページで、クリップボードの内容を右側のデータ表に貼り付けます（「{tool.paste}」と同じ）。</td></tr>
-      <tr><td class="nowrap"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>追加貼り付け：クリップボードの内容をデータ表の既存の行の後ろに追加します（重複はスキップ）。</td></tr>
-      <tr><td class="nowrap"><kbd>Insert</kbd></td><td>データ表で選択した行の下に 1 行挿入します（先に行をクリック）。</td></tr>
-      <tr><td class="nowrap"><kbd>Delete</kbd></td><td>データ表で選択した行を削除します（先に行をクリック）。</td></tr>
-      <tr><td class="nowrap"><kbd>F12</kbd></td><td>開発者ツールを開閉します。先に「{settings.title} › {settings.cat.dev}」で「{settings.dev.mode}」をオンにしてください。開いているときに <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> を押すと、画面上の要素を選択できます。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>テキストボックスまたはデータ表で選択した内容をコピーします。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>「{tool.joinedTitle}」欄にテキストを貼り付けます。</td></tr>
+      <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>テキストボックス内をすべて選択します。</td></tr>
     </tbody>
   </table>
 
@@ -154,10 +150,10 @@
   <p>番号は下のショートカットに対応しています。</p>
   {mock.keys}
   <ul class="legend">
-    <li><span class="num">1</span><div><kbd>F1</kbd> <strong>ヘルプ</strong>：このヘルプを開きます。</div></li>
-    <li><span class="num">2</span><div><kbd>Ctrl</kbd> + <kbd>,</kbd> <strong>設定</strong>：設定ページを開きます。</div></li>
-    <li><span class="num">3</span><div><kbd>Alt</kbd> + <kbd>P</kbd> <strong>{tool.paste}</strong>：Excel でコピーした直後に押すと、右側のデータ表に入ります。</div></li>
-    <li><span class="num">4</span><div><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> <strong>{tool.append}</strong>：既存の行の後ろに追加します。</div></li>
+    <li><span class="num">1</span><div>{key.help} <strong>ヘルプ</strong>：このヘルプを開きます。</div></li>
+    <li><span class="num">2</span><div>{key.settings} <strong>設定</strong>：設定ページを開きます。</div></li>
+    <li><span class="num">3</span><div>{key.paste} <strong>{tool.paste}</strong>：Excel でコピーした直後に押すと、右側のデータ表に入ります。</div></li>
+    <li><span class="num">4</span><div>{key.append} <strong>{tool.append}</strong>：既存の行の後ろに追加します。</div></li>
   </ul>
 
   <h3>設定ページで変更できる項目</h3>
@@ -185,9 +181,9 @@
       <tr><td class="nowrap">{settings.checkUpdates}</td><td>既定でオン。オフにした場合は、ここか「{nav.about}」ページから手動で確認します。</td></tr>
       <tr><td class="nowrap">{changelog.title}</td><td>各バージョンの変更内容を確認できます。</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
-      <tr><td class="nowrap">{settings.dev.mode}</td><td>既定でオフ。オンにすると <kbd>F12</kbd> で開発者ツールを開き、画面の要素ツリーとプロパティを確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.dev.mode}</td><td>既定でオフ。オンにすると {key.devtools} で開発者ツールを開き、画面の要素ツリーとプロパティを確認できます。</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開発者ツールの文字サイズです。アプリの文字サイズとは別に設定します。</td></tr>
     </tbody>
   </table>
 
-  <footer>RustSplitter · <kbd>F1</kbd> キーでいつでもこのヘルプに戻れます。</footer>
+  <footer>RustSplitter · {key.help} キーでいつでもこのヘルプに戻れます。</footer>

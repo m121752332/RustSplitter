@@ -2,6 +2,7 @@
 import { JOIN_KINDS, type JoinKind } from "./api";
 import { DEV_FONT_SIZES, FONT_SIZE, type DevFontSize } from "./font";
 import { LANGUAGES, type Language } from "./i18n";
+import type { ShortcutOverrides } from "./shortcuts";
 import { ALL_THEMES, type ThemeId } from "./theme";
 
 export interface Settings {
@@ -26,6 +27,8 @@ export interface Settings {
   /** 開啟後按 F12 顯示開發者工具。 */
   devMode: boolean;
   devFontSize: DevFontSize;
+  /** 改過的快捷鍵；沒列出的用該平台的預設值。 */
+  shortcuts: ShortcutOverrides;
 }
 
 export const STORAGE_KEY = "rustsplitter.settings.v1";
@@ -47,6 +50,7 @@ export const defaultSettings: Settings = {
   fontSize: FONT_SIZE.default,
   devMode: false,
   devFontSize: "medium",
+  shortcuts: {},
 };
 
 type Validator<T> = (v: unknown) => v is T;
@@ -65,6 +69,12 @@ const intBetween =
   (v): v is number =>
     intAtLeast(min)(v) && v <= max;
 
+const isShortcuts: Validator<ShortcutOverrides> = (v): v is ShortcutOverrides =>
+  typeof v === "object" &&
+  v !== null &&
+  !Array.isArray(v) &&
+  Object.values(v).every((keys) => Array.isArray(keys) && keys.every(isString));
+
 const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   language: oneOf(LANGUAGES.map((l) => l.id)),
   theme: oneOf(ALL_THEMES),
@@ -82,6 +92,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   fontSize: intBetween(FONT_SIZE.min, FONT_SIZE.max),
   devMode: isBool,
   devFontSize: oneOf(Object.keys(DEV_FONT_SIZES) as DevFontSize[]),
+  shortcuts: isShortcuts,
 };
 
 export function loadSettings(storage: Storage = localStorage): Settings {

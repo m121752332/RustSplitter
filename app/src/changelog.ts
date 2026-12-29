@@ -15,6 +15,13 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-29",
     changes: [
       {
+        "zh-TW": "新增鍵盤快捷鍵設定：可自訂按鍵，Windows 與 macOS 各有預設配置",
+        "zh-CN": "新增键盘快捷键设置：可自定义按键，Windows 与 macOS 各有默认配置",
+        en: "Added customizable keyboard shortcuts, with separate Windows and macOS defaults",
+        ja: "キーボードショートカットの設定を追加しました：キーを変更でき、Windows と macOS で既定値が異なります",
+        ko: "키보드 단축키 설정을 추가했습니다: 키를 바꿀 수 있고 Windows와 macOS 기본값이 다릅니다",
+      },
+      {
         "zh-TW": "設定頁新增介面偏好（字型與字體大小）、改版資訊和開發者設置",
         "zh-CN": "设置页新增界面偏好（字体与字号）、改版信息和开发者设置",
         en: "Settings now has interface preferences (font and text size), release notes and developer options",

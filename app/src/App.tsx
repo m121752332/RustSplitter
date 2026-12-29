@@ -4,12 +4,14 @@ import { ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
+import { FONT_SIZE } from "./font";
 import { checkForUpdate, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
+import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
 import AboutView from "./views/AboutView";
 import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
-import SettingsView from "./views/SettingsView";
+import SettingsView, { type SettingsCategory } from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
@@ -36,6 +38,8 @@ export default function App({ debounceMs = 150, now }: AppProps) {
 function Shell({ debounceMs }: { debounceMs: number }) {
   const { settings, update, t } = useSettings();
   const [view, setView] = useState<View>("tools");
+  const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
+  const { withKey } = useShortcuts();
   const [collapsed, setCollapsed] = useState(true);
   const [devOpen, setDevOpen] = useState(false);
   const openGitHub = () => setView("github");
@@ -62,25 +66,36 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     update({ tourDone: true });
   }, [update]);
 
+  // Esc 固定不能改：關閉導覽，或回到工具頁。
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "F1") {
-        e.preventDefault();
-        setView("help");
-      } else if (e.key === "," && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        setView("settings");
-      } else if (e.key === "F12" && settings.devMode) {
-        e.preventDefault();
-        setDevOpen((o) => !o);
-      } else if (e.key === "Escape") {
-        if (showTour) closeTour();
-        else setView("tools");
-      }
+      if (e.key !== "Escape") return;
+      if (showTour) closeTour();
+      else setView("tools");
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showTour, closeTour, settings.devMode]);
+  }, [showTour, closeTour]);
+
+  function openSettings(category: SettingsCategory | null = null) {
+    setSettingsCategory(category);
+    setView("settings");
+  }
+  const setFontSize = (fontSize: number) => update({ fontSize: Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, fontSize)) });
+
+  useShortcutHandlers({
+    tools: () => setView("tools"),
+    settings: () => openSettings(),
+    help: () => setView("help"),
+    github: openGitHub,
+    about: () => setView("about"),
+    shortcuts: () => openSettings("shortcuts"),
+    sidebar: () => setCollapsed((c) => !c),
+    fontUp: () => setFontSize(settings.fontSize + 1),
+    fontDown: () => setFontSize(settings.fontSize - 1),
+    fontReset: () => setFontSize(FONT_SIZE.default),
+    ...(settings.devMode && { devtools: () => setDevOpen((o) => !o) }),
+  });
 
   const replayTour = useCallback(() => {
     setView("tools");
@@ -108,7 +123,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           type="button"
           className="nav-toggle"
           aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
-          title={collapsed ? t("nav.expand") : t("nav.collapse")}
+          title={withKey(collapsed ? t("nav.expand") : t("nav.collapse"), "sidebar")}
           onClick={() => setCollapsed((c) => !c)}
         >
           <Icon name="panelLeft" size={20} />
@@ -118,9 +133,9 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             key={n.id}
             type="button"
             aria-label={n.label}
-            title={n.label}
+            title={withKey(n.label, n.id)}
             aria-current={view === n.id ? "page" : undefined}
-            onClick={() => setView(n.id)}
+            onClick={() => (n.id === "settings" ? openSettings() : setView(n.id))}
           >
             <Icon name={n.icon} size={20} />
             <span className="nav-label" aria-hidden>
@@ -132,8 +147,15 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       <main className="content">
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {/* 工具頁一直掛著、只隱藏：切到別頁再回來，貼上的資料才會還在。 */}
-        <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} />
-        {view === "settings" && <SettingsView availableVersion={pendingUpdate?.version} onCheckUpdate={manualCheck} />}
+        <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} onOpenShortcuts={() => openSettings("shortcuts")} />
+        {view === "settings" && (
+          <SettingsView
+            category={settingsCategory}
+            onCategory={setSettingsCategory}
+            availableVersion={pendingUpdate?.version}
+            onCheckUpdate={manualCheck}
+          />
+        )}
         {view === "help" && <HelpView />}
         {view === "github" && <GitHubView />}
         {view === "about" && (
