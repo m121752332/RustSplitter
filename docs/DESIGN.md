@@ -188,7 +188,7 @@ RustSplitter/
 - 使用 `tauri-plugin-updater` 和 `tauri-plugin-process`（負責重新啟動）。更新來源是 GitHub Releases 的 `latest.json`。
 - 啟動時檢查一次，可以在設定裡關掉；檢查失敗（例如離線）不會打擾使用者。手動檢查會顯示結果。
 - 通知列有「更新並重新啟動」（顯示下載進度）和「稍後」兩個按鈕。
-- 發版流程：推送 `vX.Y.Z` 標籤後，`release.yml` 用 tauri-action 在三個平台打包、簽章，並上傳 `latest.json`。
+- 發版流程：推送 `vX.Y.Z` 標籤後，`release.yml` 用 tauri-action 在三個平台打包、簽章，並上傳 `latest.json`。Release 說明由 `scripts/release-notes.mjs` 從 `app/src/changelog.ts` 產生，更新通知用的是同一段文字。
 - 需要簽章金鑰：用 `npx tauri signer generate` 產生，公鑰填進 `tauri.conf.json` 的 `plugins.updater.pubkey`，私鑰放到 repo secret `TAURI_SIGNING_PRIVATE_KEY`。
 - 所有 Tauri 外掛呼叫都集中在 `app/src/platform.ts`，測試時整個替換掉。
 
