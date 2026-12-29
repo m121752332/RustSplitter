@@ -143,6 +143,7 @@ export const zhTW = {
   "toast.added": "已新增「{value}」",
   "toast.updated": "已更新「{value}」",
   "toast.removed": "已移除「{value}」",
+  "toast.close": "關閉通知",
   "toast.reset": "已恢復預設值",
   "nav.github": "GitHub",
   "browser.back": "上一頁",

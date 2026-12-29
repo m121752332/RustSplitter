@@ -137,6 +137,7 @@ export const zhCN: Dictionary = {
   "toast.added": "已新增“{value}”",
   "toast.updated": "已更新“{value}”",
   "toast.removed": "已移除“{value}”",
+  "toast.close": "关闭通知",
   "toast.reset": "已恢复默认值",
   "nav.github": "GitHub",
   "browser.back": "上一页",

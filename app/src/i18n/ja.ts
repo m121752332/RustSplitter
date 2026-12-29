@@ -137,6 +137,7 @@ export const ja: Dictionary = {
   "toast.added": "「{value}」を追加しました",
   "toast.updated": "「{value}」を更新しました",
   "toast.removed": "「{value}」を削除しました",
+  "toast.close": "通知を閉じる",
   "toast.reset": "初期設定に戻しました",
   "nav.github": "GitHub",
   "browser.back": "戻る",
