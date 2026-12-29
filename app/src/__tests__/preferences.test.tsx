@@ -23,18 +23,29 @@ describe("使用者介面偏好設置", () => {
   it("字型與字體大小立即套用並儲存", async () => {
     const user = await openCategory(/^使用者介面/);
     const root = document.documentElement;
-    expect(root.dataset.font).toBe("noto");
+    expect(root.style.getPropertyValue("--font")).toMatch(/^"Noto Sans TC Variable"/);
     expect(root.style.fontSize).toBe("14px");
 
-    await user.selectOptions(screen.getByLabelText("字型"), "mono");
+    await screen.findByRole("option", { name: "微軟正黑體 (Microsoft JhengHei)" });
+    await user.selectOptions(screen.getByLabelText("字型"), "Consolas");
     await user.click(screen.getByText("字體大小"));
     fireEvent.change(screen.getByRole("slider", { name: "字體大小" }), { target: { value: "18" } });
-    expect(root.dataset.font).toBe("mono");
+    expect(root.style.getPropertyValue("--font")).toMatch(/^"Consolas", "Noto Sans TC Variable"/);
     expect(root.style.fontSize).toBe("18px");
-    expect(loadSettings()).toMatchObject({ font: "mono", fontSize: 18 });
+    expect(loadSettings()).toMatchObject({ font: "Consolas", fontSize: 18 });
 
-    await user.click(screen.getByRole("button", { name: "恢復 14 px" }));
+    await user.click(screen.getByRole("button", { name: "恢復 14 pt" }));
     expect(root.style.fontSize).toBe("14px");
+  });
+});
+
+describe("字型清單讀取失敗", () => {
+  it("仍可使用內建字型，並保留已選的字型", async () => {
+    resetPlatform();
+    platform.listFonts.mockRejectedValueOnce(new Error("no"));
+    await openCategory(/^使用者介面/, { font: "Gone Font" });
+    expect(screen.getByLabelText("字型")).toHaveValue("Gone Font");
+    expect(screen.getByRole("option", { name: "Noto Sans TC（內建）" })).toBeInTheDocument();
   });
 });
 
@@ -75,11 +86,11 @@ describe("開發者設置", () => {
     expect(panel()).toBeNull();
 
     await user.click(screen.getByRole("switch", { name: "開發者模式" }));
-    await user.selectOptions(screen.getByLabelText("開發者工具文字大小"), "16");
+    await user.selectOptions(screen.getByLabelText("開發者工具文字大小"), "large");
     await user.keyboard("{F12}");
     expect(panel()).toHaveStyle({ fontSize: "16px" });
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
-    expect(loadSettings()).toMatchObject({ devMode: true, devFontSize: 16 });
+    expect(loadSettings()).toMatchObject({ devMode: true, devFontSize: "large" });
   });
 });

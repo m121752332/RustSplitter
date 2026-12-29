@@ -1,4 +1,4 @@
-import { CHANGELOG, changeText } from "../changelog";
+import { CHANGELOG } from "../changelog";
 import { useSettings } from "../state";
 import { Icon } from "./Icons";
 
@@ -33,7 +33,7 @@ export default function ChangelogDialog({ onClose }: { onClose: () => void }) {
               </summary>
               <ul>
                 {r.changes.map((c) => (
-                  <li key={c.en}>{changeText(c, settings.language)}</li>
+                  <li key={c.en}>{c[settings.language]}</li>
                 ))}
               </ul>
             </details>

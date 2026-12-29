@@ -19,6 +19,8 @@ function fakeTauri() {
           return "0.0.0";
         case "plugin:app|tauri_version":
           return "2.13.1";
+        case "list_fonts":
+          return [{ name: "Consolas", localName: null }];
         case "paste_text": {
           const all = String(args.text).split(/\r?\n/).filter(Boolean);
           return { items: [...new Set(all)], duplicates: [], pastedCount: all.length };

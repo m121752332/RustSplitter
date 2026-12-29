@@ -1,12 +1,19 @@
-// 字型與字體大小：字型堆疊定義在 fonts.css，以 <html data-font="..."> 切換。
-// App.css 的字級都用 rem（14px 為基準），改 <html> 的 font-size 就會整體縮放。
-export const FONTS = ["noto", "jhenghei", "system", "mono"] as const;
-export type FontId = (typeof FONTS)[number];
+// 字型與字體大小：App.css 用 var(--font)，字級都用 rem（14px 為基準），改 <html> 就會整體套用。
+// 範圍與開發者工具的字級比照 DataSplitter。
+export const FONT_SIZE = { min: 10, max: 24, default: 14 } as const;
+export const DEV_FONT_SIZES = { small: 8, medium: 12, large: 16 } as const;
+export type DevFontSize = keyof typeof DEV_FONT_SIZES;
 
-export const FONT_SIZE = { min: 12, max: 20, default: 14 } as const;
-export const DEV_FONT_SIZES = [10, 12, 14, 16] as const;
+/** 內建字型（main.tsx 載入），也是其他字型缺字時的備援。 */
+const BUILT_IN = '"Noto Sans TC Variable", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif';
 
-export function applyFont(root: HTMLElement, font: FontId, size: number): void {
-  root.dataset.font = font;
+export interface FontFamily {
+  name: string;
+  localName: string | null;
+}
+
+/** family 是空字串時使用內建字型。 */
+export function applyFont(root: HTMLElement, family: string, size: number): void {
+  root.style.setProperty("--font", family ? `"${family.replace(/["\\]/g, "\\$&")}", ${BUILT_IN}` : BUILT_IN);
   root.style.fontSize = `${size}px`;
 }

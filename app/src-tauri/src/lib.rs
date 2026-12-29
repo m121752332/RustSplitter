@@ -1,5 +1,6 @@
 mod browser;
 mod commands;
+mod fonts;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -18,6 +19,7 @@ pub fn run() {
             commands::append_text,
             commands::split_text,
             commands::build_sql,
+            fonts::list_fonts,
             browser::browser_open,
             browser::browser_set_bounds,
             browser::browser_action,

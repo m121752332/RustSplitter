@@ -28,7 +28,7 @@ describe("settings", () => {
   it("壞掉的 JSON 或不認得的值回到預設", () => {
     localStorage.setItem(STORAGE_KEY, "{oops");
     expect(loadSettings()).toEqual(defaultSettings);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5, delimiter: "auto", font: "comic", fontSize: 99, devFontSize: 11 }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5, delimiter: "auto", font: 1, fontSize: 99, devFontSize: 11 }));
     expect(loadSettings()).toEqual(defaultSettings);
   });
 });

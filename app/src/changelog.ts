@@ -1,16 +1,12 @@
 // 改版資訊：新的放最上面。發布新版本時要一起加（changelog.test.ts 會檢查版本號）。
 import type { Language } from "./i18n";
 
-interface Text {
-  zh: string;
-  en: string;
-}
-
 export interface Release {
   version: string;
   /** 發布日期（台灣時間）。 */
   date: string;
-  changes: Text[];
+  /** 每一項都要有五種語言，漏寫會編譯失敗。 */
+  changes: Record<Language, string>[];
 }
 
 export const CHANGELOG: Release[] = [
@@ -18,38 +14,101 @@ export const CHANGELOG: Release[] = [
     version: "0.1.3",
     date: "2026-12-29",
     changes: [
-      { zh: "新增關於頁面，可查看版本並檢查更新", en: "Added an About page with version info and update check" },
-      { zh: "GitHub 專案頁改在程式內開啟，修正連結按了沒反應的問題", en: "The GitHub page now opens inside the app; fixed links that did nothing" },
-      { zh: "工具頁的左右欄與上下區塊可以拖曳調整大小，並會記住設定", en: "Panes on the tool page can be resized by dragging, and the sizes are remembered" },
-      { zh: "按「行號」標題可複製行號與內容，直接貼到 Excel", en: "Click the row number header to copy numbers and values for Excel" },
-      { zh: "修正展開 SQL 選項時 SQL 內容被切掉的問題", en: "Fixed SQL text being cut off when SQL options are open" },
+      {
+        "zh-TW": "新增關於頁面，可查看版本並檢查更新",
+        "zh-CN": "新增关于页面，可查看版本并检查更新",
+        en: "Added an About page with version info and update check",
+        ja: "バージョンの確認と更新チェックができる「このアプリについて」ページを追加しました",
+        ko: "버전을 확인하고 업데이트를 검사하는 정보 페이지를 추가했습니다",
+      },
+      {
+        "zh-TW": "GitHub 專案頁改在程式內開啟，修正連結按了沒反應的問題",
+        "zh-CN": "GitHub 项目页改在程序内打开，修正链接点了没反应的问题",
+        en: "The GitHub page now opens inside the app; fixed links that did nothing",
+        ja: "GitHub ページをアプリ内で開くようにし、リンクが反応しない問題を修正しました",
+        ko: "GitHub 페이지를 앱 안에서 열도록 바꾸고 링크가 동작하지 않던 문제를 고쳤습니다",
+      },
+      {
+        "zh-TW": "工具頁的左右欄與上下區塊可以拖曳調整大小，並會記住設定",
+        "zh-CN": "工具页的左右栏与上下区块可以拖动调整大小，并会记住设置",
+        en: "Panes on the tool page can be resized by dragging, and the sizes are remembered",
+        ja: "ツール画面の左右と上下の領域をドラッグで調整でき、サイズが保存されます",
+        ko: "도구 화면의 좌우와 상하 영역을 끌어서 조절할 수 있고 크기가 저장됩니다",
+      },
+      {
+        "zh-TW": "按「行號」標題可複製行號與內容，直接貼到 Excel",
+        "zh-CN": "点击“行号”标题可复制行号与内容，直接粘贴到 Excel",
+        en: "Click the row number header to copy numbers and values for Excel",
+        ja: "行番号の見出しをクリックすると、行番号と内容をコピーして Excel に貼り付けられます",
+        ko: "행 번호 제목을 누르면 번호와 내용을 복사해 Excel에 붙여넣을 수 있습니다",
+      },
+      {
+        "zh-TW": "修正展開 SQL 選項時 SQL 內容被切掉的問題",
+        "zh-CN": "修正展开 SQL 选项时 SQL 内容被切掉的问题",
+        en: "Fixed SQL text being cut off when SQL options are open",
+        ja: "SQL オプションを開くと SQL が途中で切れる問題を修正しました",
+        ko: "SQL 옵션을 펼치면 SQL 내용이 잘리던 문제를 고쳤습니다",
+      },
     ],
   },
   {
     version: "0.1.2",
     date: "2026-12-28",
     changes: [
-      { zh: "重做工具頁：資料貼上、追加貼上、重複項、雙擊編輯與新增一筆", en: "Rebuilt the tool page: paste, append, duplicates, double-click editing and adding rows" },
-      { zh: "新增 SQL 選項：欄位名稱、每行筆數、數值不加引號", en: "Added SQL options: column name, values per line and unquoted numbers" },
-      { zh: "側邊欄可以收合，並換上新的程式圖示", en: "The sidebar can be collapsed, and the app has a new icon" },
+      {
+        "zh-TW": "重做工具頁：資料貼上、追加貼上、重複項、雙擊編輯與新增一筆",
+        "zh-CN": "重做工具页：数据粘贴、追加粘贴、重复项、双击编辑与新增一条",
+        en: "Rebuilt the tool page: paste, append, duplicates, double-click editing and adding rows",
+        ja: "ツール画面を作り直しました：貼り付け、追加貼り付け、重複の確認、ダブルクリック編集、行の追加",
+        ko: "도구 화면을 새로 만들었습니다: 붙여넣기, 추가 붙여넣기, 중복 항목, 두 번 눌러 편집, 행 추가",
+      },
+      {
+        "zh-TW": "新增 SQL 選項：欄位名稱、每行筆數、數值不加引號",
+        "zh-CN": "新增 SQL 选项：字段名称、每行条数、数值不加引号",
+        en: "Added SQL options: column name, values per line and unquoted numbers",
+        ja: "SQL オプションを追加しました：列名、1 行あたりの件数、数値の引用符なし",
+        ko: "SQL 옵션을 추가했습니다: 열 이름, 줄당 개수, 숫자 따옴표 생략",
+      },
+      {
+        "zh-TW": "側邊欄可以收合，並換上新的程式圖示",
+        "zh-CN": "侧边栏可以收起，并换上新的程序图标",
+        en: "The sidebar can be collapsed, and the app has a new icon",
+        ja: "サイドバーを折りたためるようにし、アプリのアイコンを新しくしました",
+        ko: "사이드바를 접을 수 있고 앱 아이콘이 바뀌었습니다",
+      },
     ],
   },
   {
     version: "0.1.1",
     date: "2026-12-28",
     changes: [
-      { zh: "調整發布流程，各平台的安裝檔都準備好才公開新版本", en: "Releases are now published only after the installers for every platform are ready" },
+      {
+        "zh-TW": "調整發布流程，各平台的安裝檔都準備好才公開新版本",
+        "zh-CN": "调整发布流程，各平台的安装包都准备好才公开新版本",
+        en: "Releases are now published only after the installers for every platform are ready",
+        ja: "すべてのプラットフォームのインストーラーが揃ってから新バージョンを公開するようにしました",
+        ko: "모든 플랫폼의 설치 파일이 준비된 뒤에 새 버전을 공개하도록 바꿨습니다",
+      },
     ],
   },
   {
     version: "0.1.0",
     date: "2026-12-28",
     changes: [
-      { zh: "第一個版本：切分、去重並產生 SQL IN 條件", en: "First release: split, remove duplicates and build SQL IN conditions" },
-      { zh: "支援五種語言、多種主題、使用導覽與自動更新", en: "Five languages, several themes, a guided tour and automatic updates" },
+      {
+        "zh-TW": "第一個版本：切分、去重並產生 SQL IN 條件",
+        "zh-CN": "第一个版本：切分、去重并生成 SQL IN 条件",
+        en: "First release: split, remove duplicates and build SQL IN conditions",
+        ja: "最初のバージョン：分割、重複の削除、SQL IN 条件の作成",
+        ko: "첫 버전: 분할, 중복 제거, SQL IN 조건 생성",
+      },
+      {
+        "zh-TW": "支援五種語言、多種主題、使用導覽與自動更新",
+        "zh-CN": "支持五种语言、多种主题、使用导览与自动更新",
+        en: "Five languages, several themes, a guided tour and automatic updates",
+        ja: "5 つの言語、複数のテーマ、ガイド、自動更新に対応しました",
+        ko: "다섯 가지 언어, 여러 테마, 둘러보기, 자동 업데이트를 지원합니다",
+      },
     ],
   },
 ];
-
-/** 內容只維護中、英兩種：中文語系看繁體，其他語系看英文。 */
-export const changeText = (text: Text, language: Language): string => (language.startsWith("zh") ? text.zh : text.en);

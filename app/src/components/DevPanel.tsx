@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { DEV_FONT_SIZES } from "../font";
 import { useSettings } from "../state";
 import { Icon } from "./Icons";
 
@@ -20,6 +21,7 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
   const panel = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<Element>(document.body);
   const [expanded, setExpanded] = useState<ReadonlySet<Element>>(() => new Set([document.body]));
+  const [filter, setFilter] = useState("");
   const [picking, setPicking] = useState(false);
   const [hovered, setHovered] = useState<Element | null>(null);
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -56,7 +58,18 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
     });
   }, []);
 
-  // 點選模式：攔下畫面上的滑鼠事件，不觸發原本的按鈕。
+  // Ctrl+Shift+C 切換選取模式，和瀏覽器的 DevTools 相同。
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.key.toLowerCase() !== "c") return;
+      e.preventDefault();
+      setPicking((p) => !p);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // 選取模式：攔下畫面上的滑鼠事件，不觸發原本的按鈕。
   useEffect(() => {
     if (!picking) return;
     const outside = (e: Event) => (e.target instanceof Element && !panel.current?.contains(e.target) ? e.target : null);
@@ -129,6 +142,11 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
     );
   };
 
+  // 沒有篩選時只列常用樣式；有篩選時從全部樣式裡找。
+  const query = filter.trim().toLowerCase();
+  const matches = (name: string) => name.toLowerCase().includes(query);
+  const styleNames = query ? [...style].filter(matches) : STYLES;
+
   const rows = (entries: [string, string][]) =>
     entries.map(([k, v]) => (
       <div key={k}>
@@ -138,11 +156,11 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
     ));
 
   return (
-    <section ref={panel} className="devpanel" aria-label={t("dev.title")} style={{ fontSize: settings.devFontSize }}>
+    <section ref={panel} className="devpanel" aria-label={t("dev.title")} style={{ fontSize: DEV_FONT_SIZES[settings.devFontSize] }}>
       {box && <div className="dev-highlight" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} />}
       <header>
         <strong>{t("dev.title")}</strong>
-        <button type="button" className={picking ? "primary" : undefined} aria-pressed={picking} onClick={() => setPicking((p) => !p)}>
+        <button type="button" className={picking ? "primary" : undefined} aria-pressed={picking} title="Ctrl+Shift+C" onClick={() => setPicking((p) => !p)}>
           <Icon name="pointer" size={14} />
           {t("dev.pick")}
         </button>
@@ -157,6 +175,7 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
         </ul>
         <div className="dev-props">
           <h3>{nameOf(current)}</h3>
+          <input type="search" aria-label={t("dev.filter")} placeholder={t("dev.filter")} value={filter} spellCheck={false} onChange={(e) => setFilter(e.target.value)} />
           <dl>
             {rows([
               [t("dev.size"), `${px(rect.width)} × ${px(rect.height)}`],
@@ -164,9 +183,9 @@ export default function DevPanel({ onClose }: { onClose: () => void }) {
             ])}
           </dl>
           <h3>{t("dev.attributes")}</h3>
-          <dl>{rows([...current.attributes].map((a) => [a.name, a.value]))}</dl>
+          <dl>{rows([...current.attributes].filter((a) => matches(a.name)).map((a) => [a.name, a.value]))}</dl>
           <h3>{t("dev.styles")}</h3>
-          <dl>{rows(STYLES.map((s) => [s, style.getPropertyValue(s)]))}</dl>
+          <dl>{rows(styleNames.map((s) => [s, style.getPropertyValue(s)]))}</dl>
         </div>
       </div>
     </section>

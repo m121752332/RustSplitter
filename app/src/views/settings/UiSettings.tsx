@@ -1,12 +1,21 @@
+import { useEffect, useState } from "react";
 import { SettingCard, SettingExpander } from "../../components/SettingCard";
-import { FONT_SIZE, FONTS, type FontId } from "../../font";
+import { FONT_SIZE, type FontFamily } from "../../font";
 import type { MessageKey } from "../../i18n";
+import { listFonts } from "../../platform";
 import { useSettings } from "../../state";
 import { availableThemes, type ThemeId } from "../../theme";
 
 /** 使用者介面偏好設置：主題、字型、字體大小。 */
 export default function UiSettings() {
   const { settings, update, t, now } = useSettings();
+  const [fonts, setFonts] = useState<FontFamily[]>([]);
+  useEffect(() => {
+    // 讀不到就只有內建字型可選。
+    listFonts().then(setFonts, () => {});
+  }, []);
+  // 清單還沒載入、或字型已移除時，仍要顯示目前選的字型。
+  const missing = settings.font !== "" && !fonts.some((f) => f.name === settings.font);
   return (
     <>
       <SettingCard icon="palette" title={t("settings.theme")} desc={t("settings.theme.desc")}>
@@ -19,21 +28,23 @@ export default function UiSettings() {
         </select>
       </SettingCard>
       <SettingCard icon="font" title={t("settings.font")} desc={t("settings.font.desc")}>
-        <select aria-label={t("settings.font")} value={settings.font} onChange={(e) => update({ font: e.target.value as FontId })}>
-          {FONTS.map((id) => (
-            <option key={id} value={id}>
-              {t(`font.${id}` as MessageKey)}
+        <select aria-label={t("settings.font")} value={settings.font} onChange={(e) => update({ font: e.target.value })}>
+          <option value="">{t("font.builtIn")}</option>
+          {missing && <option value={settings.font}>{settings.font}</option>}
+          {fonts.map(({ name, localName }) => (
+            <option key={name} value={name}>
+              {localName ? `${localName} (${name})` : name}
             </option>
           ))}
         </select>
       </SettingCard>
-      <SettingExpander icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} px`}>
+      <SettingExpander icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} pt`}>
         <div className="setting nested font-size">
           <span aria-hidden>{FONT_SIZE.min}</span>
           <input
             type="range"
             aria-label={t("settings.fontSize")}
-            aria-valuetext={`${settings.fontSize} px`}
+            aria-valuetext={`${settings.fontSize} pt`}
             min={FONT_SIZE.min}
             max={FONT_SIZE.max}
             value={settings.fontSize}

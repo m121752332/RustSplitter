@@ -244,6 +244,7 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .dev-name { flex: 1; padding: 1px 4px; border: 0; background: none; font-weight: 400; text-align: start; }
 .dev-props { border-left: 1px solid var(--line); }
 .dev-props h3 { margin: 4px 0; font-size: inherit; color: var(--accent); overflow-wrap: anywhere; }
+.dev-props input { width: 100%; margin-bottom: 6px; padding: 3px 8px; }
 .dev-props dl { margin: 0 0 8px; }
 .dev-props dl > div { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
 .dev-props dt { color: var(--mute); overflow-wrap: anywhere; }

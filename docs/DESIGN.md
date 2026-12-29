@@ -158,7 +158,7 @@ RustSplitter/
 |---|---|---|
 | 一般 | 語言 | 語言 |
 |  | 重設 | 全部恢復預設 |
-| 使用者介面偏好設置 | － | 主題、字型、字體大小（12～20 px） |
+| 使用者介面偏好設置 | － | 主題、字型、字體大小（10～24） |
 | 資料處理 | 切分 | 預設分隔符號（自訂字串） |
 |  | 去重 | 忽略大小寫 |
 | SQL 格式 | 欄位與值 | 欄位名稱、數字不加引號 |
@@ -169,9 +169,9 @@ RustSplitter/
 - 設定存在 localStorage（`rustsplitter.settings.v1`）。讀取時逐欄驗證，壞檔或不認得的值會回到預設；舊版存檔缺少的欄位會補上預設值。
 - 工具頁的選項以設定為初始值。在工具頁臨時修改不會寫回設定。
 - 字體大小直接改 `<html>` 的 `font-size`。`App.css` 的字級一律寫成 `calc(Nrem / 14)`（14 px 為基準），不要寫死 px，否則不會跟著縮放。
-- 內建字型 Noto Sans TC 由 `@fontsource-variable/noto-sans-tc` 打包進程式（約 8 MB，SIL OFL 授權），其他字型選項使用系統已安裝的字型。
+- 內建字型 Noto Sans TC 由 `@fontsource-variable/noto-sans-tc` 打包進程式（約 8 MB，SIL OFL 授權），其他選項是系統已安裝的字型，由 Rust 的 `list_fonts` 列出（`fonts.rs`）。
 - 改版資訊寫在 `app/src/changelog.ts`。改版本號時要一起加一筆，否則 `changelog.test.ts` 會失敗。
-- 開發者工具（F12）是 App 自己畫的面板（`DevPanel.tsx`），不是 WebView 內建的 DevTools：內建的在正式版沒有開啟，也不能從程式設定文字大小。
+- 開發者工具（F12）比照 DataSplitter 自己做（`DevPanel.tsx`），不是 WebView 內建的 DevTools：內建的在正式版沒有開啟，也不能從程式設定文字大小。
 - 「全部恢復預設」會保留「已看過導覽」的紀錄。
 
 ### 9.5 首次使用導覽

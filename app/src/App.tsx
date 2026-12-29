@@ -11,7 +11,6 @@ import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
 import SettingsView from "./views/SettingsView";
 import ToolView from "./views/ToolView";
-import "./fonts.css";
 import "./themes.css";
 import "./App.css";
 

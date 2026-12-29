@@ -1,5 +1,5 @@
 import { SettingCard, SettingExpander, Switch } from "../../components/SettingCard";
-import { DEV_FONT_SIZES } from "../../font";
+import { DEV_FONT_SIZES, type DevFontSize } from "../../font";
 import type { MessageKey } from "../../i18n";
 import { useSettings } from "../../state";
 
@@ -18,11 +18,11 @@ export default function DevSettings() {
           aria-label={t("settings.dev.fontSize")}
           disabled={!settings.devMode}
           value={settings.devFontSize}
-          onChange={(e) => update({ devFontSize: Number(e.target.value) })}
+          onChange={(e) => update({ devFontSize: e.target.value as DevFontSize })}
         >
-          {DEV_FONT_SIZES.map((size) => (
+          {(Object.keys(DEV_FONT_SIZES) as DevFontSize[]).map((size) => (
             <option key={size} value={size}>
-              {t(`settings.dev.size.${size}` as MessageKey)} ({size} px)
+              {t(`settings.dev.size.${size}` as MessageKey)} ({DEV_FONT_SIZES[size]} pt)
             </option>
           ))}
         </select>
