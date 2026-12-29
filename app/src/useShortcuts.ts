@@ -22,12 +22,16 @@ export function useShortcuts() {
 
 export type ShortcutHandlers = Partial<Record<ShortcutId, () => void>>;
 
+const TEXT_FIELD = "textarea:not([readonly]), input:not([readonly], [type=checkbox], [type=range])";
+
 /** 執行符合按鍵的動作。 */
 export function runShortcut(e: KeyboardEvent, bindings: Bindings, handlers: ShortcutHandlers): void {
   // AltGr 在 Windows 會同時送出 Ctrl 與 Alt，那是在打字。
   if (e.defaultPrevented || e.isComposing || (!isMac() && e.getModifierState("AltGraph"))) return;
   const combo = comboOf(e);
   if (!combo) return;
+  // Windows 的 WebView 用 Ctrl+Shift+V 貼上純文字；正在輸入時留給輸入框，免得整張資料表被換掉。
+  if (combo === "Ctrl+Shift+V" && !isMac() && e.target instanceof Element && e.target.matches(TEXT_FIELD)) return;
   const id = (Object.keys(handlers) as ShortcutId[]).find((k) => bindings[k].includes(combo));
   if (!id) return;
   e.preventDefault();

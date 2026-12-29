@@ -106,6 +106,18 @@ describe("鍵盤快捷鍵設定", () => {
   });
 });
 
+describe("在輸入框打字時", () => {
+  it("Windows 的 Ctrl+Shift+V 留給純文字貼上，Alt+P 仍貼到資料表", () => {
+    resetPlatform();
+    renderApp();
+    const joined = screen.getByLabelText("PIP 分隔資料");
+    expect(fireEvent.keyDown(joined, { key: "V", code: "KeyV", ctrlKey: true, shiftKey: true })).toBe(true);
+    expect(platform.readText).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(joined, { key: "p", code: "KeyP", altKey: true })).toBe(false);
+    expect(platform.readText).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("資料表快捷鍵", () => {
   beforeEach(() => {
     resetPlatform();

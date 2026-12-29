@@ -238,4 +238,5 @@ RustSplitter/
 - 平台由 `navigator.userAgent` 判斷，Linux 使用 Windows 的預設值。只儲存使用者改過的動作（`settings.shortcuts`），之後調整預設值時，沒改過的人會自動跟上。
 - 一組按鍵只能給一個動作，重複時先詢問再移過去。系統與文字編輯用的按鍵（Ctrl+C、⌘Q 等）不能指定；單鍵只能用 F1～F24，資料表選取列的動作另外可用 Insert、Delete 等。
 - 字母看 `key`，其他情況看 `code`：macOS 的 ⌥ 和注音輸入法會讓 `key` 變成別的字元。
+- Windows 在輸入框裡按 Ctrl+Shift+V 是貼上純文字，不觸發快捷鍵；Alt+P 在任何地方都會貼到資料表。
 - Esc 固定，不能改。內建瀏覽器的網頁有焦點時，按鍵由網頁接收，App 的快捷鍵不作用。
