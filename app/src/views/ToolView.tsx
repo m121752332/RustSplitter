@@ -424,7 +424,6 @@ export default function ToolView({ debounceMs, onStartTour }: { debounceMs: numb
               <Icon name="clipboardPlus" />
               {t("tool.append")}
             </button>
-            <span className="spacer" />
             <button type="button" onClick={() => setShowDuplicates(true)} disabled={duplicates.length === 0}>
               <Icon name="list" />
               {t("tool.duplicatesCount", { count: duplicates.length })}
