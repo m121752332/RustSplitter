@@ -1,24 +1,25 @@
 import { useEffect, useState, version as reactVersion, type ReactNode } from "react";
 import { Icon, type IconName } from "../components/Icons";
-import { getAppVersion, getFrameworkVersion, GITHUB_URL } from "../platform";
+import { getAppVersion, getFrameworkVersion, getRustVersion, GITHUB_URL } from "../platform";
 import { useSettings } from "../state";
 import { useUpdateCheck, type UpdateCheckProps } from "../useUpdateCheck";
 
 export interface AboutViewProps extends UpdateCheckProps {
-  onReplayTour: () => void;
   onOpenGitHub: () => void;
 }
 
 /** 關於頁：上方主視覺（版本、檢查更新），下方兩張資訊卡，版面參考 DataSplitter。 */
-export default function AboutView({ availableVersion, onCheckUpdate, onReplayTour, onOpenGitHub }: AboutViewProps) {
+export default function AboutView({ availableVersion, onCheckUpdate, onOpenGitHub }: AboutViewProps) {
   const { t } = useSettings();
   const [version, setVersion] = useState("");
+  const [rustVersion, setRustVersion] = useState("");
   const [tauriVersion, setTauriVersion] = useState("");
   const { check, checking, status, error } = useUpdateCheck({ availableVersion, onCheckUpdate });
 
   useEffect(() => {
     getAppVersion().then(setVersion, () => setVersion("?"));
-    // 讀不到就只顯示「Tauri」。
+    // 讀不到就只顯示名稱。
+    getRustVersion().then(setRustVersion, () => {});
     getFrameworkVersion().then(setTauriVersion, () => {});
   }, []);
 
@@ -30,17 +31,11 @@ export default function AboutView({ availableVersion, onCheckUpdate, onReplayTou
         <img src="/logo.png" alt="" />
         <h1>RustSplitter</h1>
         <p>{t("about.tagline")}</p>
-        <div className="hero-actions">
-          <button type="button" className="pill version" disabled={checking} onClick={check}>
-            <Icon name="reload" size={15} />
-            <span>{version && `v${version}`}</span>
-            <span aria-live="polite">{status ?? t("about.check")}</span>
-          </button>
-          <button type="button" className="pill" onClick={onReplayTour}>
-            <Icon name="compass" size={15} />
-            {t("settings.replayTour")}
-          </button>
-        </div>
+        <button type="button" className="pill version" disabled={checking} onClick={check}>
+          <Icon name="reload" size={15} />
+          <span>{version && `v${version}`}</span>
+          <span aria-live="polite">{status ?? t("about.check")}</span>
+        </button>
         {error && (
           <p role="alert" className="about-error">
             {error}
@@ -72,12 +67,14 @@ export default function AboutView({ availableVersion, onCheckUpdate, onReplayTou
             {t("about.tech.title")}
           </h2>
           <Item icon="layers" title={t("about.framework")}>
-            <p>{t("about.framework.body")}</p>
-            <div className="chips">
-              <span className="chip">{`Tauri ${tauriVersion}`.trim()}</span>
-              <span className="chip">{`React ${reactVersion}`}</span>
-              <span className="chip tech">Rust 2024 Edition</span>
-            </div>
+            <dl className="stack">
+              <dt>{t("about.role.backend")}</dt>
+              <dd className="chip rust">{`Rust ${rustVersion}`.trim()}</dd>
+              <dt>{t("about.role.shell")}</dt>
+              <dd className="chip tauri">{`Tauri ${tauriVersion}`.trim()}</dd>
+              <dt>{t("about.role.frontend")}</dt>
+              <dd className="chip react">{`React ${reactVersion}`}</dd>
+            </dl>
           </Item>
           <Item icon="user" title={t("about.developer")}>
             <p>Tiger Tseng</p>

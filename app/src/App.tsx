@@ -140,7 +140,6 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           <AboutView
             availableVersion={pendingUpdate?.version}
             onCheckUpdate={manualCheck}
-            onReplayTour={replayTour}
             onOpenGitHub={openGitHub}
           />
         )}

@@ -177,7 +177,7 @@ RustSplitter/
 ### 9.5 首次使用導覽
 
 - 共 4 步：貼上資料、調整選項、複製結果、設定與說明。每一步把畫面上 `data-tour` 對應的元素框起來，說明卡放在目標旁邊。
-- 按略過、Esc 或完成都會記住 `tourDone`。可以從「關於」頁重新播放。
+- 按略過、Esc 或完成都會記住 `tourDone`。可以從工具頁的「導覽」按鈕重新播放。
 
 ### 9.6 說明頁
 
@@ -212,7 +212,8 @@ RustSplitter/
 | settings-view.test.tsx | 7 | 分類與分組、語言與主題切換、快捷鍵、恢復預設 |
 | help.test.tsx | 8 | F1、語言切換、代號與目錄連結、各語言結構一致 |
 | e2e/github.spec.ts | 5 | 各種縮放比例與視窗大小下網頁貼齊視窗、工具列、離開時關閉（`npm run test:e2e`） |
-| about.test.tsx | 3 | 內容與版本、GitHub 連結、讀不到 Tauri 版本 |
+| about.test.tsx | 4 | 內容與版本、GitHub 連結、讀不到版本 |
+| e2e/about.spec.ts | 11 | 版本角色標示、五個主題的標籤對比（含改版資訊的「最新」）、最小視窗與最大字體不跑版 |
 | github-view.test.tsx | 5 | 開啟與關閉、工具列、用瀏覽器開啟、無法內嵌、錯誤提示 |
 | tour.test.tsx | 6 | 首次顯示、上一步／下一步、略過、Esc、重播 |
 | update.test.tsx | 6 | 啟動檢查、安裝後重新啟動、稍後、離線、手動檢查 |
@@ -228,6 +229,6 @@ RustSplitter/
 
 ### 9.11 關於頁
 
-- 版面參考 DataSplitter：上方主視覺卡有圖示、版本按鈕（按了就檢查更新）和「重新播放導覽」，下方是應用程式資訊和技術資訊兩張卡。
+- 版面參考 DataSplitter：上方主視覺卡有圖示和版本按鈕（按了就檢查更新），下方是應用程式資訊和技術資訊兩張卡。
 - 顏色跟著主題走。`themes.css` 的 `--hero`、`--hero-accent` 是主視覺卡，`--tech` 是技術資訊卡，卡片底色由 `color-mix` 算出。
-- Tauri 和 React 版本在執行時讀取，升級套件不用改文字。
+- 版本標籤是 Rust、Tauri、React 的實際版號，都不寫死：Rust 由 `build.rs` 在建置時帶入編譯器版號（正式版是 CI 的 stable 版本），Tauri 和 React 在執行時讀取。標籤用實色底白字，各主題共用，前面標明角色：後端 Rust、桌面框架 Tauri、前端 UI React。

@@ -18,6 +18,7 @@ printf 'A001\nA002\nA001\n' | cargo run -q -p rustsplitter-cli -- -c ima01
 ```bash
 npm run app               # 開發模式啟動桌面版
 npm run build             # 本機打包（目前的系統）
+npm test                  # 全部測試：Rust 核心與桌面殼、型別檢查、前端、e2e
 npm run test:e2e          # Playwright 版面與互動測試（headless，Tauri 用假實作）
 npm --prefix app run test:e2e:headed   # 看得到瀏覽器；首次需在 app/ 執行 npx playwright install chromium
 npm run build -- linux    # 也可接 windows | linux | macos | all
