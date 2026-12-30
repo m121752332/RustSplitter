@@ -104,5 +104,7 @@
   .help { padding: 12px 16px 40px; }
   .help-bar { padding-inline: 16px; }
   .help th, .help td { padding-inline: 8px; }
+  /* 快捷鍵不能折行，長字改在第一欄換行，表格才不會超出視窗。 */
+  .help td:first-child, .help th:first-child { overflow-wrap: anywhere; }
   .help .mock-body { grid-template-columns: minmax(0, 1fr); }
 }

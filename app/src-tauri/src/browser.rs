@@ -49,8 +49,8 @@ pub fn can_navigate(url: &Url) -> bool {
     matches!(url.scheme(), "about" | "blob") || is_web_url(url)
 }
 
-const MAIN: &str = "main";
-const LABEL: &str = "browser";
+pub const MAIN: &str = "main";
+pub const LABEL: &str = "browser";
 
 fn msg(e: impl std::fmt::Display) -> String {
     e.to_string()

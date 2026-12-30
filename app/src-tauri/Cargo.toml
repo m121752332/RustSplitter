@@ -4,8 +4,8 @@ description = "RustSplitter 桌面版（Tauri 2 殼）"
 version = "0.1.4"
 edition = "2024"
 license = "MIT"
-# Tauri 2.13 要求 1.92
-rust-version = "1.92"
+# tauri-plugin-dialog 2.9 要求 1.94（Tauri 2.13 是 1.92）
+rust-version = "1.94"
 
 [lib]
 name = "rustsplitter_app_lib"
@@ -27,6 +27,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # 列出已安裝的字型
 fontdb = "0.24"
+# 選擇截圖資料夾
+tauri-plugin-dialog = "2"
+# 截圖的 PNG 編解碼、疊圖與縮圖
+image = { version = "0.25", default-features = false, features = ["png"] }
 # 取消下載更新
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # 下載更新；TLS 與系統代理由 tauri-plugin-updater 開啟的 feature 提供
@@ -36,11 +40,19 @@ reqwest = { version = "0.13", default-features = false }
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2.14"
 
-# 貼齊版面選單的感應區（snap.rs）；版本跟著 tauri 用的走
+# 截圖用各平台 WebView 自己的 API。版本要和 tauri 相依的一致，升級 Tauri 時一起調整。
+[target.'cfg(target_os = "linux")'.dependencies]
+cairo-rs = { version = "0.22", features = ["png"] }
+webkit2gtk = { version = "3", features = ["v2_40"] }
+
 [target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+# 截圖（snapshot.rs）與貼齊版面選單的感應區（snap.rs）
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
     "Win32_System_LibraryLoader",
     "Win32_UI_HiDpi",
     "Win32_UI_Input_KeyboardAndMouse",
@@ -48,6 +60,13 @@ windows = { version = "0.62", features = [
 ] }
 # 分辨 Alt+F4（版本跟著相依套件，避免多編譯一份）
 windows-sys = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSImage", "NSBitmapImageRep", "NSImageRep", "NSGraphics"] }
+objc2-foundation = { version = "0.3", features = ["NSData", "NSDictionary", "NSError", "NSString"] }
+objc2-web-kit = { version = "0.3", features = ["WKWebView", "WKSnapshotConfiguration", "block2", "objc2-app-kit"] }
 
 # 加快開發編譯：自己的程式只留行號（當掉時仍看得到檔案與行數），相依套件不產生除錯資訊。
 # 要用除錯器看變數時，暫時把這兩段註解掉。

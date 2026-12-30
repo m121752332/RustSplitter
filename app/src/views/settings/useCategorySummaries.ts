@@ -26,6 +26,8 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       `${t("nav.help")} ${t(`helpViewer.${s.helpViewer}`)}`,
       t(`toast.position.${s.toastPosition}`),
       t("settings.summary.toasts", { count: s.toastMax }),
+      // 完整路徑可能很長，只顯示最後一層資料夾名稱。
+      `${t("settings.shotFolder")} ${s.screenshotFolder.split(/[\\/]/).filter(Boolean).pop() ?? t("settings.shotFolder.default")}`,
     ),
     ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`, `${t("settings.density")} ${t(`density.${s.density}`)}`),
     shortcuts: changedKeys ? t("settings.summary.keysChanged", { count: changedKeys }) : t("settings.summary.keysDefault"),
