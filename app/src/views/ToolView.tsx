@@ -8,6 +8,7 @@ import {
   splitText,
   type Duplicate,
   type JoinKind,
+  type SqlCondition,
 } from "../api";
 import { Icon } from "../components/Icons";
 import Splitter from "../components/Splitter";
@@ -18,6 +19,10 @@ import { defaultSettings } from "../settings";
 import { useSettings } from "../state";
 import { availableThemes, type ThemeId } from "../theme";
 import { runShortcut, useShortcutHandlers, useShortcuts } from "../useShortcuts";
+
+/** SQL 條件，加上組它時的筆數與每組上限，提醒文字才會和內容一致。 */
+type ShownSql = SqlCondition & { count: number; limit: number };
+const EMPTY_SQL: ShownSql = { sql: "", groups: 0, placeholderColumn: false, quotedAll: false, count: 0, limit: 0 };
 
 /** Excel 貼上格式：Tab 分欄、CRLF 分列；含特殊字元的值要加引號。 */
 const excelCell = (v: string) => (/[\t\r\n"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -54,7 +59,8 @@ export default function ToolView({
   const [joinedText, setJoinedText] = useState("");
   const [duplicates, setDuplicates] = useState<Duplicate[]>([]);
   const [pastedCount, setPastedCount] = useState(0);
-  const [sql, setSql] = useState("");
+  const [condition, setCondition] = useState(EMPTY_SQL);
+  const sql = condition.sql;
   const [sqlError, setSqlError] = useState<string | null>(null);
   const [showSqlPanel, setShowSqlPanel] = useState(settings.showSqlPanel);
   const [showSqlOptions, setShowSqlOptions] = useState(false);
@@ -84,13 +90,14 @@ export default function ToolView({
   useEffect(() => {
     const id = ++sqlRequest.current;
     if (committed.length === 0) {
-      setSql("");
+      setCondition(EMPTY_SQL);
       setSqlError(null);
       return;
     }
+    const count = committed.length;
     buildSql(committed, { column, itemsPerLine, unquoteNumbers, chunkSize }).then(
-      (s) => id === sqlRequest.current && (setSql(s), setSqlError(null)),
-      (e: Error) => id === sqlRequest.current && (setSql(""), setSqlError(e.message)),
+      (r) => id === sqlRequest.current && (setCondition({ ...r, count, limit: chunkSize }), setSqlError(null)),
+      (e: Error) => id === sqlRequest.current && (setCondition(EMPTY_SQL), setSqlError(e.message)),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [committedKey, column, itemsPerLine, unquoteNumbers, chunkSize]);
@@ -251,6 +258,12 @@ export default function ToolView({
     });
   }
 
+  const sqlNotes = [
+    condition.groups > 1 && t("tool.sqlSplitNote", { count: condition.count, limit: condition.limit, groups: condition.groups }),
+    condition.placeholderColumn && t("tool.sqlPlaceholderNote"),
+    condition.quotedAll && t("tool.sqlQuotedNote"),
+  ].filter((n) => n !== false);
+
   const toggleSql = () => setShowSqlPanel((v) => !v);
   const copySql = () => copy(sql);
 
@@ -410,7 +423,7 @@ export default function ToolView({
                   <div className="sql-options">
                     <label>
                       <span>{t("tool.column")}</span>
-                      <input value={column} spellCheck={false} onChange={(e) => update({ column: e.target.value })} />
+                      <input value={column} placeholder={t("tool.columnPlaceholder")} spellCheck={false} onChange={(e) => update({ column: e.target.value })} />
                     </label>
                     <div className="sql-options-row">
                       <label>
@@ -437,6 +450,13 @@ export default function ToolView({
                   <p role="alert" className="error">
                     {sqlError}
                   </p>
+                )}
+                {sqlNotes.length > 0 && (
+                  <div role="status" className="sql-notes">
+                    {sqlNotes.map((n) => (
+                      <p key={n}>{n}</p>
+                    ))}
+                  </div>
                 )}
                 <textarea id="sql" className="sql-out" readOnly value={sql} spellCheck={false} />
               </>

@@ -4,7 +4,8 @@ description = "RustSplitter 桌面版（Tauri 2 殼）"
 version = "0.1.4"
 edition = "2024"
 license = "MIT"
-rust-version = "1.85"
+# tauri-plugin-dialog 2.9 要求 1.94（Tauri 2.13 是 1.92）
+rust-version = "1.94"
 
 [lib]
 name = "rustsplitter_app_lib"
@@ -16,11 +17,12 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 rustsplitter-core = { path = "../../crates/core" }
-# unstable：在主視窗內疊子 WebView（內建瀏覽器）需要
-tauri = { version = "2.13", features = ["unstable"] }
+# unstable：在主視窗內疊子 WebView（內建瀏覽器）需要；tray-icon：工作列常駐
+tauri = { version = "2.13", features = ["unstable", "tray-icon"] }
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-opener = "2.7"
 tauri-plugin-process = "2.4"
+tauri-plugin-single-instance = "2.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # 列出已安裝的字型
@@ -46,6 +48,8 @@ webkit2gtk = { version = "3", features = ["v2_40"] }
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_Foundation"] }
+# 分辨 Alt+F4（版本跟著相依套件，避免多編譯一份）
+windows-sys = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"

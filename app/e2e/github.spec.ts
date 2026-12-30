@@ -36,13 +36,14 @@ function fakeTauri() {
           return;
         case "screenshot_capture":
           return { path: "/s/a.png", name: "a.png", modified: 0, size: 1 };
+        case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":
           return 0;
         case "plugin:app|version":
           return "0.0.0";
         case "build_sql":
-          return "";
+          return { sql: "", groups: 0, placeholderColumn: false, quotedAll: false };
         default:
           throw new Error(`未模擬的指令：${cmd}`);
       }

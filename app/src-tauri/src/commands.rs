@@ -2,7 +2,7 @@
 //! async 讓 Tauri 在背景執行緒跑，大量資料時不卡畫面。
 
 use rustsplitter_core::{
-    AppendResult, Delimiter, PasteResult, ProcessOptions, ProcessResult, SqlOptions,
+    AppendResult, Delimiter, PasteResult, ProcessOptions, ProcessResult, SqlCondition, SqlOptions,
 };
 
 /// 一次完成切分、去重、組 SQL（CLI 與舊版畫面用）。
@@ -29,12 +29,9 @@ pub async fn split_text(text: String, delimiter: Delimiter) -> Result<Vec<String
     rustsplitter_core::split_text(&text, &delimiter).map_err(|e| e.to_string())
 }
 
-/// 依目前資料表組 SQL 條件；沒有資料時回傳空字串。
+/// 依目前資料表組 SQL 條件；沒有資料時 `sql` 是空字串。
 #[tauri::command]
-pub async fn build_sql(items: Vec<String>, options: SqlOptions) -> Result<String, String> {
-    if items.is_empty() {
-        return Ok(String::new());
-    }
+pub async fn build_sql(items: Vec<String>, options: SqlOptions) -> Result<SqlCondition, String> {
     rustsplitter_core::build_in_condition(&items, &options).map_err(|e| e.to_string())
 }
 
@@ -62,9 +59,9 @@ mod tests {
     #[test]
     fn core_error_becomes_message_string() {
         let mut opts = ProcessOptions::default();
-        opts.sql.column = " ".into();
+        opts.sql.column = "a b".into();
         let err = block_on(process("A".into(), opts)).unwrap_err();
-        assert_eq!(err, "SQL 欄位名稱不可為空");
+        assert_eq!(err, "SQL 欄位名稱含不允許的字元：a b");
     }
 
     #[test]
@@ -86,11 +83,15 @@ mod tests {
         let items = block_on(split_text("a|b|a".into(), Delimiter::Pipe)).unwrap();
         assert_eq!(items, ["a", "b"]);
         assert_eq!(
-            block_on(build_sql(items, SqlOptions::default())).unwrap(),
+            block_on(build_sql(items, SqlOptions::default()))
+                .unwrap()
+                .sql,
             "ima01 IN ('a','b')"
         );
         assert_eq!(
-            block_on(build_sql(vec![], SqlOptions::default())).unwrap(),
+            block_on(build_sql(vec![], SqlOptions::default()))
+                .unwrap()
+                .sql,
             ""
         );
     }

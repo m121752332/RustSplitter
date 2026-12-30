@@ -33,6 +33,10 @@ export const platform = {
     deleteMonth: vi.fn(async (_folder: string, _month: string | null) => 0),
     pickFolder: vi.fn(async (_folder: string, _title: string): Promise<string | null> => null),
   },
+  tray: {
+    set: vi.fn(async (_labels: unknown) => {}),
+    onCheckUpdate: vi.fn(async (_cb: () => void) => () => {}),
+  },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   takeUpdateResult: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
@@ -45,6 +49,8 @@ export function resetPlatform() {
   for (const fn of Object.values(platform.browser)) fn.mockClear();
   // 清掉各測試設的假結果，回到上面的預設實作。
   for (const fn of Object.values(platform.screenshots)) fn.mockReset();
+  for (const fn of Object.values(platform.tray)) fn.mockClear();
+  platform.tray.set.mockImplementation(async () => {});
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");

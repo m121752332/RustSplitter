@@ -83,7 +83,7 @@
       <tr><td class="nowrap">Add more without replacing</td><td>Click "{tool.append}" next to "{tool.paste}" or press {key.append}. The clipboard is added after the existing rows and values already there are skipped. You can also click "+ Add a row" at the bottom of the table, type a value and press <kbd>Enter</kbd>, or click a row and press {key.insertRow} to add one below it.</td></tr>
       <tr><td class="nowrap">Edit a value</td><td>Double-click it in the table. <kbd>Enter</kbd> or clicking elsewhere confirms, <kbd>Esc</kbd> cancels. A value that already exists in another row, or an empty value, is not accepted; to delete a row, click ✕ or press {key.removeRow}. The delimited data and SQL on the left update too.</td></tr>
       <tr><td class="nowrap">Hide the SQL condition</td><td>Click the eye button {icon.eyeOff} next to the "{tool.sql}" title to collapse it; the delimited data box above fills the space. Click again to show it. This only affects the current session. To keep it hidden every time, turn off "{settings.showSql}" in "{settings.title} › {settings.cat.general}".</td></tr>
-      <tr><td class="nowrap">Add a column name or change the SQL format</td><td>Click the "{tool.sqlOptions}" button {icon.sliders} next to the "{tool.sql}" title. You can enter a "{tool.column}" (for example <code>ima01</code> or <code>ima_file.ima01</code>), tick "{tool.unquote}" (only values that are plain numbers lose their quotes; part numbers with leading zeros such as <code>001</code> stay quoted), and set "{tool.itemsPerLine}" (wrap every N values inside the parentheses; 0 means no wrapping, handy for 4GL or SQL*Plus). The options are remembered next time.</td></tr>
+      <tr><td class="nowrap">Add a column name or change the SQL format</td><td>Click the "{tool.sqlOptions}" button {icon.sliders} next to the "{tool.sql}" title. You can enter a "{tool.column}" (for example <code>ima01</code> or <code>ima_file.ima01</code>; leave it empty to output only the parentheses), tick "{tool.unquote}" (quotes are dropped only when every value is a number; if any value is not, or has leading zeros such as <code>001</code>, all values are quoted and a note appears), and set "{tool.itemsPerLine}" (wrap every N values inside the parentheses; 0 means no wrapping, handy for 4GL or SQL*Plus). The options are remembered next time.</td></tr>
       <tr><td class="nowrap">Copy the column back to Excel</td><td>Click the "{tool.rowNo}" header at the top left of the table. The row numbers and values are copied with a header row, and paste into Excel as two columns.</td></tr>
       <tr><td class="nowrap">Start over</td><td>Click "{tool.clear}".</td></tr>
       <tr><td class="nowrap">Resize the panels</td><td>Drag the bar between the left and right panels. The position is remembered; double-click the bar to reset it.</td></tr>
@@ -118,7 +118,7 @@
   </details>
   <details>
     <summary>With more than 1000 values, will Oracle report ORA-01795?</summary>
-    <p>No. An Oracle IN list holds at most 1000 values. Above that, the app splits the list into groups of 1000 joined by <code>OR</code>, for example <code>(ima01 IN (...) OR ima01 IN (...))</code>, wrapped in parentheses so it stays correct after other <code>AND</code> conditions. You can lower the group size in "{settings.title} › {settings.cat.sql}".</p>
+    <p>No. An Oracle IN list holds at most 1000 values. Above that, the app splits the list into groups of 1000 joined by <code>OR</code>, for example <code>(ima01 IN (...) OR ima01 IN (...))</code>, wrapped in parentheses so it stays correct after other <code>AND</code> conditions. When this happens, a note above the SQL shows the number of values and groups. You can lower the group size in "{settings.title} › {settings.cat.sql}".</p>
   </details>
   <details>
     <summary>I changed the delimiter in the toolbar, but it was back to the old one next time.</summary>
@@ -164,6 +164,7 @@
     <thead><tr><th class="nowrap">Setting</th><th>Description</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.tray}</td><td>On by default on Windows and macOS, off on Linux. When on, the window's ✕ only hides the app and your pasted data stays. Click the icon in the notification area to bring the window back, or right-click it to check for updates, restart or quit (on Linux, clicking the icon opens the menu). On Windows, <kbd>Alt</kbd> + <kbd>F4</kbd> really quits the app.</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page each time the app starts. The eye button can still show it temporarily.</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>The corner where notifications such as copy and paste appear: bottom right, top right or bottom left.</td></tr>
@@ -177,8 +178,8 @@
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
-      <tr><td class="nowrap">{tool.column}</td><td>The column name used in the SQL condition. It cannot be empty.</td></tr>
-      <tr><td class="nowrap">{tool.unquote}</td><td>Only values that are plain numbers lose their quotes.</td></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>The column name used in the SQL condition. Leave it empty to output only the parentheses, for example <code>('A-001','A-002')</code>; if the list has to be split, <code>col</code> is used as a placeholder.</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>Drops the quotes when every value is a number. If any value is not, all values are quoted.</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>Wraps every N values inside the parentheses.</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>Longer lists are split into groups joined by <code>OR</code>.</td></tr>
       <tr><th colspan="2">{settings.cat.update}</th></tr>
