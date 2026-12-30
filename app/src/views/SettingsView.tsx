@@ -135,7 +135,7 @@ function Sql() {
     <>
       <Group title={t("settings.group.column")}>
         <Row label={t("tool.column")}>
-          <input value={settings.column} spellCheck={false} onChange={(e) => update({ column: e.target.value })} />
+          <input value={settings.column} placeholder={t("tool.columnPlaceholder")} spellCheck={false} onChange={(e) => update({ column: e.target.value })} />
         </Row>
         <Toggle label={t("tool.unquote")} checked={settings.unquoteNumbers} onChange={(v) => update({ unquoteNumbers: v })} />
       </Group>

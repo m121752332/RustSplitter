@@ -58,3 +58,20 @@ fn colon_delimiter_json() {
         serde_json::from_value(json!({ "kind": "colon" })).unwrap();
     assert_eq!(d, rustsplitter_core::Delimiter::Colon);
 }
+
+#[test]
+fn sql_condition_serializes_to_camel_case() {
+    let opts =
+        serde_json::from_value(json!({ "column": "", "unquoteNumbers": true, "chunkSize": 1 }))
+            .unwrap();
+    let r = rustsplitter_core::build_in_condition(&["1".into(), "A".into()], &opts).unwrap();
+    assert_eq!(
+        serde_json::to_value(&r).unwrap(),
+        json!({
+            "sql": "(col IN ('1')\n OR col IN ('A'))",
+            "groups": 2,
+            "placeholderColumn": true,
+            "quotedAll": true
+        })
+    );
+}

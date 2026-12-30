@@ -41,7 +41,7 @@ function fakeTauri() {
         case "plugin:app|version":
           return "0.0.0";
         case "build_sql":
-          return "";
+          return { sql: "", groups: 0, placeholderColumn: false, quotedAll: false };
         default:
           throw new Error(`未模擬的指令：${cmd}`);
       }
