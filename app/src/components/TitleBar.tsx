@@ -129,7 +129,7 @@ export default function TitleBar({ state, children }: { state: WindowState; chil
           >
             <Glyph name={state.maximized ? "restore" : "maximize"} />
           </button>
-          <button type="button" className="window-btn close" aria-label={t("window.close")} title={`${t("window.close")} (Alt+F4)`} onClick={() => appWindow.close().catch(ignore)}>
+          <button type="button" className="window-btn close" aria-label={t("window.close")} title={t("window.close")} onClick={() => appWindow.close().catch(ignore)}>
             <Glyph name="close" />
           </button>
         </>

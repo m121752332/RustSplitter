@@ -96,6 +96,24 @@ export const appWindow = {
   onMaximizeHover: (cb: (hovered: boolean) => void) => listen<boolean>("maximize-hover", (e) => cb(e.payload)),
 };
 
+/** 系統匣圖示的選單文字。 */
+export interface TrayLabels {
+  show: string;
+  version: string;
+  checkUpdate: string;
+  restart: string;
+  quit: string;
+  tooltip: string;
+}
+
+/** 工作列常駐，對應 src-tauri/src/tray.rs。 */
+export const tray = {
+  /** 顯示圖示或更新文字；null = 移除圖示。 */
+  set: (labels: TrayLabels | null) => invoke<void>("tray_set", { labels }),
+  /** 在右鍵選單按了「檢查更新」。 */
+  onCheckUpdate: (cb: () => void) => listen("tray-check-update", () => cb()),
+};
+
 export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();

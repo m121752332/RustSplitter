@@ -36,6 +36,7 @@ function fakeTauri() {
           return;
         case "set_compact_title_bar":
           return;
+        case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":
           return 0;
