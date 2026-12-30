@@ -1,5 +1,6 @@
 // 使用者設定：存在 localStorage（WebView 內每台機器、每個使用者一份）。
 import { JOIN_KINDS, type JoinKind } from "./api";
+import { DENSITIES, type Density } from "./density";
 import { DEV_FONT_SIZES, FONT_SIZE, type DevFontSize } from "./font";
 import { LANGUAGES, type Language } from "./i18n";
 import type { ShortcutOverrides } from "./shortcuts";
@@ -24,6 +25,8 @@ export interface Settings {
   font: string;
   /** 整個 App 的字級 px。 */
   fontSize: number;
+  /** 版面配置密度；只影響間距，不影響字級。 */
+  density: Density;
   /** 開啟後按 F12 顯示開發者工具。 */
   devMode: boolean;
   devFontSize: DevFontSize;
@@ -48,6 +51,7 @@ export const defaultSettings: Settings = {
   joinedPercent: 55,
   font: "",
   fontSize: FONT_SIZE.default,
+  density: "default",
   devMode: false,
   devFontSize: "medium",
   shortcuts: {},
@@ -90,6 +94,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   joinedPercent: intAtLeast(1),
   font: isString,
   fontSize: intBetween(FONT_SIZE.min, FONT_SIZE.max),
+  density: oneOf(DENSITIES),
   devMode: isBool,
   devFontSize: oneOf(Object.keys(DEV_FONT_SIZES) as DevFontSize[]),
   shortcuts: isShortcuts,

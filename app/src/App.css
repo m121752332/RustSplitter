@@ -53,7 +53,7 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--a
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; padding: 10px 14px; }
 .tb-field { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .tb-field select { min-width: 130px; }
-.panes { flex: 1; display: grid; grid-template-columns: minmax(260px, 0.75fr) 10px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.panes { flex: 1; display: grid; grid-template-columns: minmax(260px, 0.75fr) var(--splitter, 10px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .pane { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0; }
 .pane.left { gap: 0; }
 .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

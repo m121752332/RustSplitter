@@ -325,7 +325,7 @@ export default function ToolView({
       <div
         className="panes"
         ref={panesRef}
-        style={leftWidth ? { gridTemplateColumns: `clamp(220px, ${leftWidth}px, calc(100% - 330px)) 10px minmax(0, 1fr)` } : undefined}
+        style={leftWidth ? { gridTemplateColumns: `clamp(220px, ${leftWidth}px, calc(100% - 330px)) var(--splitter, 10px) minmax(0, 1fr)` } : undefined}
       >
         <section className="pane left card" ref={leftRef}>
           <div className="joined" data-tour="joined" ref={joinedRef} style={showSqlPanel ? { flexGrow: joinedPercent } : undefined}>

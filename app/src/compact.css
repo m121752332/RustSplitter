@@ -1,0 +1,148 @@
+/* 版面配置密度「精簡」：只縮小間距、行高與控制項高度，字級不變。
+   :where() 不增加權重，每條規則和 App.css、help.css 的原規則同權重，靠載入順序（在最後）蓋過去。 */
+:where([data-density="compact"]) { --splitter: 6px; }
+html:where([data-density="compact"]) { line-height: 1.35; }
+:where([data-density="compact"]) h1 { margin-bottom: 6px; }
+
+/* ===== 外框與側邊欄 ===== */
+:where([data-density="compact"]) .shell { grid-template-columns: calc(160rem / 14) minmax(0, 1fr); }
+:where([data-density="compact"]) .shell.collapsed { grid-template-columns: 44px minmax(0, 1fr); }
+:where([data-density="compact"]) .sidebar { gap: 2px; padding: 4px; }
+:where([data-density="compact"]) .sidebar button { gap: 8px; height: 32px; padding: 0 8px; border-radius: 6px; }
+:where([data-density="compact"]) .shell.collapsed .sidebar button { padding: 0; }
+:where([data-density="compact"]) .sidebar button[aria-current="page"]::before { left: -4px; top: 7px; bottom: 7px; }
+:where([data-density="compact"]) .nav-toggle { margin-bottom: 2px; }
+:where([data-density="compact"]) .card { border-radius: 6px; }
+
+/* ===== 共用控制項 ===== */
+:where([data-density="compact"]) button { gap: 4px; padding: 2px 8px; border-radius: 4px; }
+:where([data-density="compact"]) button.link { padding: 1px 0; }
+:where([data-density="compact"]) button.pill { border-radius: 999px; }
+:where([data-density="compact"]) .icon-btn { padding: 3px; border-radius: 4px; }
+:where([data-density="compact"]) input, :where([data-density="compact"]) select { padding: 1px 6px; border-radius: 4px; }
+:where([data-density="compact"]) select { padding-right: 20px; }
+:where([data-density="compact"]) input[type="checkbox"] { width: 14px; height: 14px; }
+:where([data-density="compact"]) textarea { padding: 4px 6px; line-height: 1.4; border-radius: 4px; }
+:where([data-density="compact"]) .badge { padding: 0 7px; }
+
+/* ===== 工具頁 ===== */
+:where([data-density="compact"]) .tool:not([hidden]) { gap: 4px; padding: 4px; }
+:where([data-density="compact"]) .toolbar { gap: 4px 14px; padding: 4px 8px; }
+:where([data-density="compact"]) .tb-field { gap: 6px; }
+:where([data-density="compact"]) .tb-field select { min-width: 110px; }
+:where([data-density="compact"]) .pane { gap: 4px; padding: 6px 8px; }
+:where([data-density="compact"]) .pane.left { gap: 0; }
+:where([data-density="compact"]) .pane-head { gap: 6px; }
+:where([data-density="compact"]) .pane-head h2 { gap: 6px; }
+:where([data-density="compact"]) .head-actions { gap: 3px; }
+:where([data-density="compact"]) .joined, :where([data-density="compact"]) .sql-block { gap: 4px; }
+:where([data-density="compact"]) .sql-block.collapsed { margin-top: 4px; padding-top: 4px; }
+:where([data-density="compact"]) .splitter.vertical::after { left: 2px; }
+:where([data-density="compact"]) .splitter.horizontal { height: 8px; }
+:where([data-density="compact"]) .splitter.horizontal::after { top: 3px; }
+:where([data-density="compact"]) .sql-options { gap: 4px; padding: 5px 8px; border-radius: 4px; }
+:where([data-density="compact"]) .sql-options label { gap: 6px; }
+:where([data-density="compact"]) .sql-options-row { gap: 4px 12px; }
+:where([data-density="compact"]) .actions-bar { gap: 4px; }
+:where([data-density="compact"]) .actions-bar button { padding-inline: 7px; }
+:where([data-density="compact"]) .grid { border-radius: 4px 4px 0 0; }
+:where([data-density="compact"]) thead th { padding: 2px 8px; }
+:where([data-density="compact"]) th.no { padding-inline: 2px; }
+:where([data-density="compact"]) .copy-rows { padding: 0 4px; }
+:where([data-density="compact"]) tbody td { padding: 1px 8px; }
+:where([data-density="compact"]) td.value input { padding: 0 4px; }
+:where([data-density="compact"]) td.row-actions { width: 32px; padding: 0 4px; }
+/* 刪除鈕不能撐高資料列。 */
+:where([data-density="compact"]) td.row-actions button { padding: 1px; }
+:where([data-density="compact"]) .empty { inset: 28px 0 0; }
+/* 上移的距離等於 .pane 的 gap，才會接在資料表下緣。 */
+:where([data-density="compact"]) .add-row { margin-top: -4px; padding: 3px 10px; border-radius: 0 0 4px 4px; }
+
+/* ===== 對話框與通知 ===== */
+:where([data-density="compact"]) .modal { gap: 6px; padding: 10px; }
+:where([data-density="compact"]) .dup-list { border-radius: 4px; }
+:where([data-density="compact"]) .dup-list li { padding: 2px 8px; }
+:where([data-density="compact"]) .actions { gap: 6px; }
+:where([data-density="compact"]) .toast-host { gap: 4px; }
+:where([data-density="compact"]) .toast { gap: 6px; padding: 4px 4px 4px 10px; border-radius: 6px; }
+:where([data-density="compact"]) .changelog-list { gap: 4px; }
+:where([data-density="compact"]) .changelog summary { padding: 4px 10px; }
+:where([data-density="compact"]) .changelog ul { padding: 6px 10px 6px 28px; }
+:where([data-density="compact"]) .changelog li + li { margin-top: 2px; }
+
+/* ===== 設定 ===== */
+:where([data-density="compact"]) .settings { padding: 10px 14px; }
+:where([data-density="compact"]) .cat-list { gap: 4px; }
+:where([data-density="compact"]) .cat { gap: 10px; padding: 5px 10px; }
+:where([data-density="compact"]) .crumbs { gap: 4px; margin-bottom: 6px; }
+:where([data-density="compact"]) .crumbs h1 { margin: 0; }
+:where([data-density="compact"]) .setting { gap: 10px; padding: 5px 10px; }
+:where([data-density="compact"]) .setting.card, :where([data-density="compact"]) .setting-expander { margin-bottom: 4px; }
+:where([data-density="compact"]) .setting-control { gap: 6px; }
+:where([data-density="compact"]) .setting.nested { padding-left: 40px; }
+:where([data-density="compact"]) .font-size input { padding: 0; }
+:where([data-density="compact"]) input[role="switch"] { width: 32px; height: 16px; }
+:where([data-density="compact"]) input[role="switch"]::before { top: 2px; left: 3px; width: 10px; height: 10px; }
+:where([data-density="compact"]) input[role="switch"]:checked::before { left: 17px; }
+:where([data-density="compact"]) .group { padding: 6px 10px; margin-bottom: 6px; }
+:where([data-density="compact"]) .group h2 { margin-bottom: 3px; }
+:where([data-density="compact"]) .row { gap: 8px; padding: 3px 0; }
+:where([data-density="compact"]) kbd { padding: 0 4px; }
+:where([data-density="compact"]) .keys { gap: 2px 6px; }
+:where([data-density="compact"]) .shortcut-search { gap: 6px; }
+:where([data-density="compact"]) .shortcut-search input { padding-left: 32px; }
+:where([data-density="compact"]) .shortcut-note { margin: 2px 0 4px; }
+:where([data-density="compact"]) .shortcuts li { gap: 2px 8px; min-height: 28px; padding: 1px 0; }
+:where([data-density="compact"]) .shortcut-editor { gap: 4px 6px; }
+
+/* ===== 更新通知列與導覽 ===== */
+:where([data-density="compact"]) .update-banner { gap: 8px; padding: 3px 10px; }
+:where([data-density="compact"]) .tour { padding: 10px; }
+:where([data-density="compact"]) .tour p { margin: 2px 0 8px; }
+
+/* ===== 關於 ===== */
+:where([data-density="compact"]) .about { gap: 8px; padding: 8px; }
+:where([data-density="compact"]) .hero { padding: 12px; border-radius: 8px; }
+:where([data-density="compact"]) .hero img { width: 64px; height: 64px; }
+:where([data-density="compact"]) .hero h1 { margin-top: 6px; }
+:where([data-density="compact"]) .hero p { margin-top: 0; }
+:where([data-density="compact"]) .hero .version { min-height: 28px; margin-top: 8px; padding: 0 12px; }
+:where([data-density="compact"]) .about-cards { gap: 8px; }
+:where([data-density="compact"]) .about-card { gap: 8px; padding: 10px 12px; border-radius: 6px; }
+:where([data-density="compact"]) .about-item { gap: 8px; }
+:where([data-density="compact"]) .about-icon { width: 26px; height: 26px; border-radius: 6px; }
+:where([data-density="compact"]) .stack { gap: 3px 10px; margin-top: 3px; }
+:where([data-density="compact"]) .chip { padding: 0 8px; }
+
+/* ===== 內建瀏覽器 ===== */
+:where([data-density="compact"]) .browser-bar { padding: 4px 4px 3px; }
+:where([data-density="compact"]) .browser-nav button { width: 28px; height: 28px; }
+:where([data-density="compact"]) .browser-fallback { gap: 8px; padding: 12px; }
+
+/* ===== 開發者工具 ===== */
+:where([data-density="compact"]) .devpanel header { gap: 8px; padding: 2px 6px; }
+:where([data-density="compact"]) .devpanel header button { padding: 1px 6px; }
+:where([data-density="compact"]) .dev-tree, :where([data-density="compact"]) .dev-props { padding: 3px 6px; }
+:where([data-density="compact"]) .dev-name { padding: 0 4px; }
+:where([data-density="compact"]) .dev-props input { margin-bottom: 4px; padding: 1px 6px; }
+
+/* ===== 說明頁 ===== */
+:where([data-density="compact"]) .help { padding: 8px 14px 24px; line-height: 1.5; }
+:where([data-density="compact"]) .help h2 { margin: 22px 0 8px; padding-bottom: 4px; }
+:where([data-density="compact"]) .help h3 { margin: 12px 0 3px; }
+:where([data-density="compact"]) .help p { margin: 4px 0; }
+:where([data-density="compact"]) .help .lead { margin: 0 0 8px; }
+:where([data-density="compact"]) .help .toc { gap: 4px; margin-top: 8px; }
+:where([data-density="compact"]) .help .toc a { padding: 1px 10px; }
+:where([data-density="compact"]) .help .tip { padding: 6px 12px; margin: 8px 0; }
+:where([data-density="compact"]) .help .convert { gap: 10px; margin: 8px 0; }
+:where([data-density="compact"]) .help .out { padding: 4px 8px; margin-bottom: 6px; }
+:where([data-density="compact"]) .help table { margin: 6px 0; }
+:where([data-density="compact"]) .help th, :where([data-density="compact"]) .help td { padding: 3px 8px; }
+:where([data-density="compact"]) .help .steps { margin: 8px 0; }
+:where([data-density="compact"]) .help .steps > li { padding-bottom: 8px; }
+:where([data-density="compact"]) .help .mock, :where([data-density="compact"]) .help .legend { margin: 8px 0; }
+:where([data-density="compact"]) .help .legend { gap: 4px 14px; }
+:where([data-density="compact"]) .help details { margin: 4px 0; padding: 0 10px; }
+:where([data-density="compact"]) .help summary { padding: 5px 0; }
+:where([data-density="compact"]) .help footer { margin-top: 22px; padding-top: 8px; }
