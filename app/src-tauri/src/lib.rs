@@ -2,6 +2,7 @@ mod browser;
 mod commands;
 mod fonts;
 mod help;
+mod updater;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -14,6 +15,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     builder
+        .manage(updater::UpdateState::default())
         .invoke_handler(tauri::generate_handler![
             commands::process,
             commands::paste_text,
@@ -27,7 +29,12 @@ pub fn run() {
             browser::browser_set_bounds,
             browser::browser_action,
             browser::browser_url,
-            browser::browser_close
+            browser::browser_close,
+            updater::update_size,
+            updater::update_download,
+            updater::update_cancel,
+            updater::update_install,
+            updater::update_result
         ])
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");

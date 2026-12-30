@@ -21,6 +21,7 @@ export const platform = {
     onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
   },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
+  takeUpdateResult: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
   copyText: vi.fn(async (_text: string) => {}),
   readText: vi.fn(async (): Promise<string> => ""),
@@ -34,5 +35,6 @@ export function resetPlatform() {
   platform.openHelpFile.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");
   platform.checkForUpdate.mockImplementation(async () => null);
+  platform.takeUpdateResult.mockImplementation(async () => null);
   platform.readText.mockImplementation(async () => "");
 }
