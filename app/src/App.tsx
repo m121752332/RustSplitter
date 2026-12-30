@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import DevPanel from "./components/DevPanel";
 import Snowfall from "./components/Snowfall";
-import { ToastProvider } from "./components/Toasts";
+import { ToastHost, ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateDialog, { UpdateResultDialog } from "./components/UpdateDialog";
 import { Icon, type IconName } from "./components/Icons";
@@ -183,6 +183,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           />
         )}
       </main>
+      {view !== "github" && <ToastHost />}
       <Snowfall />
       {dialog}
       {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}

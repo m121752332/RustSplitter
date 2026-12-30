@@ -82,7 +82,7 @@
       <tr><td class="nowrap">手动加数据或修改</td><td>直接在「{tool.joinedTitle}」框里打字，每一条之间用当前的分隔符隔开，例如 <code>A-001|A-002</code>。</td></tr>
       <tr><td class="nowrap">补数据，不要覆盖</td><td>点「{tool.paste}」旁的「{tool.append}」或按 {key.append}，剪贴板内容会接在现有数据后面，已经有的值自动跳过。也可以点表格最下面的「＋ 新增一笔」手动输入，按 <kbd>Enter</kbd> 确认；或点一下某一行再按 {key.insertRow}，在它下面插入一条。</td></tr>
       <tr><td class="nowrap">修改某一条</td><td>在数据表双击那一条就能直接修改，<kbd>Enter</kbd> 或点别处确认、<kbd>Esc</kbd> 取消。改成和别条一样的值，或整个清空，都不会生效；要删除请点 ✕ 或按 {key.removeRow}。左边的分隔数据和 SQL 会一起更新。</td></tr>
-      <tr><td class="nowrap">不需要 SQL 条件</td><td>点「{tool.sql}」标题右边的眼睛按钮 {icon.eyeOff} 就会收起，上方的分隔数据框会撑满；再点一次打开。程序会记住，下次打开时保持一样。</td></tr>
+      <tr><td class="nowrap">不需要 SQL 条件</td><td>点「{tool.sql}」标题右边的眼睛按钮 {icon.eyeOff} 就会收起，上方的分隔数据框会撑满；再点一次打开。这只影响当前画面；要每次打开都隐藏，请到「{settings.title} › {settings.cat.general}」关掉「{settings.showSql}」。</td></tr>
       <tr><td class="nowrap">SQL 加上字段名称或改格式</td><td>点「{tool.sql}」标题右边的「{tool.sqlOptions}」按钮 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>）、勾选「{tool.unquote}」（只有纯数字的值不加引号，有前导零的料号如 <code>001</code> 仍会加引号），以及设置「{tool.itemsPerLine}」（括号内每 N 笔换一行，0 表示不换行，方便粘贴进 4GL 或 SQL*Plus）。设置会记住，下次打开沿用。</td></tr>
       <tr><td class="nowrap">把整列复制回 Excel</td><td>点数据表左上角的「{tool.rowNo}」表头，会复制全部数据的行号与内容（含标题行），粘贴到 Excel 会分成两列。</td></tr>
       <tr><td class="nowrap">重新开始</td><td>点「{tool.clear}」。</td></tr>
@@ -162,7 +162,10 @@
     <thead><tr><th class="nowrap">项目</th><th>说明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.showSql}</td><td>关掉后，每次打开程序时工具页都不展开 SQL 条件；眼睛按钮可以临时打开。</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.toastPosition}</td><td>复制、粘贴等通知出现的角落：右下、右上或左下。</td></tr>
+      <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 条，默认 3 条。鼠标停在通知上时不会消失。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有设置回到默认值。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
@@ -170,7 +173,6 @@
       <tr><td class="nowrap">{settings.fontSize}</td><td>觉得字太小可以在这里放大（10～24 pt），这份说明的字也会一起变大。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次打开程序和点「{tool.clear}」后使用的分隔符。</td></tr>
-      <tr><td class="nowrap">{tool.showSql}</td><td>关掉后工具页不展开 SQL 条件，和眼睛按钮是同一个设置。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 条件使用的字段名称，不能空白。</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>只有纯数字的值不加引号。</td></tr>

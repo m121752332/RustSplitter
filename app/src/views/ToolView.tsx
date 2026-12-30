@@ -56,6 +56,7 @@ export default function ToolView({
   const [pastedCount, setPastedCount] = useState(0);
   const [sql, setSql] = useState("");
   const [sqlError, setSqlError] = useState<string | null>(null);
+  const [showSqlPanel, setShowSqlPanel] = useState(settings.showSqlPanel);
   const [showSqlOptions, setShowSqlOptions] = useState(false);
   const [showDuplicates, setShowDuplicates] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -68,7 +69,7 @@ export default function ToolView({
   const joinedRef = useRef<HTMLDivElement>(null);
   const sqlRef = useRef<HTMLDivElement>(null);
 
-  const { column, itemsPerLine, unquoteNumbers, chunkSize, showSqlPanel, leftWidth, joinedPercent } = settings;
+  const { column, itemsPerLine, unquoteNumbers, chunkSize, leftWidth, joinedPercent } = settings;
   const committed = editing?.isNew ? items.filter((_, i) => i !== editing.index) : items;
 
   // 資料表 → 分隔資料（使用者正在輸入分隔資料時不覆寫）。
@@ -108,7 +109,7 @@ export default function ToolView({
       if (text.trim()) return text;
       toasts.show(t("toast.clipboardEmpty"), "warning");
     } catch {
-      toasts.show(t("toast.clipboardFailed"), "warning");
+      toasts.show(t("toast.clipboardFailed"), "error");
     }
     return null;
   }, [t, toasts]);
@@ -147,6 +148,8 @@ export default function ToolView({
 
   // 在設定頁改了預設分隔符號，回來時直接套用。
   useEffect(() => setSeparator(settings.delimiter), [settings.delimiter]);
+  // 眼睛按鈕只切換當次畫面；在設定頁改了才以設定為準。
+  useEffect(() => setShowSqlPanel(settings.showSqlPanel), [settings.showSqlPanel]);
 
   // 直接編輯分隔資料 → 切開成資料表。
   useEffect(() => {
@@ -172,7 +175,7 @@ export default function ToolView({
       await copyText(text);
       toasts.show(done);
     } catch {
-      toasts.show(t("toast.clipboardFailed"), "warning");
+      toasts.show(t("toast.clipboardFailed"), "error");
     }
   }
 
@@ -248,7 +251,7 @@ export default function ToolView({
     });
   }
 
-  const toggleSql = () => update({ showSqlPanel: !showSqlPanel });
+  const toggleSql = () => setShowSqlPanel((v) => !v);
   const copySql = () => copy(sql);
 
   // 在別頁或開著對話框時不作用，免得看不到就改了資料。

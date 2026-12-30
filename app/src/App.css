@@ -12,7 +12,7 @@ h2 { font-size: calc(15rem / 14); margin: 0; }
 /* ===== 外框與側邊欄 ===== */
 .shell { display: grid; grid-template-columns: calc(180rem / 14) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100vh; }
 .shell.collapsed { grid-template-columns: 56px minmax(0, 1fr); }
-.sidebar { background: var(--sidebar); color: var(--sidebar-ink); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); }
+.sidebar { grid-area: 1 / 1; background: var(--sidebar); color: var(--sidebar-ink); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); }
 .sidebar button { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
 .shell.collapsed .sidebar button { justify-content: center; padding: 0; }
 .shell.collapsed .nav-label { display: none; }
@@ -24,7 +24,7 @@ h2 { font-size: calc(15rem / 14); margin: 0; }
 .sidebar button[aria-current="page"]::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--sidebar-marker); }
 .nav-toggle { margin-bottom: 6px; }
 
-.content { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.content { grid-area: 1 / 2; position: relative; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 
 /* ===== 共用控制項 ===== */
@@ -119,13 +119,29 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .dup-list li { display: flex; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--line); font-family: var(--font); }
 .dup-list li:last-child { border-bottom: 0; }
 .actions { display: flex; gap: 8px; align-items: center; }
-.toast-host { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 30; pointer-events: none; }
-.toast { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: min(420px, calc(100vw - 32px)); padding: 8px 8px 8px 14px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--success); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
-.toast-text { min-width: 0; overflow-wrap: anywhere; }
+/* 通知疊在外框的內容格上：不蓋側邊欄與開發者工具，側邊欄展開時會跟著移動。 */
+.toast-host { grid-area: 1 / 2; z-index: 30; display: flex; flex-direction: column; gap: 8px; margin: 16px; pointer-events: none; }
+.toast-host.bottomRight { align-self: end; justify-self: end; align-items: flex-end; --toast-from: 40px; }
+.toast-host.bottomLeft { align-self: end; justify-self: start; align-items: flex-start; --toast-from: -40px; }
+/* 最新的一則靠近上緣；工具頁的上緣距離由 ToastHost 量測。 */
+.toast-host.topRight { align-self: start; justify-self: end; align-items: flex-end; flex-direction: column-reverse; --toast-from: 40px; }
+.toast { --tone: var(--success); color: var(--ink); display: flex; align-items: center; gap: 10px; max-width: min(420px, 100%); min-height: 44px; padding: 8px 8px 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--tone) 8%, var(--panel)); border: 1px solid var(--line); border-left: 4px solid var(--tone); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); animation: toast-in .2s ease-out; transition: opacity .2s, transform .2s; }
+.toast.info { --tone: var(--accent); }
+.toast.warning { --tone: #d29922; }
+.toast.error { --tone: var(--danger); }
+.toast.closing { opacity: 0; transform: translateX(var(--toast-from, 0)); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(var(--toast-from, 0)); } }
+.toast-icon { flex: none; color: color-mix(in srgb, var(--tone) 75%, var(--ink)); }
+.toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .toast button { flex: none; pointer-events: auto; }
+.toast.closing button { pointer-events: none; }
 .toast button:hover, .toast button:focus-visible { background: var(--head); color: var(--ink); }
-.toast.warning { border-left-color: #d29922; }
-.toast.info { border-left-color: var(--accent); }
+/* 放在 GitHub 頁工具列的空位：固定一行高，不能撐高工具列，否則網頁的位置會跳動。 */
+.toast-host.inline { flex: 1; min-width: 0; height: 35px; margin: 0 10px; justify-content: center; align-items: center; }
+.toast-host.inline .toast { min-height: 0; height: 100%; padding-block: 0; box-shadow: none; }
+.toast-host.inline .toast:not(:last-child) { display: none; }
+.toast-host.inline .toast-text { display: block; white-space: nowrap; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; transition: none; } }
 
 .modal.changelog { width: min(600px, 90vw); outline: none; }
 .changelog-list { overflow: auto; display: grid; gap: 8px; }
@@ -288,7 +304,7 @@ progress::-webkit-progress-value { background: var(--accent); }
 
 /* ===== 開發者工具 ===== */
 .shell.with-dev { grid-template-rows: minmax(0, 1fr) 40vh; }
-.devpanel { grid-column: 1 / -1; position: relative; z-index: 25; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-top: 2px solid var(--accent); }
+.devpanel { grid-area: 2 / 1 / auto / -1; position: relative; z-index: 25; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-top: 2px solid var(--accent); }
 .devpanel header { display: flex; align-items: center; gap: 12px; padding: 4px 10px; background: var(--head); border-bottom: 1px solid var(--line); }
 .devpanel header button { padding: 3px 8px; }
 .dev-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); font-family: "Cascadia Mono", Consolas, Menlo, monospace; }
