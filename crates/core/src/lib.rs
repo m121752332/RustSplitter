@@ -4,7 +4,7 @@
 //!
 //! 1. [`split`]：把從 Excel / 文字貼上的內容依分隔符號切成儲存格（支援 Excel 的雙引號跳脫）。
 //! 2. [`clean`]：修剪空白、去掉空值、去重並統計重複項。
-//! 3. [`sql`]：組成 `col IN (...)` 條件，超過上限（Oracle 預設 1000）自動拆成 `OR`。
+//! 3. [`sql`]：組成 `col IN (...)` 條件（欄位可留空），超過上限（Oracle 預設 1000）自動拆成 `OR`。
 //!
 //! 前端（Tauri）與 CLI 都只呼叫 [`process`] 這個入口，保證兩邊行為一致。
 
@@ -20,7 +20,7 @@ pub use delimiter::Delimiter;
 pub use error::{Error, Result};
 pub use paste::{AppendResult, PasteResult, append, paste, split_text};
 pub use split::{split_cells, split_table};
-pub use sql::{SqlOptions, build_in_condition};
+pub use sql::{SqlCondition, SqlOptions, build_in_condition};
 
 /// 一次處理的完整選項。
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -58,7 +58,7 @@ pub fn process(input: &str, opts: &ProcessOptions) -> Result<ProcessResult> {
     let sql = if items.is_empty() {
         None
     } else {
-        Some(build_in_condition(&items, &opts.sql)?)
+        Some(build_in_condition(&items, &opts.sql)?.sql)
     };
     Ok(ProcessResult {
         delimiter,

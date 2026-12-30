@@ -83,7 +83,7 @@
       <tr><td class="nowrap">补数据，不要覆盖</td><td>点「{tool.paste}」旁的「{tool.append}」或按 {key.append}，剪贴板内容会接在现有数据后面，已经有的值自动跳过。也可以点表格最下面的「＋ 新增一笔」手动输入，按 <kbd>Enter</kbd> 确认；或点一下某一行再按 {key.insertRow}，在它下面插入一条。</td></tr>
       <tr><td class="nowrap">修改某一条</td><td>在数据表双击那一条就能直接修改，<kbd>Enter</kbd> 或点别处确认、<kbd>Esc</kbd> 取消。改成和别条一样的值，或整个清空，都不会生效；要删除请点 ✕ 或按 {key.removeRow}。左边的分隔数据和 SQL 会一起更新。</td></tr>
       <tr><td class="nowrap">不需要 SQL 条件</td><td>点「{tool.sql}」标题右边的眼睛按钮 {icon.eyeOff} 就会收起，上方的分隔数据框会撑满；再点一次打开。这只影响当前画面；要每次打开都隐藏，请到「{settings.title} › {settings.cat.general}」关掉「{settings.showSql}」。</td></tr>
-      <tr><td class="nowrap">SQL 加上字段名称或改格式</td><td>点「{tool.sql}」标题右边的「{tool.sqlOptions}」按钮 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>）、勾选「{tool.unquote}」（只有纯数字的值不加引号，有前导零的料号如 <code>001</code> 仍会加引号），以及设置「{tool.itemsPerLine}」（括号内每 N 笔换一行，0 表示不换行，方便粘贴进 4GL 或 SQL*Plus）。设置会记住，下次打开沿用。</td></tr>
+      <tr><td class="nowrap">SQL 加上字段名称或改格式</td><td>点「{tool.sql}」标题右边的「{tool.sqlOptions}」按钮 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>，留空只输出括号）、勾选「{tool.unquote}」（全部都是数字时不加引号；只要有一笔不是数字，或像料号 <code>001</code> 有前导零，就全部加引号并显示提醒），以及设置「{tool.itemsPerLine}」（括号内每 N 笔换一行，0 表示不换行，方便粘贴进 4GL 或 SQL*Plus）。设置会记住，下次打开沿用。</td></tr>
       <tr><td class="nowrap">把整列复制回 Excel</td><td>点数据表左上角的「{tool.rowNo}」表头，会复制全部数据的行号与内容（含标题行），粘贴到 Excel 会分成两列。</td></tr>
       <tr><td class="nowrap">重新开始</td><td>点「{tool.clear}」。</td></tr>
       <tr><td class="nowrap">调整左右宽度</td><td>用鼠标拖动左右两个面板中间的分隔条，位置会记住；双击分隔条恢复默认。</td></tr>
@@ -116,7 +116,7 @@
   </details>
   <details>
     <summary>超过 1000 笔，Oracle 会不会出现 ORA-01795？</summary>
-    <p>不会。Oracle 的单一 IN 列表最多 1000 个值，超过时程序会自动每 1000 笔拆成一组，用 <code>OR</code> 连接，例如 <code>(ima01 IN (...) OR ima01 IN (...))</code>，外面再包一层括号，接在其他 <code>AND</code> 条件后面也不会出错。每组上限可以在「{settings.title} › {settings.cat.sql}」调小。</p>
+    <p>不会。Oracle 的单一 IN 列表最多 1000 个值，超过时程序会自动每 1000 笔拆成一组，用 <code>OR</code> 连接，例如 <code>(ima01 IN (...) OR ima01 IN (...))</code>，外面再包一层括号，接在其他 <code>AND</code> 条件后面也不会出错。拆组时，SQL 上方会提醒共有几笔、拆成几组。每组上限可以在「{settings.title} › {settings.cat.sql}」调小。</p>
   </details>
   <details>
     <summary>我在工具栏换了分隔符，下次打开又变回来？</summary>
@@ -174,8 +174,8 @@
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次打开程序和点「{tool.clear}」后使用的分隔符。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
-      <tr><td class="nowrap">{tool.column}</td><td>SQL 条件使用的字段名称，不能空白。</td></tr>
-      <tr><td class="nowrap">{tool.unquote}</td><td>只有纯数字的值不加引号。</td></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>SQL 条件使用的字段名称。留空时只输出括号，例如 <code>('A-001','A-002')</code>；超过上限要拆组时暂用 <code>col</code>。</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>全部都是数字时不加引号；有一笔不是就全部加引号。</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括号内每 N 笔换一行。</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>超过这个笔数就拆成多组，用 <code>OR</code> 连接。</td></tr>
       <tr><th colspan="2">{settings.cat.update}</th></tr>
