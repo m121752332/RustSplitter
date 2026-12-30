@@ -32,6 +32,7 @@ async function pasteABC(user: ReturnType<typeof userEvent.setup>) {
 
 const rows = () => within(screen.getByRole("table", { name: "資料清單" })).getAllByRole("row").slice(1);
 const joined = () => screen.getByLabelText("PIP 分隔資料");
+const condition = (sql: string, extra = {}) => ({ sql, groups: 1, placeholderColumn: false, quotedAll: false, ...extra });
 const sql = () => screen.getByLabelText("SQL 條件");
 
 describe("工具頁", () => {
@@ -39,7 +40,7 @@ describe("工具頁", () => {
     resetPlatform();
     for (const f of Object.values(api)) f.mockReset();
     api.buildSql.mockImplementation(async (items: string[], o: { column: string }) =>
-      items.length ? `${o.column} IN (${items.map((i) => `'${i}'`).join(",")})` : "",
+      condition(`${o.column} IN (${items.map((i) => `'${i}'`).join(",")})`),
     );
     api.splitText.mockImplementation(async (text: string, d: { kind: string }) => {
       const sep = { pipe: "|", comma: ",", semicolon: ";", colon: ":", whitespace: " " }[d.kind]!;
@@ -208,6 +209,23 @@ describe("工具頁", () => {
     expect(screen.getByText(/超過 1000 筆會自動拆成多組 IN/)).toBeInTheDocument();
   });
 
+  it("SQL 提醒：已拆組、暫用 col、資料不全是數字；沒事時不顯示", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await waitFor(() => expect(sql()).toHaveValue("ima01 IN ('A','B','C')"));
+    expect(document.querySelector(".sql-notes")).toBeNull();
+
+    api.buildSql.mockResolvedValue(condition("X", { groups: 2, placeholderColumn: true, quotedAll: true }));
+    await user.click(screen.getByRole("button", { name: "SQL 選項" }));
+    await user.clear(screen.getByLabelText("欄位名稱"));
+    await waitFor(() => expect(document.querySelectorAll(".sql-notes p")).toHaveLength(3));
+    expect(screen.getByText("共 3 筆，超過每組上限 1000 筆，已拆成 2 組以 OR 串接")).toBeInTheDocument();
+    expect(screen.getByText(/暫用 col/)).toBeInTheDocument();
+    expect(screen.getByText(/已全部加上引號/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(loadSettings().column).toBe("");
+  });
+
   it("眼睛按鈕只切換這次的畫面，不改設定", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: "隱藏 SQL 條件" }));
@@ -230,9 +248,9 @@ describe("工具頁", () => {
 
   it("Rust 回傳錯誤時顯示在 SQL 區", async () => {
     const user = setup();
-    api.buildSql.mockRejectedValue(new Error("SQL 欄位名稱不可為空"));
+    api.buildSql.mockRejectedValue(new Error("SQL 欄位名稱含不允許的字元：a b"));
     await pasteABC(user);
-    expect(await screen.findByRole("alert")).toHaveTextContent("SQL 欄位名稱不可為空");
+    expect(await screen.findByRole("alert")).toHaveTextContent("SQL 欄位名稱含不允許的字元：a b");
   });
 
   it("工具列切換語言與主題", async () => {

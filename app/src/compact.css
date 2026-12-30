@@ -40,6 +40,7 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .splitter.vertical::after { left: 2px; }
 :where([data-density="compact"]) .splitter.horizontal { height: 8px; }
 :where([data-density="compact"]) .splitter.horizontal::after { top: 3px; }
+:where([data-density="compact"]) .sql-notes { padding: 2px 8px; border-radius: 4px; }
 :where([data-density="compact"]) .sql-options { gap: 4px; padding: 5px 8px; border-radius: 4px; }
 :where([data-density="compact"]) .sql-options label { gap: 6px; }
 :where([data-density="compact"]) .sql-options-row { gap: 4px 12px; }

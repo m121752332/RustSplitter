@@ -90,4 +90,12 @@ async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
 export const pasteText = (text: string) => call<PasteResult>("paste_text", { text });
 export const appendText = (existing: string[], text: string) => call<AppendResult>("append_text", { existing, text });
 export const splitText = (text: string, delimiter: Delimiter) => call<string[]>("split_text", { text, delimiter });
-export const buildSql = (items: string[], options: SqlOptions) => call<string>("build_sql", { items, options });
+/** 組好的 SQL 與要提醒使用者的狀態，欄位說明見 crates/core/src/sql.rs。 */
+export interface SqlCondition {
+  sql: string;
+  groups: number;
+  placeholderColumn: boolean;
+  quotedAll: boolean;
+}
+
+export const buildSql = (items: string[], options: SqlOptions) => call<SqlCondition>("build_sql", { items, options });

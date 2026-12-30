@@ -123,3 +123,26 @@ test("精簡加最大字體時，導覽 12 步與更新視窗都不超出最小�
   await expect(app.locator(".modal.update")).toBeVisible();
   expect(await fits(".modal.update"), "更新視窗").toBe(true);
 });
+
+for (const language of ["zh-TW", "en"]) {
+  for (const fontSize of [14, 24]) {
+    test(`精簡時 SQL 提醒與選項都出現，SQL 不被切掉 ${language} 字體 ${fontSize}`, async ({ app }) => {
+      await configure(app, { density: "compact", language, fontSize, column: "", chunkSize: 1, unquoteNumbers: true });
+      await app.setViewportSize({ width: 720, height: 480 });
+      await setClipboard(app, "A1\nB2\nC3");
+      await app.keyboard.press("Alt+p");
+      await expect(app.locator(".sql-notes p")).toHaveCount(3);
+      await app.locator('.sql-block [aria-expanded="false"]').click();
+      const left = app.locator(".pane.left");
+      const [joined, block, notes] = [await box(app, "#joined"), await box(app, ".sql-block"), await box(app, ".sql-notes")];
+      expect(joined.y + joined.height).toBeLessThanOrEqual(block.y);
+      expect(notes.height).toBeGreaterThanOrEqual(20);
+      // 最大字體放不下時，左欄可以捲到底。
+      if (fontSize > 14) await left.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      const [pane, sql] = [await box(app, ".pane.left"), await box(app, "#sql")];
+      expect(sql.height).toBeGreaterThanOrEqual(40);
+      expect(sql.y + sql.height).toBeLessThanOrEqual(pane.y + pane.height);
+      expect(await left.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+}
