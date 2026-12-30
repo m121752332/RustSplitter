@@ -62,6 +62,7 @@ export default function ToolView({
   const [condition, setCondition] = useState(EMPTY_SQL);
   const sql = condition.sql;
   const [sqlError, setSqlError] = useState<string | null>(null);
+  const [showSqlPanel, setShowSqlPanel] = useState(settings.showSqlPanel);
   const [showSqlOptions, setShowSqlOptions] = useState(false);
   const [showDuplicates, setShowDuplicates] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -74,7 +75,7 @@ export default function ToolView({
   const joinedRef = useRef<HTMLDivElement>(null);
   const sqlRef = useRef<HTMLDivElement>(null);
 
-  const { column, itemsPerLine, unquoteNumbers, chunkSize, showSqlPanel, leftWidth, joinedPercent } = settings;
+  const { column, itemsPerLine, unquoteNumbers, chunkSize, leftWidth, joinedPercent } = settings;
   const committed = editing?.isNew ? items.filter((_, i) => i !== editing.index) : items;
 
   // 資料表 → 分隔資料（使用者正在輸入分隔資料時不覆寫）。
@@ -115,7 +116,7 @@ export default function ToolView({
       if (text.trim()) return text;
       toasts.show(t("toast.clipboardEmpty"), "warning");
     } catch {
-      toasts.show(t("toast.clipboardFailed"), "warning");
+      toasts.show(t("toast.clipboardFailed"), "error");
     }
     return null;
   }, [t, toasts]);
@@ -154,6 +155,8 @@ export default function ToolView({
 
   // 在設定頁改了預設分隔符號，回來時直接套用。
   useEffect(() => setSeparator(settings.delimiter), [settings.delimiter]);
+  // 眼睛按鈕只切換當次畫面；在設定頁改了才以設定為準。
+  useEffect(() => setShowSqlPanel(settings.showSqlPanel), [settings.showSqlPanel]);
 
   // 直接編輯分隔資料 → 切開成資料表。
   useEffect(() => {
@@ -179,7 +182,7 @@ export default function ToolView({
       await copyText(text);
       toasts.show(done);
     } catch {
-      toasts.show(t("toast.clipboardFailed"), "warning");
+      toasts.show(t("toast.clipboardFailed"), "error");
     }
   }
 
@@ -261,7 +264,7 @@ export default function ToolView({
     condition.quotedAll && t("tool.sqlQuotedNote"),
   ].filter((n) => n !== false);
 
-  const toggleSql = () => update({ showSqlPanel: !showSqlPanel });
+  const toggleSql = () => setShowSqlPanel((v) => !v);
   const copySql = () => copy(sql);
 
   // 在別頁或開著對話框時不作用，免得看不到就改了資料。
@@ -284,8 +287,8 @@ export default function ToolView({
 
   return (
     <div className="tool" hidden={!active}>
-      <div className="toolbar card" data-tour="toolbar">
-        <div className="tb-field">
+      <div className="toolbar card">
+        <div className="tb-field" data-tour="delimiter">
           <span aria-hidden>{t("tool.delimiter")}</span>
           <select aria-label={t("tool.delimiter")} value={separator} onChange={(e) => setSeparator(e.target.value as JoinKind)}>
             {JOIN_KINDS.map((k) => (
@@ -295,7 +298,7 @@ export default function ToolView({
             ))}
           </select>
         </div>
-        <div className="tb-field">
+        <div className="tb-field" data-tour="language">
           <Icon name="languages" className="accent" />
           <span aria-hidden>{t("settings.language")}</span>
           <select aria-label={t("settings.language")} value={settings.language} onChange={(e) => update({ language: e.target.value as Language })}>
@@ -306,7 +309,7 @@ export default function ToolView({
             ))}
           </select>
         </div>
-        <div className="tb-field">
+        <div className="tb-field" data-tour="theme">
           <Icon name="palette" className="accent" />
           <span aria-hidden>{t("settings.theme")}</span>
           <select aria-label={t("settings.theme")} value={settings.theme} onChange={(e) => update({ theme: e.target.value as ThemeId })}>
@@ -328,7 +331,7 @@ export default function ToolView({
           >
             <Icon name="keyboard" />
           </button>
-          <button type="button" className="pill accent-text" onClick={onStartTour}>
+          <button type="button" className="pill accent-text" data-tour="replay" onClick={onStartTour}>
             <Icon name="compass" />
             {t("tool.guide")}
           </button>
@@ -347,7 +350,7 @@ export default function ToolView({
                 <Icon name="database" size={18} />
                 <label htmlFor="joined">{t("tool.joinedTitle")}</label>
               </h2>
-              <button type="button" className="icon-btn" aria-label={t("tool.copyJoined")} title={withKey(t("tool.copyJoined"), "copyJoined")} onClick={() => copy(joinedText)}>
+              <button type="button" className="icon-btn" data-tour="copyJoined" aria-label={t("tool.copyJoined")} title={withKey(t("tool.copyJoined"), "copyJoined")} onClick={() => copy(joinedText)}>
                 <Icon name="clipboard" />
               </button>
             </div>
@@ -470,8 +473,8 @@ export default function ToolView({
         />
 
         <section className="pane right card">
-          <div className="actions-bar" data-tour="paste">
-            <button type="button" className="success" title={withKey(t("tool.paste"), "paste")} onClick={paste}>
+          <div className="actions-bar">
+            <button type="button" className="success" data-tour="paste" title={withKey(t("tool.paste"), "paste")} onClick={paste}>
               <Icon name="clipboard" />
               {t("tool.paste")}
             </button>
@@ -483,18 +486,18 @@ export default function ToolView({
               <Icon name="list" />
               {t("tool.duplicatesCount", { count: duplicates.length })}
             </button>
-            <button type="button" className="danger-outline" title={withKey(t("tool.clear"), "clear")} onClick={clearAll}>
+            <button type="button" className="danger-outline" data-tour="clear" title={withKey(t("tool.clear"), "clear")} onClick={clearAll}>
               <Icon name="x" />
               {t("tool.clear")}
             </button>
           </div>
 
-          <div className="grid" tabIndex={-1} onKeyDown={onTableKey}>
+          <div className="grid" data-tour="table" tabIndex={-1} onKeyDown={onTableKey}>
             <table aria-label={t("tool.listTitle")}>
               <thead>
                 <tr>
                   <th className="no">
-                    <button type="button" className="copy-rows" aria-label={t("tool.copyRows")} title={withKey(t("tool.copyRows"), "copyRows")} onClick={copyRows}>
+                    <button type="button" className="copy-rows" data-tour="copyRows" aria-label={t("tool.copyRows")} title={withKey(t("tool.copyRows"), "copyRows")} onClick={copyRows}>
                       {t("tool.rowNo")}
                       <Icon name="clipboard" size={13} />
                     </button>
@@ -559,7 +562,7 @@ export default function ToolView({
               </div>
             )}
           </div>
-          <button type="button" className="add-row" title={withKey(t("shortcut.addRow"), "addRow")} onClick={() => startNewRow(items.length)}>
+          <button type="button" className="add-row" data-tour="addRow" title={withKey(t("shortcut.addRow"), "addRow")} onClick={() => startNewRow(items.length)}>
             <Icon name="plus" />
             {t("tool.addRow", { key: keyText("insertRow") })}
           </button>

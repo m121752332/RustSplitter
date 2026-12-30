@@ -82,7 +82,7 @@
       <tr><td class="nowrap">手動加資料或修改</td><td>直接在「{tool.joinedTitle}」框裡打字，每一筆之間用目前的分隔符號隔開，例如 <code>A-001|A-002</code>。</td></tr>
       <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 {key.append}，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認；或點一下某一列再按 {key.insertRow}，在它下面插入一筆。</td></tr>
       <tr><td class="nowrap">修改某一筆</td><td>在資料表雙擊那一筆就能直接修改，<kbd>Enter</kbd> 或點別處確認、<kbd>Esc</kbd> 取消。改成和別筆一樣的值，或整個清空，都不會生效；要刪除請按 ✕ 或 {key.removeRow}。左邊的分隔資料和 SQL 會一起更新。</td></tr>
-      <tr><td class="nowrap">不需要 SQL 條件</td><td>按「{tool.sql}」標題右邊的眼睛按鈕 {icon.eyeOff} 就會收起來，上方的分隔資料框會撐滿；再按一次打開。程式會記住，下次開啟時維持一樣。</td></tr>
+      <tr><td class="nowrap">不需要 SQL 條件</td><td>按「{tool.sql}」標題右邊的眼睛按鈕 {icon.eyeOff} 就會收起來，上方的分隔資料框會撐滿；再按一次打開。這只影響目前的畫面；要每次開啟都隱藏，請到「{settings.title} › {settings.cat.general}」關掉「{settings.showSql}」。</td></tr>
       <tr><td class="nowrap">SQL 加上欄位名稱或改格式</td><td>按「{tool.sql}」標題右邊的「{tool.sqlOptions}」按鈕 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>，留空只輸出括號）、勾選「{tool.unquote}」（全部都是數字時不加引號；只要有一筆不是數字，或像料號 <code>001</code> 有前導零，就全部加引號並顯示提醒），以及設定「{tool.itemsPerLine}」（括號內每 N 筆換一行，0 代表不換行，方便貼進 4GL 或 SQL*Plus）。設定會記住，下次開啟沿用。</td></tr>
       <tr><td class="nowrap">把整欄複製回 Excel</td><td>按資料表左上角的「{tool.rowNo}」表頭，會複製全部資料的行號與內容（含標題列），貼到 Excel 會分成兩欄。</td></tr>
       <tr><td class="nowrap">重新開始</td><td>按「{tool.clear}」。</td></tr>
@@ -128,7 +128,7 @@
   </details>
   <details>
     <summary>怎麼更新到新版本？</summary>
-    <p>程式啟動時會自動檢查。有新版本時畫面上方會出現提示，按「{update.install}」就會在程式內下載並更新。也可以到「{settings.title} › {settings.cat.update}」或左側選單的「{nav.about}」頁手動檢查。</p>
+    <p>程式啟動時會自動檢查。有新版本時會跳出「{update.title}」視窗，列出更新內容和檔案大小。按「{update.install}」開始下載，下載中可以按「{update.cancel}」；完成後按「{update.restart}」就會安裝並重新開啟，再告訴你更新是否成功。也可以到「{settings.title} › {settings.cat.update}」或左側選單的「{nav.about}」頁手動檢查。</p>
   </details>
 
   <h2 id="keys">快捷鍵與設定</h2>
@@ -139,7 +139,7 @@
     <thead><tr><th class="nowrap">按鍵</th><th>功能</th></tr></thead>
     <tbody>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>回到「工具」頁；導覽進行中則是略過導覽，編輯資料時則是取消修改。</td></tr>
-      <tr><td class="nowrap">工具頁右上角「{tool.guide}」</td><td>重看操作導覽（第一次開啟程式時會自動播放一次）。導覽中可按 <kbd>Esc</kbd> 略過。</td></tr>
+      <tr><td class="nowrap">工具頁右上角「{tool.guide}」</td><td>重看操作導覽（第一次開啟程式時會自動播放一次）。導覽中按 <kbd>空白鍵</kbd> 或 <kbd>→</kbd> 到下一步、<kbd>←</kbd> 回上一步、<kbd>Esc</kbd> 略過。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>複製輸入框或資料表中選取的文字。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>在「{tool.joinedTitle}」框內貼上文字。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>在輸入框內全選。</td></tr>
@@ -162,7 +162,10 @@
     <thead><tr><th class="nowrap">項目</th><th>說明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.showSql}</td><td>關掉後，每次開啟程式時工具頁都不展開 SQL 條件；眼睛按鈕可以臨時打開。</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.toastPosition}</td><td>複製、貼上等通知出現的角落：右下、右上或左下。</td></tr>
+      <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 則，預設 3 則。滑鼠停在通知上時不會消失。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有設定回到預設值。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
@@ -170,7 +173,6 @@
       <tr><td class="nowrap">{settings.fontSize}</td><td>覺得字太小可以在這裡放大（10～24 pt），這份說明的字也會一起變大。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次開啟程式和按「{tool.clear}」後使用的分隔符號。</td></tr>
-      <tr><td class="nowrap">{tool.showSql}</td><td>關掉後工具頁不展開 SQL 條件，和眼睛按鈕是同一個設定。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 條件使用的欄位名稱。留空時只輸出括號，例如 <code>('A-001','A-002')</code>；超過上限要拆組時暫用 <code>col</code>。</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>全部都是數字時不加引號；有一筆不是就全部加引號。</td></tr>

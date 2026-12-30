@@ -82,7 +82,7 @@
       <tr><td class="nowrap">手動で追加・編集する</td><td>「{tool.joinedTitle}」欄に直接入力します。値の間は現在の区切り文字で区切ります（例：<code>A-001|A-002</code>）。</td></tr>
       <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か {key.append} を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力して <kbd>Enter</kbd> で確定するか、行をクリックして {key.insertRow} を押すとその下に挿入できます。</td></tr>
       <tr><td class="nowrap">値を修正する</td><td>表の値をダブルクリックすると直接編集できます。<kbd>Enter</kbd> かほかの場所のクリックで確定、<kbd>Esc</kbd> で取り消し。ほかの行と同じ値や空の値にはできません。削除するには ✕ か {key.removeRow} を押します。左の区切りデータと SQL も更新されます。</td></tr>
-      <tr><td class="nowrap">SQL 条件を隠す</td><td>「{tool.sql}」タイトル右の目のボタン {icon.eyeOff} を押すと折りたたまれ、上の区切りデータ欄が広がります。もう一度押すと表示されます。状態は次回の起動時も引き継がれます。</td></tr>
+      <tr><td class="nowrap">SQL 条件を隠す</td><td>「{tool.sql}」タイトル右の目のボタン {icon.eyeOff} を押すと折りたたまれ、上の区切りデータ欄が広がります。もう一度押すと表示されます。これは今の画面だけの切り替えです。起動のたびに隠すには「{settings.title} › {settings.cat.general}」で「{settings.showSql}」をオフにします。</td></tr>
       <tr><td class="nowrap">SQL に列名を付ける・書式を変える</td><td>「{tool.sql}」タイトル右の「{tool.sqlOptions}」ボタン {icon.sliders} を押すと、「{tool.column}」（例：<code>ima01</code>、<code>ima_file.ima01</code>。空なら括弧だけを出力）、「{tool.unquote}」（すべて数値のときだけ引用符を外します。数値以外や <code>001</code> のような先頭ゼロ付きの値が 1 件でもあれば、すべて引用符で囲み、お知らせを表示します）、「{tool.itemsPerLine}」（括弧内を N 件ごとに改行。0 は改行なし。4GL や SQL*Plus に貼るときに便利）を設定できます。設定は次回も引き継がれます。</td></tr>
       <tr><td class="nowrap">列を Excel に戻す</td><td>表の左上にある「{tool.rowNo}」見出しをクリックします。全データの行番号と内容が見出し付きでコピーされ、Excel に貼り付けると 2 列になります。</td></tr>
       <tr><td class="nowrap">最初からやり直す</td><td>「{tool.clear}」をクリックします。</td></tr>
@@ -128,7 +128,7 @@
   </details>
   <details>
     <summary>新しいバージョンに更新するには？</summary>
-    <p>起動時に自動で確認します。新しいバージョンがあると画面上部にお知らせが表示され、「{update.install}」を押すとアプリ内でダウンロードして更新します。「{settings.title} › {settings.cat.update}」または左側のメニューの「{nav.about}」ページから手動で確認することもできます。</p>
+    <p>起動時に自動で確認します。新しいバージョンがあると「{update.title}」ウィンドウが開き、更新内容とファイルサイズが表示されます。「{update.install}」でダウンロードを始め、途中で「{update.cancel}」もできます。完了後に「{update.restart}」を押すとインストールして開き直し、更新が成功したかどうかをお知らせします。「{settings.title} › {settings.cat.update}」または左側のメニューの「{nav.about}」ページから手動で確認することもできます。</p>
   </details>
 
   <h2 id="keys">ショートカットと設定</h2>
@@ -139,7 +139,7 @@
     <thead><tr><th class="nowrap">キー</th><th>動作</th></tr></thead>
     <tbody>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>「ツール」ページに戻ります。ガイド中はガイドをスキップし、値の編集中は編集を取り消します。</td></tr>
-      <tr><td class="nowrap">{tool.guide}（ツール右上）</td><td>操作ガイドをもう一度見ます。初回起動時にも一度自動で再生されます。<kbd>Esc</kbd> でスキップできます。</td></tr>
+      <tr><td class="nowrap">{tool.guide}（ツール右上）</td><td>操作ガイドをもう一度見ます。初回起動時にも一度自動で再生されます。ガイド中は <kbd>Space</kbd> か <kbd>→</kbd> で次へ、<kbd>←</kbd> で戻り、<kbd>Esc</kbd> でスキップします。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>テキストボックスまたはデータ表で選択した内容をコピーします。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>「{tool.joinedTitle}」欄にテキストを貼り付けます。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>テキストボックス内をすべて選択します。</td></tr>
@@ -162,7 +162,10 @@
     <thead><tr><th class="nowrap">項目</th><th>説明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.showSql}</td><td>オフにすると、起動時にツールページの SQL 条件が折りたたまれます。目のボタンで一時的に表示できます。</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.toastPosition}</td><td>コピーや貼り付けなどの通知を表示する隅：右下、右上、左下。</td></tr>
+      <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 件、既定は 3 件です。マウスを通知の上に置いている間は消えません。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>すべての設定を既定値に戻します。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
@@ -170,7 +173,6 @@
       <tr><td class="nowrap">{settings.fontSize}</td><td>文字が小さいときはここで大きくします（10～24 pt）。このヘルプの文字も一緒に大きくなります。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>起動時と「{tool.clear}」の後に使う区切り文字です。</td></tr>
-      <tr><td class="nowrap">{tool.showSql}</td><td>オフにするとツールページの SQL 条件が折りたたまれます。目のボタンと同じ設定です。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 条件で使う列名です。空にすると <code>('A-001','A-002')</code> のように括弧だけを出力します。上限を超えて分割するときは仮に <code>col</code> を使います。</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>すべて数値のときは引用符で囲みません。1 件でも数値以外があれば、すべて囲みます。</td></tr>
