@@ -13,9 +13,9 @@ rustsplitter — 把貼上的資料切開、去重，產生 SQL IN 條件
 用法: rustsplitter [選項] < 檔案
 
 選項:
-  -c, --column <名稱>     SQL 欄位名稱（預設 ima01）
+  -c, --column <名稱>     SQL 欄位名稱（預設 ima01；給空字串只輸出括號）
   -d, --delim <方式>      auto|newline|tab|comma|semicolon|pipe|colon|space|<自訂字串>
-  -n, --unquote-numbers   純數字不加引號
+  -n, --unquote-numbers   全部都是數字時不加引號，有一筆不是就全部加
       --chunk <N>         每組 IN 上限（預設 1000）
       --per-line <N>      每行幾個值（預設 0 = 不換行）
   -i, --ignore-case       去重時忽略大小寫

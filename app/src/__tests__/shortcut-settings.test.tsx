@@ -24,7 +24,7 @@ describe("鍵盤快捷鍵設定", () => {
     resetPlatform();
     platform.readText.mockImplementation(async () => "A\nB");
     api.pasteText.mockResolvedValue({ items: ["A", "B"], duplicates: [], pastedCount: 2 });
-    api.buildSql.mockResolvedValue("ima01 IN ('A','B')");
+    api.buildSql.mockResolvedValue({ sql: "ima01 IN ('A','B')", groups: 1, placeholderColumn: false, quotedAll: false });
   });
   afterEach(() => vi.restoreAllMocks());
 
@@ -123,7 +123,7 @@ describe("資料表快捷鍵", () => {
     resetPlatform();
     platform.readText.mockImplementation(async () => "A\nB");
     api.pasteText.mockResolvedValue({ items: ["A", "B"], duplicates: [], pastedCount: 2 });
-    api.buildSql.mockResolvedValue("");
+    api.buildSql.mockResolvedValue({ sql: "", groups: 0, placeholderColumn: false, quotedAll: false });
   });
 
   it("F2 編輯、自訂的刪除鍵只在選取列時作用", async () => {

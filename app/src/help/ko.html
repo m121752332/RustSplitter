@@ -83,7 +83,7 @@
       <tr><td class="nowrap">덮어쓰지 않고 추가</td><td>「{tool.paste}」 옆의 「{tool.append}」를 누르거나 {key.append}를 누르면 클립보드 내용이 기존 행 뒤에 추가되고, 이미 있는 값은 건너뜁니다. 표 맨 아래의 「＋ 한 건 추가」로 직접 입력하고 <kbd>Enter</kbd>로 확정하거나, 행을 클릭한 뒤 {key.insertRow}를 누르면 그 아래에 삽입됩니다.</td></tr>
       <tr><td class="nowrap">값 수정</td><td>표에서 값을 두 번 클릭하면 바로 수정할 수 있습니다. <kbd>Enter</kbd>나 다른 곳 클릭으로 확정, <kbd>Esc</kbd>로 취소합니다. 다른 행과 같은 값이나 빈 값으로는 바꿀 수 없습니다. 삭제하려면 ✕를 클릭하거나 {key.removeRow}를 누르세요. 왼쪽 구분 데이터와 SQL도 함께 갱신됩니다.</td></tr>
       <tr><td class="nowrap">SQL 조건 숨기기</td><td>「{tool.sql}」 제목 오른쪽의 눈 버튼 {icon.eyeOff}을 누르면 접히고 위의 구분 데이터 칸이 넓어집니다. 다시 누르면 표시됩니다. 상태는 다음에 실행할 때도 유지됩니다.</td></tr>
-      <tr><td class="nowrap">SQL에 열 이름 추가·형식 변경</td><td>「{tool.sql}」 제목 오른쪽의 「{tool.sqlOptions}」 버튼 {icon.sliders}을 누르면 「{tool.column}」(예: <code>ima01</code>, <code>ima_file.ima01</code>), 「{tool.unquote}」(숫자로만 된 값에만 적용되며 <code>001</code>처럼 앞자리가 0인 품번은 따옴표로 감쌉니다), 「{tool.itemsPerLine}」(괄호 안을 N개마다 줄바꿈, 0은 줄바꿈 없음. 4GL이나 SQL*Plus에 붙여넣을 때 편리)를 설정할 수 있습니다. 설정은 다음에도 유지됩니다.</td></tr>
+      <tr><td class="nowrap">SQL에 열 이름 추가·형식 변경</td><td>「{tool.sql}」 제목 오른쪽의 「{tool.sqlOptions}」 버튼 {icon.sliders}을 누르면 「{tool.column}」(예: <code>ima01</code>, <code>ima_file.ima01</code>, 비우면 괄호만 출력), 「{tool.unquote}」(모든 값이 숫자일 때만 따옴표를 뺍니다. 숫자가 아닌 값이나 <code>001</code>처럼 앞자리가 0인 값이 하나라도 있으면 모두 따옴표로 감싸고 안내를 표시합니다), 「{tool.itemsPerLine}」(괄호 안을 N개마다 줄바꿈, 0은 줄바꿈 없음. 4GL이나 SQL*Plus에 붙여넣을 때 편리)를 설정할 수 있습니다. 설정은 다음에도 유지됩니다.</td></tr>
       <tr><td class="nowrap">열을 Excel로 다시 복사</td><td>표 왼쪽 위의 「{tool.rowNo}」 머리글을 클릭합니다. 모든 데이터의 행 번호와 내용이 머리글 행과 함께 복사되며, Excel에 붙여넣으면 두 열이 됩니다.</td></tr>
       <tr><td class="nowrap">처음부터 다시 시작</td><td>「{tool.clear}」를 클릭합니다.</td></tr>
       <tr><td class="nowrap">패널 너비 조절</td><td>왼쪽과 오른쪽 패널 사이의 막대를 드래그합니다. 위치는 기억되며, 막대를 두 번 클릭하면 기본값으로 돌아갑니다.</td></tr>
@@ -116,7 +116,7 @@
   </details>
   <details>
     <summary>1000개가 넘으면 Oracle에서 ORA-01795 오류가 나나요?</summary>
-    <p>아니요. Oracle의 IN 목록은 하나당 최대 1000개이므로, 넘으면 1000개씩 그룹으로 나눠 <code>OR</code>로 연결합니다(예: <code>(ima01 IN (...) OR ima01 IN (...))</code>). 전체를 괄호로 감싸므로 다른 <code>AND</code> 조건 뒤에 붙여도 올바르게 동작합니다. 한 묶음의 최대 개수는 「{settings.title} › {settings.cat.sql}」에서 줄일 수 있습니다.</p>
+    <p>아니요. Oracle의 IN 목록은 하나당 최대 1000개이므로, 넘으면 1000개씩 그룹으로 나눠 <code>OR</code>로 연결합니다(예: <code>(ima01 IN (...) OR ima01 IN (...))</code>). 전체를 괄호로 감싸므로 다른 <code>AND</code> 조건 뒤에 붙여도 올바르게 동작합니다. 나눴을 때는 SQL 위에 개수와 묶음 수를 표시합니다. 한 묶음의 최대 개수는 「{settings.title} › {settings.cat.sql}」에서 줄일 수 있습니다.</p>
   </details>
   <details>
     <summary>도구 모음에서 구분자를 바꿨는데 다음에 열면 원래대로 돌아가 있습니다.</summary>
@@ -172,8 +172,8 @@
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>앱을 시작할 때와 「{tool.clear}」 후에 사용할 구분자입니다.</td></tr>
       <tr><td class="nowrap">{tool.showSql}</td><td>끄면 도구 페이지의 SQL 조건이 접힙니다. 눈 버튼과 같은 설정입니다.</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
-      <tr><td class="nowrap">{tool.column}</td><td>SQL 조건에 사용할 열 이름입니다. 비워 둘 수 없습니다.</td></tr>
-      <tr><td class="nowrap">{tool.unquote}</td><td>숫자로만 된 값에만 따옴표를 붙이지 않습니다.</td></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>SQL 조건에 사용할 열 이름입니다. 비우면 <code>('A-001','A-002')</code>처럼 괄호만 출력하고, 한도를 넘어 나눌 때는 임시로 <code>col</code>을 사용합니다.</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>모든 값이 숫자이면 따옴표를 붙이지 않습니다. 하나라도 숫자가 아니면 모두 붙입니다.</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>괄호 안을 N개마다 줄바꿈합니다.</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>이 개수를 넘으면 여러 묶음으로 나눠 <code>OR</code>로 연결합니다.</td></tr>
       <tr><th colspan="2">{settings.cat.update}</th></tr>
