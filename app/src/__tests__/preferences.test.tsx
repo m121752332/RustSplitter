@@ -37,6 +37,21 @@ describe("使用者介面偏好設置", () => {
     await user.click(screen.getByRole("button", { name: "恢復 14 pt" }));
     expect(root.style.fontSize).toBe("14px");
   });
+
+  it("版面配置密度立即套用並儲存，預設是「預設」", async () => {
+    const user = await openCategory(/^使用者介面/);
+    const root = document.documentElement;
+    const select = screen.getByRole("combobox", { name: "版面配置密度" });
+    expect(select).toHaveDisplayValue("預設");
+    expect(root.dataset.density).toBe("default");
+
+    await user.selectOptions(select, "精簡");
+    expect(root.dataset.density).toBe("compact");
+    expect(loadSettings().density).toBe("compact");
+
+    await user.selectOptions(select, "預設");
+    expect(root.dataset.density).toBe("default");
+  });
 });
 
 describe("字型清單讀取失敗", () => {

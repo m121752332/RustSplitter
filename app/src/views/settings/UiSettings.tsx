@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { SettingCard, SettingExpander } from "../../components/SettingCard";
+import { DENSITIES, type Density } from "../../density";
 import { FONT_SIZE, type FontFamily } from "../../font";
 import type { MessageKey } from "../../i18n";
 import { listFonts } from "../../platform";
 import { useSettings } from "../../state";
 import { availableThemes, type ThemeId } from "../../theme";
 
-/** 使用者介面偏好設置：主題、字型、字體大小。 */
+/** 使用者介面偏好設置：主題、字型、字體大小、版面配置密度。 */
 export default function UiSettings() {
   const { settings, update, t, now } = useSettings();
   const [fonts, setFonts] = useState<FontFamily[]>([]);
@@ -56,6 +57,15 @@ export default function UiSettings() {
           </button>
         </div>
       </SettingExpander>
+      <SettingCard icon="rows" title={t("settings.density")} desc={t("settings.density.desc")}>
+        <select aria-label={t("settings.density")} value={settings.density} onChange={(e) => update({ density: e.target.value as Density })}>
+          {DENSITIES.map((id) => (
+            <option key={id} value={id}>
+              {t(`density.${id}`)}
+            </option>
+          ))}
+        </select>
+      </SettingCard>
     </>
   );
 }
