@@ -11,6 +11,103 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.2.0",
+    date: "2026-12-31",
+    changes: [
+      {
+        "zh-TW": "新增 App 內截圖（Windows 按 Alt+F5，macOS 按 ⇧⌘S）與截圖管理頁，可預覽、複製、刪除，並自訂截圖資料夾",
+        "zh-CN": "新增 App 内截图（Windows 按 Alt+F5，macOS 按 ⇧⌘S）与截图管理页，可预览、复制、删除，并自定义截图文件夹",
+        en: "Added in-app screenshots (Alt+F5 on Windows, ⇧⌘S on macOS) and a Screenshots page to preview, copy and delete them, with a configurable folder",
+        ja: "アプリ内スクリーンショット（Windows は Alt+F5、macOS は ⇧⌘S）と管理画面を追加しました：プレビュー、コピー、削除ができ、保存先も変更できます",
+        ko: "앱 내 스크린샷(Windows는 Alt+F5, macOS는 ⇧⌘S)과 관리 화면을 추가했습니다: 미리 보기, 복사, 삭제가 가능하고 저장 폴더도 바꿀 수 있습니다",
+      },
+      {
+        "zh-TW": "新增工作列常駐：按 ✕ 會收到背景繼續執行，要結束程式請用圖示右鍵選單的「關閉」；可在「設定 › 一般」關掉（Linux 預設關閉）",
+        "zh-CN": "新增任务栏常驻：点 ✕ 会收到后台继续运行，要退出程序请用图标右键菜单的“关闭”；可在“设置 › 常规”关掉（Linux 默认关闭）",
+        en: "The app now keeps running in the tray when you click ✕; choose Quit from the tray icon's menu to exit. Turn this off in Settings › General (off by default on Linux)",
+        ja: "タスクトレイに常駐するようになりました：✕ を押してもバックグラウンドで動作し、終了するにはアイコンの右クリックメニューで「終了」を選びます。「設定 › 一般」でオフにできます（Linux は既定でオフ）",
+        ko: "작업 표시줄 상주를 추가했습니다: ✕를 눌러도 백그라운드에서 계속 실행되며, 끝내려면 아이콘의 오른쪽 클릭 메뉴에서 '종료'를 선택하세요. '설정 › 일반'에서 끌 수 있습니다(Linux는 기본으로 꺼짐)",
+      },
+      {
+        "zh-TW": "重複開啟程式時，會叫回原本的視窗，不會再多開一份",
+        "zh-CN": "重复打开程序时，会唤回原来的窗口，不会再多开一份",
+        en: "Opening the app again now brings back the existing window instead of starting a second copy",
+        ja: "アプリを重ねて起動すると、2 つ目を開かずに元のウィンドウを表示します",
+        ko: "앱을 다시 실행하면 새로 열지 않고 기존 창을 표시합니다",
+      },
+      {
+        "zh-TW": "SQL「數值不加引號」改成整批判斷：全部都是數字才不加引號，有一筆不是就全部加上",
+        "zh-CN": "SQL“数值不加引号”改成整批判断：全部都是数字才不加引号，有一条不是就全部加上",
+        en: "Unquoted numbers in SQL are now decided for the whole list: quotes are left out only when every value is a number",
+        ja: "SQL の数値の引用符は全体で判断するようになりました：すべて数値のときだけ省略し、1 件でも違えばすべてに付けます",
+        ko: "SQL 숫자의 따옴표를 전체 기준으로 판단합니다: 모두 숫자일 때만 생략하고, 하나라도 아니면 모두 붙입니다",
+      },
+      {
+        "zh-TW": "SQL 條件會提醒拆成幾組、是否全部加了引號；欄位名稱可以留空，只產生括號內的清單",
+        "zh-CN": "SQL 条件会提醒拆成几组、是否全部加了引号；字段名称可以留空，只生成括号内的列表",
+        en: "The SQL condition now notes how many groups it was split into and when all values were quoted; the column name can be left empty to get only the list in parentheses",
+        ja: "SQL 条件に、分割したグループ数やすべてに引用符を付けたことを表示します。列名を空にすると、括弧内のリストだけを生成します",
+        ko: "SQL 조건에 나뉜 그룹 수와 전체 따옴표 적용 여부를 알려 줍니다. 열 이름을 비우면 괄호 안의 목록만 만듭니다",
+      },
+      {
+        "zh-TW": "新增資料時按 Enter 可以連續輸入下一筆；視窗較窄時按鈕只顯示圖示",
+        "zh-CN": "新增数据时按 Enter 可以连续输入下一条；窗口较窄时按钮只显示图标",
+        en: "Press Enter while adding a row to go straight to the next one; buttons shrink to icons when space is tight",
+        ja: "行の追加中に Enter を押すと、続けて次の行を入力できます。幅が狭いときはボタンがアイコンだけになります",
+        ko: "행을 추가할 때 Enter를 누르면 다음 행을 이어서 입력할 수 있습니다. 폭이 좁으면 버튼이 아이콘만 표시됩니다",
+      },
+      {
+        "zh-TW": "按「資料內容」表頭可以只複製資料，不含行號（Windows 按 Alt+L，macOS 按 ⌥⌘L）",
+        "zh-CN": "点“数据内容”表头可以只复制数据，不含行号（Windows 按 Alt+L，macOS 按 ⌥⌘L）",
+        en: "Click the “Value” column header to copy only the values, without row numbers (Alt+L on Windows, ⌥⌘L on macOS)",
+        ja: "「内容」の見出しを押すと、行番号なしでデータだけをコピーできます（Windows は Alt+L、macOS は ⌥⌘L）",
+        ko: "‘내용’ 머리글을 누르면 행 번호 없이 데이터만 복사합니다(Windows는 Alt+L, macOS는 ⌥⌘L)",
+      },
+      {
+        "zh-TW": "新增精簡標題列與版面配置密度（預設／精簡），畫面可以放進更多資料",
+        "zh-CN": "新增精简标题栏与布局密度（默认／紧凑），画面可以放进更多数据",
+        en: "Added a compact title bar and a layout density setting (Default / Compact) to fit more data on screen",
+        ja: "コンパクトなタイトルバーとレイアウト密度（標準／コンパクト）を追加し、より多くのデータを表示できます",
+        ko: "간결한 제목 표시줄과 레이아웃 밀도(기본/간결하게)를 추가해 화면에 더 많은 데이터를 표시할 수 있습니다",
+      },
+      {
+        "zh-TW": "通知可以選擇出現位置與同時顯示的數量，滑鼠停在上面時不會消失",
+        "zh-CN": "通知可以选择出现位置与同时显示的数量，鼠标停在上面时不会消失",
+        en: "Choose where notifications appear and how many show at once; they stay while the pointer is over them",
+        ja: "通知の位置と同時に表示する数を選べます。マウスを重ねている間は消えません",
+        ko: "알림 위치와 동시에 표시할 수를 고를 수 있으며, 마우스를 올려 두면 사라지지 않습니다",
+      },
+      {
+        "zh-TW": "新的更新視窗：顯示更新內容、檔案大小與下載進度，下載中可以取消",
+        "zh-CN": "新的更新窗口：显示更新内容、文件大小与下载进度，下载中可以取消",
+        en: "New update window with release notes, file size and download progress, and downloads can be cancelled",
+        ja: "新しい更新ウィンドウ：更新内容、ファイルサイズ、ダウンロードの進み具合を表示し、途中で取り消せます",
+        ko: "새 업데이트 창: 변경 내용, 파일 크기, 다운로드 진행률을 표시하며 다운로드를 취소할 수 있습니다",
+      },
+      {
+        "zh-TW": "使用導覽擴充為 12 步，帶你認識主要功能",
+        "zh-CN": "使用导览扩充为 12 步，带你认识主要功能",
+        en: "The quick tour now has 12 steps covering the main features",
+        ja: "使い方ガイドを 12 ステップに増やし、主な機能を紹介します",
+        ko: "사용 안내를 12단계로 늘려 주요 기능을 소개합니다",
+      },
+      {
+        "zh-TW": "說明與 GitHub 頁可以改用預設瀏覽器開啟；設定頁的分類卡片會顯示目前的設定",
+        "zh-CN": "帮助与 GitHub 页可以改用默认浏览器打开；设置页的分类卡片会显示当前的设置",
+        en: "Help and GitHub can open in your default browser; the category cards in Settings show the current values",
+        ja: "ヘルプと GitHub を既定のブラウザーで開けます。設定画面の分類カードには現在の設定を表示します",
+        ko: "도움말과 GitHub를 기본 브라우저로 열 수 있고, 설정 화면의 분류 카드에 현재 설정이 표시됩니다",
+      },
+      {
+        "zh-TW": "紅白聖誕主題會飄雪",
+        "zh-CN": "红白圣诞主题会飘雪",
+        en: "The Christmas theme now has falling snow",
+        ja: "クリスマステーマで雪が降るようになりました",
+        ko: "크리스마스 테마에서 눈이 내립니다",
+      },
+    ],
+  },
+  {
     version: "0.1.4",
     date: "2026-12-29",
     changes: [

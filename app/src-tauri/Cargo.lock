@@ -3113,7 +3113,7 @@ dependencies = [
 
 [[package]]
 name = "rustsplitter-app"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "block2",
  "cairo-rs",
@@ -3144,7 +3144,7 @@ dependencies = [
 
 [[package]]
 name = "rustsplitter-core"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
