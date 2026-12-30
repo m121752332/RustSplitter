@@ -39,7 +39,7 @@ docs/DESIGN.md     設計文件
 
 ## 指令
 
-需要 Rust stable（最低 1.85，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
+需要 Rust stable（core 與 CLI 最低 1.85，桌面殼因 Tauri 要 1.92，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
 
 在根目錄執行：
 
