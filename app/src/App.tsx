@@ -29,6 +29,7 @@ import SettingsView, { type SettingsCategory } from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
+import "./compact.css";
 
 type View = "tools" | "screenshots" | "settings" | "help" | "github" | "about";
 

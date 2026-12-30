@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { applyDensity } from "./density";
 import { applyFont } from "./font";
 import { translate, type MessageKey, type TParams } from "./i18n";
 import { defaultSettings, loadSettings, saveSettings, type Settings } from "./settings";
@@ -34,6 +35,8 @@ export function SettingsProvider({ children, now = new Date() }: { children: Rea
   }, [settings.theme, settings.language, now]);
 
   useEffect(() => applyFont(document.documentElement, settings.font, settings.fontSize), [settings.font, settings.fontSize]);
+
+  useEffect(() => applyDensity(document.documentElement, settings.density), [settings.density]);
 
   const update = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
   // 恢復預設時保留「已看過導覽」，避免重設後又跳出導覽。

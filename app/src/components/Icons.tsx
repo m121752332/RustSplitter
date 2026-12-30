@@ -36,6 +36,7 @@ const paths = {
   code: "M8 6l-6 6 6 6M16 6l6 6-6 6",
   font: "M4 20 12 4l8 16M7 14h10",
   textSize: "M2 7V5h12v2M8 5v14M6 19h4M14 13v-2h8v2M18 11v8M16.5 19h3",
+  rows: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM21 7.5H3M21 12H3M21 16.5H3",
   history: "M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l4 2",
   pointer: "M4 4l7 17 2.5-7.5L21 11z",
   keyboard: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01M8 16h8",

@@ -28,7 +28,7 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       // 完整路徑可能很長，只顯示最後一層資料夾名稱。
       `${t("settings.shotFolder")} ${s.screenshotFolder.split(/[\\/]/).filter(Boolean).pop() ?? t("settings.shotFolder.default")}`,
     ),
-    ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`),
+    ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`, `${t("settings.density")} ${t(`density.${s.density}`)}`),
     shortcuts: changedKeys ? t("settings.summary.keysChanged", { count: changedKeys }) : t("settings.summary.keysDefault"),
     data: `${t("settings.defaultDelimiter")} ${t(`delim.${s.delimiter}`)}`,
     sql: join(
