@@ -20,7 +20,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型，updater.rs 下載更新
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -113,7 +113,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 - `app/src-tauri/tauri.conf.json`
 - `app/package.json` 與 `app/package-lock.json`
 
-同時在 `app/src/changelog.ts` 最上面加一筆：日期用台灣時間，每一項都要有五種語言，寫使用者看得懂的變化。其中的繁體中文會自動成為 GitHub Release 說明，也是程式內更新通知的內容；發版前可用 `node scripts/release-notes.mjs` 預覽。`changelog.test.ts` 只檢查 changelog、`package.json` 和 `tauri.conf.json` 的版本，其餘檔案要自己核對；`Cargo.lock` 沒更新會讓本機打包失敗（`--locked`）。
+同時在 `app/src/changelog.ts` 最上面加一筆：日期用台灣時間，每一項都要有五種語言，寫使用者看得懂的變化。其中的繁體中文會自動成為 GitHub Release 說明，也是程式內更新視窗的內容；發版前可用 `node scripts/release-notes.mjs` 預覽。`changelog.test.ts` 只檢查 changelog、`package.json` 和 `tauri.conf.json` 的版本，其餘檔案要自己核對；`Cargo.lock` 沒更新會讓本機打包失敗（`--locked`）。
 
 一般功能 PR 不要自行改版本號。
 

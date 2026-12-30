@@ -110,7 +110,7 @@ test.describe("導覽列、設定與說明", () => {
     await app.evaluate(() => localStorage.setItem("rustsplitter.settings.v1", '{"checkUpdatesOnStartup":false}'));
     await app.reload();
     const tour = app.getByRole("dialog", { name: "使用導覽" });
-    for (let step = 0; step < 3; step++) await tour.getByRole("button", { name: "下一步" }).click();
+    for (let step = 0; step < 11; step++) await tour.getByRole("button", { name: "下一步" }).click();
     await tour.getByRole("button", { name: "開始使用" }).click();
     await app.reload();
     await expect(joined(app)).toBeVisible();

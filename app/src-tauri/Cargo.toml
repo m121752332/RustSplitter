@@ -25,6 +25,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # 列出已安裝的字型
 fontdb = "0.24"
+# 取消下載更新
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# 下載更新；TLS 與系統代理由 tauri-plugin-updater 開啟的 feature 提供
+reqwest = { version = "0.13", default-features = false }
 
 # 自動更新只在桌面平台
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
