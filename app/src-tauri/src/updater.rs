@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use futures_util::future::{AbortHandle, Abortable, abortable};
+use futures_util::future::{AbortHandle, Abortable};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, ResourceId, State, Webview};
@@ -18,10 +18,36 @@ const MARKER: &str = "pending-update";
 
 #[derive(Default)]
 pub struct UpdateState {
-    /// 進行中的下載，用來取消。
-    abort: Mutex<Option<AbortHandle>>,
+    current: Mutex<Current>,
     /// 下載完成、簽章驗證過的安裝檔。
     package: Mutex<Option<Vec<u8>>>,
+}
+
+/// 進行中的下載。
+#[derive(Default)]
+struct Current {
+    abort: Option<AbortHandle>,
+    /// 編號到這裡為止的下載都已取消。取消可能比下載指令更早執行，所以要記下來。
+    cancelled: u32,
+}
+
+impl Current {
+    /// 登記新的下載；先前的下載會中斷，已經被取消的編號直接中斷。
+    fn start(&mut self, id: u32, handle: AbortHandle) {
+        if id <= self.cancelled {
+            handle.abort();
+        }
+        if let Some(previous) = self.abort.replace(handle) {
+            previous.abort();
+        }
+    }
+
+    fn cancel(&mut self, id: u32) {
+        self.cancelled = self.cancelled.max(id);
+        if let Some(handle) = self.abort.take() {
+            handle.abort();
+        }
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -46,74 +72,94 @@ fn find_update(webview: &Webview, rid: ResourceId) -> Result<Update, String> {
     update.map(|u| (*u).clone()).map_err(|e| e.to_string())
 }
 
-/// 更新檔大小。GitHub 的下載網址不接受 HEAD，所以開始下載、收到第一塊後就中斷。
+/// 不用外掛的 Update::download：網路很快時它的迴圈一直有資料可讀、不會讓出執行權，取消要等整個檔案下載完才生效。
+/// 走到這裡之前一定檢查過更新，TLS 的加密元件已由外掛設定好。
+async fn request(update: &Update) -> Result<reqwest::Response, String> {
+    let mut builder =
+        reqwest::Client::builder().user_agent(concat!("RustSplitter/", env!("CARGO_PKG_VERSION")));
+    if let Some(timeout) = update.timeout {
+        builder = builder.timeout(timeout);
+    }
+    let client = builder.build().map_err(|e| e.to_string())?;
+    let request = client
+        .get(update.download_url.clone())
+        .header("Accept", "application/octet-stream");
+    let response = request.send().await.map_err(|e| e.to_string())?;
+    response.error_for_status().map_err(|e| e.to_string())
+}
+
+/// 更新檔大小。GitHub 的下載網址不接受 HEAD，所以送出下載要求後只看標頭，不讀內容。
 #[tauri::command]
 pub async fn update_size(webview: Webview, rid: ResourceId) -> Result<Option<u64>, String> {
     let update = find_update(&webview, rid)?;
-    let (handle, registration) = AbortHandle::new_pair();
-    let size = Mutex::new(None);
-    let download = update.download(
-        |_, total| {
-            *size.lock().unwrap() = total;
-            handle.abort();
-        },
-        || {},
-    );
-    let result = Abortable::new(download, registration).await;
-    if let Ok(Err(e)) = result {
-        return Err(e.to_string());
-    }
-    Ok(size.into_inner().unwrap())
+    Ok(request(&update).await?.content_length())
 }
 
-/// 下載並驗證簽章；取消時回傳 false。
+/// 下載並驗證簽章；取消時回傳 false。id 由前端遞增，用來對應取消。
 #[tauri::command]
 pub async fn update_download(
     webview: Webview,
     state: State<'_, UpdateState>,
     rid: ResourceId,
+    id: u32,
     on_progress: Channel<Progress>,
 ) -> Result<bool, String> {
     let update = find_update(&webview, rid)?;
+    let (handle, registration) = AbortHandle::new_pair();
+    state.current.lock().unwrap().start(id, handle.clone());
+
+    // Abortable 處理連線卡住時的取消；資料源源不絕時靠迴圈裡的檢查。
+    let download = Abortable::new(download(&update, &handle, on_progress), registration);
+    let Ok(result) = download.await else {
+        return Ok(false);
+    };
+    let bytes = result?;
+    if !handle.is_aborted() {
+        update.verify(&bytes).map_err(|e| e.to_string())?;
+    }
+    // 驗證簽章要一點時間，這段期間也可能按了取消。
+    if handle.is_aborted() {
+        return Ok(false);
+    }
+    *state.package.lock().unwrap() = Some(bytes);
+    Ok(true)
+}
+
+/// 讀完整個檔案；取消時提早返回，內容不完整。
+async fn download(
+    update: &Update,
+    handle: &AbortHandle,
+    on_progress: Channel<Progress>,
+) -> Result<Vec<u8>, String> {
+    let mut response = request(update).await?;
+    let total = response.content_length();
     let start = Instant::now();
-    let mut received = 0;
     let mut last_report = None::<Instant>;
-    let download = update.download(
-        move |chunk, total| {
-            received += chunk as u64;
-            let due = last_report.is_none_or(|t| t.elapsed() >= REPORT_INTERVAL);
-            if due || Some(received) == total {
-                last_report = Some(Instant::now());
-                let seconds = start.elapsed().as_secs_f64().max(0.001);
-                let _ = on_progress.send(Progress {
-                    received,
-                    total,
-                    bytes_per_second: (received as f64 / seconds) as u64,
-                });
-            }
-        },
-        || {},
-    );
-    let (download, handle) = abortable(download);
-    if let Some(previous) = state.abort.lock().unwrap().replace(handle) {
-        previous.abort();
-    }
-    match download.await {
-        Ok(Ok(bytes)) => {
-            *state.package.lock().unwrap() = Some(bytes);
-            Ok(true)
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        if handle.is_aborted() {
+            break;
         }
-        Ok(Err(e)) => Err(e.to_string()),
-        Err(_aborted) => Ok(false),
+        bytes.extend_from_slice(&chunk);
+        let received = bytes.len() as u64;
+        let due = last_report.is_none_or(|t| t.elapsed() >= REPORT_INTERVAL);
+        if due || Some(received) == total {
+            last_report = Some(Instant::now());
+            let seconds = start.elapsed().as_secs_f64().max(0.001);
+            let _ = on_progress.send(Progress {
+                received,
+                total,
+                bytes_per_second: (received as f64 / seconds) as u64,
+            });
+        }
     }
+    Ok(bytes)
 }
 
 /// 取消下載，並釋放已下載的安裝檔。
 #[tauri::command]
-pub fn update_cancel(state: State<'_, UpdateState>) {
-    if let Some(handle) = state.abort.lock().unwrap().take() {
-        handle.abort();
-    }
+pub fn update_cancel(state: State<'_, UpdateState>, id: u32) {
+    state.current.lock().unwrap().cancel(id);
     state.package.lock().unwrap().take();
 }
 
@@ -182,6 +228,26 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn 取消會中斷下載_比下載先到也有效_不影響下一次() {
+        let mut current = Current::default();
+        let handle = || AbortHandle::new_pair().0;
+        let first = handle();
+        current.start(1, first.clone());
+        assert!(!first.is_aborted());
+        current.cancel(1);
+        assert!(first.is_aborted());
+
+        current.cancel(2);
+        let second = handle();
+        current.start(2, second.clone());
+        assert!(second.is_aborted());
+
+        let third = handle();
+        current.start(3, third.clone());
+        assert!(!third.is_aborted());
     }
 
     #[test]

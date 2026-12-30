@@ -77,6 +77,9 @@ export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();
 
+/** 每次下載的編號；取消可能比下載更早送達，Rust 端靠它對應。 */
+let downloadId = 0;
+
 /** 下載流程對應 src-tauri/src/updater.rs；外掛的前端 API 不能取消下載。 */
 export async function checkForUpdate(): Promise<AvailableUpdate | null> {
   const update = await check();
@@ -87,8 +90,8 @@ export async function checkForUpdate(): Promise<AvailableUpdate | null> {
     notes: update.body,
     date: update.date,
     size: () => invoke("update_size", { rid }),
-    download: (onProgress) => invoke("update_download", { rid, onProgress: new Channel<DownloadProgress>(onProgress) }),
-    cancel: () => invoke("update_cancel"),
+    download: (onProgress) => invoke("update_download", { rid, id: ++downloadId, onProgress: new Channel<DownloadProgress>(onProgress) }),
+    cancel: () => invoke("update_cancel", { id: downloadId }),
     install: () => invoke("update_install", { rid }),
   };
 }
