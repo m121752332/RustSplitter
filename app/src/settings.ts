@@ -6,13 +6,21 @@ import { LANGUAGES, type Language } from "./i18n";
 import type { ShortcutOverrides } from "./shortcuts";
 import { ALL_THEMES, type ThemeId } from "./theme";
 
+export const TOAST_POSITIONS = ["bottomRight", "topRight", "bottomLeft"] as const;
+export type ToastPosition = (typeof TOAST_POSITIONS)[number];
+export const TOAST_MAX = { min: 1, max: 5, default: 3 };
+
 export interface Settings {
   language: Language;
   theme: ThemeId;
   checkUpdatesOnStartup: boolean;
   tourDone: boolean;
   delimiter: JoinKind;
+  /** 工具頁是否顯示 SQL 條件；工具頁的眼睛按鈕只切換當次畫面，不改這裡。 */
   showSqlPanel: boolean;
+  toastPosition: ToastPosition;
+  /** 同時最多顯示幾則通知。 */
+  toastMax: number;
   column: string;
   unquoteNumbers: boolean;
   itemsPerLine: number;
@@ -43,6 +51,8 @@ export const defaultSettings: Settings = {
   tourDone: false,
   delimiter: "pipe",
   showSqlPanel: true,
+  toastPosition: "bottomRight",
+  toastMax: TOAST_MAX.default,
   column: "ima01",
   unquoteNumbers: false,
   itemsPerLine: 0,
@@ -86,6 +96,8 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   tourDone: isBool,
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
+  toastPosition: oneOf(TOAST_POSITIONS),
+  toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
   column: isString,
   unquoteNumbers: isBool,
   itemsPerLine: intAtLeast(0),

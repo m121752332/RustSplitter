@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "../components/Icons";
+import { ToastHost } from "../components/Toasts";
 import { browser, GITHUB_URL, openExternal, type BrowserAction, type BrowserBounds } from "../platform";
 import { useSettings } from "../state";
 
@@ -99,7 +100,7 @@ export default function GitHubView() {
             ))}
           </div>
         )}
-        <span className="spacer" />
+        <ToastHost inline />
         {!unavailable && (
           <button type="button" onClick={openInSystemBrowser}>
             {t("browser.external")}

@@ -89,3 +89,13 @@ for (const joinedPercent of [25, 75]) {
     expect(sql.y + sql.height).toBeLessThanOrEqual(pane.y + pane.height);
   });
 }
+
+test("精簡時通知也變矮，不超出內容區", async ({ app }) => {
+  await configure(app, { density: "compact" });
+  await app.getByRole("button", { name: "清空資料" }).click();
+  await app.locator(".toast").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const [toast, content] = [await box(app, ".toast"), await box(app, ".content")];
+  expect(toast.height).toBeLessThan(40);
+  expect(toast.x + toast.width).toBeLessThanOrEqual(content.x + content.width);
+  expect(toast.y + toast.height).toBeLessThanOrEqual(content.y + content.height);
+});

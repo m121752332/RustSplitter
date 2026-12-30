@@ -63,8 +63,10 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .dup-list { border-radius: 4px; }
 :where([data-density="compact"]) .dup-list li { padding: 2px 8px; }
 :where([data-density="compact"]) .actions { gap: 6px; }
-:where([data-density="compact"]) .toast-host { gap: 4px; }
-:where([data-density="compact"]) .toast { gap: 6px; padding: 4px 4px 4px 10px; border-radius: 6px; }
+:where([data-density="compact"]) .toast-host { gap: 4px; margin: 8px; }
+:where([data-density="compact"]) .toast { gap: 6px; min-height: 30px; padding: 3px 4px 3px 8px; border-radius: 6px; }
+/* 和精簡後的工具列按鈕同高，通知出現時不會撐高工具列。 */
+:where([data-density="compact"]) .toast-host.inline { height: 28px; margin: 0 6px; }
 :where([data-density="compact"]) .changelog-list { gap: 4px; }
 :where([data-density="compact"]) .changelog summary { padding: 4px 10px; }
 :where([data-density="compact"]) .changelog ul { padding: 6px 10px 6px 28px; }

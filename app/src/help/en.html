@@ -82,7 +82,7 @@
       <tr><td class="nowrap">Add or edit by hand</td><td>Type in the "{tool.joinedTitle}" box, with the current delimiter between values, for example <code>A-001|A-002</code>.</td></tr>
       <tr><td class="nowrap">Add more without replacing</td><td>Click "{tool.append}" next to "{tool.paste}" or press {key.append}. The clipboard is added after the existing rows and values already there are skipped. You can also click "+ Add a row" at the bottom of the table, type a value and press <kbd>Enter</kbd>, or click a row and press {key.insertRow} to add one below it.</td></tr>
       <tr><td class="nowrap">Edit a value</td><td>Double-click it in the table. <kbd>Enter</kbd> or clicking elsewhere confirms, <kbd>Esc</kbd> cancels. A value that already exists in another row, or an empty value, is not accepted; to delete a row, click ✕ or press {key.removeRow}. The delimited data and SQL on the left update too.</td></tr>
-      <tr><td class="nowrap">Hide the SQL condition</td><td>Click the eye button {icon.eyeOff} next to the "{tool.sql}" title to collapse it; the delimited data box above fills the space. Click again to show it. The app remembers your choice next time.</td></tr>
+      <tr><td class="nowrap">Hide the SQL condition</td><td>Click the eye button {icon.eyeOff} next to the "{tool.sql}" title to collapse it; the delimited data box above fills the space. Click again to show it. This only affects the current session. To keep it hidden every time, turn off "{settings.showSql}" in "{settings.title} › {settings.cat.general}".</td></tr>
       <tr><td class="nowrap">Add a column name or change the SQL format</td><td>Click the "{tool.sqlOptions}" button {icon.sliders} next to the "{tool.sql}" title. You can enter a "{tool.column}" (for example <code>ima01</code> or <code>ima_file.ima01</code>), tick "{tool.unquote}" (only values that are plain numbers lose their quotes; part numbers with leading zeros such as <code>001</code> stay quoted), and set "{tool.itemsPerLine}" (wrap every N values inside the parentheses; 0 means no wrapping, handy for 4GL or SQL*Plus). The options are remembered next time.</td></tr>
       <tr><td class="nowrap">Copy the column back to Excel</td><td>Click the "{tool.rowNo}" header at the top left of the table. The row numbers and values are copied with a header row, and paste into Excel as two columns.</td></tr>
       <tr><td class="nowrap">Start over</td><td>Click "{tool.clear}".</td></tr>
@@ -162,7 +162,10 @@
     <thead><tr><th class="nowrap">Setting</th><th>Description</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page each time the app starts. The eye button can still show it temporarily.</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
+      <tr><td class="nowrap">{settings.toastPosition}</td><td>The corner where notifications such as copy and paste appear: bottom right, top right or bottom left.</td></tr>
+      <tr><td class="nowrap">{settings.toastMax}</td><td>1 to 5, 3 by default. A notification stays while the pointer is over it.</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>Returns every setting to its default.</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas} (December only).</td></tr>
@@ -171,7 +174,6 @@
       <tr><td class="nowrap">{settings.density}</td><td>Compact tightens the spacing of buttons, cards and data rows so more data fits on screen. Text size stays the same.</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
-      <tr><td class="nowrap">{tool.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page. This is the same setting as the eye button.</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>The column name used in the SQL condition. It cannot be empty.</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>Only values that are plain numbers lose their quotes.</td></tr>

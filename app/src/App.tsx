@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import DevPanel from "./components/DevPanel";
-import { ToastProvider } from "./components/Toasts";
+import { ToastHost, ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
@@ -167,6 +167,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           />
         )}
       </main>
+      {view !== "github" && <ToastHost />}
       {showTour && view === "tools" && <Tour onClose={closeTour} />}
       {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
     </div>

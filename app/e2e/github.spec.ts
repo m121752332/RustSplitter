@@ -125,3 +125,17 @@ test("工具列操作、用瀏覽器開啟、離開時關閉", async ({ github }
   await github.getByRole("navigation").getByRole("button", { name: "工具" }).click();
   await expect.poll(() => sentBounds(github)).toBeNull();
 });
+
+test("通知放在工具列，不會被網頁蓋住，也不改變網頁位置", async ({ github }) => {
+  await expectAligned(github);
+  const before = await sentBounds(github);
+  const nav = github.getByRole("navigation");
+  await nav.getByRole("button", { name: "工具" }).click();
+  await github.getByRole("button", { name: "清空資料" }).click();
+  await nav.getByRole("button", { name: "GitHub" }).click();
+  const toast = github.locator(".browser-bar .toast");
+  await expect(toast).toBeVisible();
+  expect(await sentBounds(github)).toEqual(before);
+  const [t, host] = [(await toast.boundingBox())!, (await github.locator(".browser-host").boundingBox())!];
+  expect(t.y + t.height).toBeLessThanOrEqual(host.y);
+});
