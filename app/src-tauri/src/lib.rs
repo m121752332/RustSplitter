@@ -1,6 +1,7 @@
 mod browser;
 mod commands;
 mod fonts;
+mod help;
 mod tray;
 mod updater;
 
@@ -39,6 +40,7 @@ pub fn run() {
             commands::build_sql,
             commands::rust_version,
             fonts::list_fonts,
+            help::open_help,
             browser::browser_open,
             browser::browser_set_bounds,
             browser::browser_action,
