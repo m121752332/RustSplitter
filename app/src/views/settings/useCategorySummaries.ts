@@ -20,6 +20,7 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
   return {
     general: join(
       LANGUAGES.find((l) => l.id === s.language)?.label,
+      onOff("settings.tray", s.trayResident),
       onOff("settings.showSql", s.showSqlPanel),
       `${t("nav.help")} ${t(`helpViewer.${s.helpViewer}`)}`,
       t(`toast.position.${s.toastPosition}`),

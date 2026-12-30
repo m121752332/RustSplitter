@@ -27,6 +27,10 @@ function fakeTauri() {
         case "plugin:opener|open_url":
           w.__openedUrl = args.url;
           return;
+        case "tray_set":
+        case "plugin:event|listen":
+        case "plugin:event|unlisten":
+          return 0;
         case "list_fonts":
           return [{ name: "Consolas", localName: null }];
         case "update_result":

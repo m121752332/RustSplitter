@@ -18,6 +18,7 @@ import {
 } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
+import { useTray } from "./useTray";
 import AboutView from "./views/AboutView";
 import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
@@ -144,6 +145,13 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     if (u) offerUpdate(u);
     return u ? "found" : "none";
   }, [offerUpdate]) as () => Promise<"none" | "found">;
+  useTray(async () => {
+    // 更新視窗開著（可能正在下載）時不重新檢查，只把它叫出來。
+    const result = updateOpen ? "found" : await manualCheck();
+    // GitHub 頁不顯示更新視窗，先回工具頁。
+    if (result === "found") setView((v) => (v === "github" ? "tools" : v));
+    return result;
+  });
 
   const navItems: { id: View; icon: IconName; label: string }[] = [
     { id: "tools", icon: "database", label: t("nav.tools") },
