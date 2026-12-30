@@ -21,6 +21,7 @@ export const SHORTCUTS = define({
   copyJoined: { group: "data", label: "tool.copyJoined", win: ["Alt+C"], mac: ["Alt+Meta+C"] },
   copySql: { group: "data", label: "tool.copy", win: ["Alt+S"], mac: ["Alt+Meta+S"] },
   copyRows: { group: "data", label: "tool.copyRows", win: ["Alt+Shift+C"], mac: ["Alt+Shift+Meta+C"] },
+  copyValues: { group: "data", label: "tool.copyValues", win: ["Alt+L"], mac: ["Alt+Meta+L"] },
   duplicates: { group: "data", label: "shortcut.duplicates", win: ["Ctrl+D"], mac: ["Meta+D"] },
   toggleSql: { group: "data", label: "shortcut.toggleSql", win: ["Ctrl+J"], mac: ["Meta+J"] },
   clear: { group: "data", label: "tool.clear", win: ["Ctrl+Shift+Delete"], mac: ["Shift+Meta+Backspace"] },

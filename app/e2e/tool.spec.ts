@@ -61,6 +61,75 @@ test("複製行號與內容，可直接貼到 Excel", async ({ app }) => {
   await expect(app.locator(".toast").last()).toHaveText("已複製 2 筆（含行號）");
 });
 
+test("只複製資料內容，不含行號與標題列", async ({ app }) => {
+  await setClipboard(app, 'A01\n5" 管\n"X"');
+  await app.getByRole("button", { name: "資料貼上" }).click();
+  await app.getByRole("button", { name: "只複製資料內容" }).click();
+  // 開頭是引號的值不加引號的話，Excel 會把它的引號吃掉。
+  expect(await getClipboard(app)).toBe('A01\r\n5" 管\r\n"""X"""');
+  await expect(app.locator(".toast").last()).toHaveText("已複製 3 筆（不含行號）");
+
+  await setClipboard(app, "");
+  await app.keyboard.press("Alt+l");
+  expect(await getClipboard(app)).toContain("A01");
+});
+
+test("連續新增：每次按 Enter 都捲到新的一列並可直接輸入", async ({ app }) => {
+  await app.setViewportSize({ width: 720, height: 480 });
+  await app.getByRole("button", { name: /新增一筆/ }).click();
+  for (let i = 1; i <= 20; i++) {
+    await app.keyboard.type(`N${i}`);
+    await app.keyboard.press("Enter");
+  }
+  const editor = app.getByRole("textbox", { name: "資料內容" });
+  await expect(editor).toBeFocused();
+  await expect(editor).toBeInViewport({ ratio: 1 });
+  await app.keyboard.press("Enter");
+  await expect(app.locator("tbody tr")).toHaveCount(20);
+  await expect(app.locator("#joined")).toHaveValue(/^N1\|N2\|.*\|N20$/);
+});
+
+for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
+  for (const fontSize of [14, 24]) {
+    test(`右欄太窄時按鈕只剩圖示 ${language} 字體 ${fontSize}`, async ({ app }) => {
+      await app.setViewportSize({ width: 720, height: 480 });
+      await app.evaluate(
+        (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify(s)),
+        { tourDone: true, checkUpdatesOnStartup: false, language, fontSize, leftWidth: 5000 },
+      );
+      await app.reload();
+      await app.evaluate(() => {
+        const internals = (window as any).__TAURI_INTERNALS__;
+        const original = internals.invoke;
+        internals.invoke = async (cmd: string, args: unknown) => {
+          const r = await original(cmd, args);
+          return cmd === "paste_text" ? { ...r, duplicates: [{ value: "A", count: 2 }] } : r;
+        };
+      });
+      await setClipboard(app, "A\nA\nB");
+      await app.keyboard.press("Alt+p");
+      await expect(app.locator(".corner-badge")).toHaveText("1");
+      await expect(app.locator(".corner-badge")).toBeVisible();
+
+      const buttons = await app.locator(".actions-bar button").evaluateAll((els) =>
+        els.map((el) => ({ top: el.getBoundingClientRect().top, width: el.getBoundingClientRect().width, title: el.getAttribute("title"), text: el.textContent })),
+      );
+      expect(new Set(buttons.map((b) => b.top)).size, "排成一排").toBe(1);
+      for (const b of buttons.slice(1)) {
+        expect(b.width).toBeLessThan(50);
+        expect(b.title, "提示與讀出的名稱仍有文字").not.toBe("");
+        expect(b.text).not.toBe("");
+      }
+      expect(await app.locator(".grid").evaluate((el) => el.scrollWidth - el.clientWidth), "表頭放得下").toBeLessThanOrEqual(0);
+
+      await app.setViewportSize({ width: 1600, height: 900 });
+      await app.locator(".splitter.vertical").dblclick();
+      await expect(app.locator(".corner-badge")).toBeHidden();
+      expect((await app.locator(".actions-bar button").nth(1).boundingBox())!.width).toBeGreaterThan(50);
+    });
+  }
+}
+
 test("沒有內容可複製時用 toast 提示", async ({ app }) => {
   await app.getByRole("button", { name: "複製分隔資料" }).click();
   await expect(app.locator(".toast")).toHaveText("沒有可複製的內容");
@@ -71,6 +140,7 @@ test("新增與刪除列有 toast", async ({ app }) => {
   await app.keyboard.type("Z9");
   await app.keyboard.press("Enter");
   await expect(app.locator(".toast").last()).toHaveText("已新增「Z9」");
+  await app.keyboard.press("Escape");
   await app.getByRole("button", { name: "移除此筆" }).click();
   await expect(app.locator(".toast").last()).toHaveText("已移除「Z9」");
 });

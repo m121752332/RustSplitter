@@ -6,7 +6,7 @@ export const TOUR_STEPS = [
   { id: "sidebar", targets: ["sidebar"] },
   { id: "paste", targets: ["paste"] },
   { id: "table", targets: ["table", "addRow"] },
-  { id: "copyRows", targets: ["copyRows"] },
+  { id: "copyRows", targets: ["copyRows", "copyValues"] },
   { id: "delimiter", targets: ["delimiter"] },
   { id: "joined", targets: ["joined"] },
   { id: "sql", targets: ["sql"] },
