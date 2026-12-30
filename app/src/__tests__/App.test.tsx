@@ -1,5 +1,5 @@
 // 工具頁（比照 C# 版 DataSplitter）的行為測試。
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -173,7 +173,53 @@ describe("工具頁", () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: /新增一筆/ }));
     await user.type(screen.getByRole("textbox", { name: "資料內容" }), "N1{Enter}");
-    expect(rows().map((r) => r.textContent)).toEqual(["1N1移除此筆"]);
+    expect(joined()).toHaveValue("N1");
+  });
+
+  it("新增後按 Enter 直接接下一筆，留白按 Enter 或按 Esc 結束", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("N1{Enter}N2{Enter}");
+    expect(screen.getByRole("textbox", { name: "資料內容" })).toHaveFocus();
+    expect(joined()).toHaveValue("N1|N2");
+    await user.keyboard("{Enter}");
+    expect(rows().map((r) => r.textContent)).toEqual(["1N1移除此筆", "2N2移除此筆"]);
+
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("N3{Enter}{Escape}");
+    expect(joined()).toHaveValue("N1|N2|N3");
+    expect(rows()).toHaveLength(3);
+  });
+
+  it("新增的值重複、插在中間、修改既有列或移開焦點時，不接下一筆", async () => {
+    const user = setup();
+    const editor = () => screen.queryByRole("textbox", { name: "資料內容" });
+    await pasteABC(user);
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("A{Enter}");
+    expect(editor()).toBeNull();
+    await user.click(within(rows()[0]).getByText("A"));
+    await user.keyboard("{Insert}A1{Enter}");
+    expect(editor()).toBeNull();
+    await user.dblClick(within(rows()[3]).getByText("C"));
+    await user.keyboard("2{Enter}");
+    expect(editor()).toBeNull();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("D");
+    await user.click(document.body);
+    expect(editor()).toBeNull();
+    expect(joined()).toHaveValue("A|A1|B|C2|D");
+  });
+
+  it("輸入法選字的 Enter 不會確認", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    const input = screen.getByRole("textbox", { name: "資料內容" });
+    await user.type(input, "料");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("料");
+    expect(input).toBeInTheDocument();
   });
 
   it("選取某列後按 Insert 插在它下面", async () => {
