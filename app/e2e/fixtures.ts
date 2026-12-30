@@ -57,6 +57,12 @@ function fakeTauri() {
         }
         case "screenshot_pick_folder":
           return "/data/" + "very-long-folder-name/".repeat(6);
+        case "open_help":
+          w.__helpHtml = args.html;
+          return;
+        case "plugin:opener|open_url":
+          w.__openedUrl = args.url;
+          return;
         case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":

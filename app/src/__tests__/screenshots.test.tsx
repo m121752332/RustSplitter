@@ -159,4 +159,11 @@ describe("截圖資料夾設定", () => {
     await user.click(reset);
     expect(loadSettings().screenshotFolder).toBe("");
   });
+
+  it("一般分類卡片的摘要只顯示最後一層資料夾", async () => {
+    const user = userEvent.setup();
+    renderApp({ screenshotFolder: "D:\\資料\\我的截圖" });
+    await user.keyboard("{Control>},{/Control}");
+    expect(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ })).toHaveTextContent("截圖資料夾 我的截圖");
+  });
 });

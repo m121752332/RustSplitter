@@ -11,6 +11,7 @@ export const platform = {
     { name: "Microsoft JhengHei", localName: "微軟正黑體" },
   ]),
   openExternal: vi.fn(async (_url: string) => {}),
+  openHelpFile: vi.fn(async (_html: string) => {}),
   browser: {
     open: vi.fn(async (_bounds: unknown) => {}),
     setBounds: vi.fn(async (_bounds: unknown) => {}),
@@ -53,6 +54,7 @@ export function resetPlatform() {
   platform.tray.set.mockImplementation(async () => {});
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
+  platform.openHelpFile.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");
   platform.checkForUpdate.mockImplementation(async () => null);
   platform.takeUpdateResult.mockImplementation(async () => null);

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icons";
 
 interface HeadProps {
@@ -29,19 +29,23 @@ export function SettingCard({ nested, children, ...head }: HeadProps & { nested?
   );
 }
 
-/** 可展開的設定卡片，收合時右邊仍顯示目前的值。 */
+/** 可展開的設定卡片，收合時右邊仍顯示目前的值。不用 <details>，因為 WebKit 無法播放它的展開動畫。 */
 export function SettingExpander({ value, open, children, ...head }: HeadProps & { value: string; open?: boolean; children: ReactNode }) {
+  const [expanded, setExpanded] = useState(open ?? false);
+  const id = useId();
   return (
-    <details className="setting-expander card" open={open}>
-      <summary className="setting">
+    <div className="setting-expander card">
+      <button type="button" className="setting" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
         <Head {...head} />
         <span className="setting-control">
           {value}
           <Icon name="chevronDown" className="chevron" />
         </span>
-      </summary>
-      {children}
-    </details>
+      </button>
+      <div id={id} className="expander-body" inert={!expanded}>
+        <div>{children}</div>
+      </div>
+    </div>
   );
 }
 

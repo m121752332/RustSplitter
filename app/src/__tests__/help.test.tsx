@@ -6,9 +6,10 @@ vi.mock("../api", async (orig) => ({ ...(await orig<typeof import("../api")>()),
 vi.mock("../platform", async () => (await import("./mockPlatform")).platform);
 
 import { helpHtml as render } from "../help";
-import { LANGUAGES, type Language } from "../i18n";
+import { LANGUAGES, translate, type Language } from "../i18n";
 import { resolveShortcuts } from "../shortcuts";
-import { renderApp, resetPlatform } from "./helpers";
+import { loadSettings } from "../settings";
+import { platform, renderApp, resetPlatform } from "./helpers";
 
 const helpHtml = (lang: Language, mac = false, custom = {}) => render(lang, resolveShortcuts(custom, mac), mac);
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
@@ -56,5 +57,36 @@ describe("說明頁", () => {
       [...parse(helpHtml(lang)).querySelectorAll("h1, h2, h3, tr, summary, .legend li")].map((el) => el.tagName);
     const base = shape("zh-TW");
     for (const { id } of LANGUAGES) expect(shape(id), id).toEqual(base);
+  });
+
+  it("設成預設瀏覽器時，說明與 GitHub 都不切換頁面", async () => {
+    renderApp({ helpViewer: "browser", language: "en" });
+    await userEvent.keyboard("{F1}");
+    const html = platform.openHelpFile.mock.calls[0][0];
+    expect(html).toMatch(/^<!DOCTYPE html>/);
+    expect(parse(html).title).toBe("Help - " + translate("en", "app.name"));
+    expect(parse(html).querySelector("h1")).not.toBeNull();
+
+    await userEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "GitHub" }));
+    expect(platform.openExternal).toHaveBeenCalledWith(platform.GITHUB_URL);
+    expect(platform.browser.open).not.toHaveBeenCalled();
+    expect(within(screen.getByRole("navigation")).getByRole("button", { name: "Tools" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("瀏覽器打不開時改在程式內顯示並通知", async () => {
+    platform.openHelpFile.mockRejectedValueOnce(new Error("沒有瀏覽器"));
+    renderApp({ helpViewer: "browser" });
+    await userEvent.keyboard("{F1}");
+    expect(await screen.findByRole("heading", { level: 1, name: "RustSplitter 使用說明" })).toBeInTheDocument();
+    expect(screen.getByText("無法開啟瀏覽器，改在程式內顯示")).toBeInTheDocument();
+  });
+
+  it("內建說明可以只用瀏覽器開這一次", async () => {
+    renderApp();
+    await userEvent.keyboard("{F1}");
+    expect(platform.openHelpFile).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "用瀏覽器開啟" }));
+    expect(platform.openHelpFile).toHaveBeenCalledOnce();
+    expect(loadSettings().helpViewer).toBe("inApp");
   });
 });

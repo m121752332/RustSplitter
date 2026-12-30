@@ -45,6 +45,9 @@ export const getRustVersion = (): Promise<string> => invoke<string>("rust_versio
 export const listFonts = (): Promise<FontFamily[]> => invoke("list_fonts");
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 
+/** 把說明寫成 HTML 檔，用預設瀏覽器開啟。 */
+export const openHelpFile = (html: string): Promise<void> => invoke("open_help", { html });
+
 export type BrowserAction = "back" | "forward" | "home" | "reload";
 /** 實體像素。 */
 export interface BrowserBounds {
