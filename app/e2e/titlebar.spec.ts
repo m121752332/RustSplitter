@@ -86,6 +86,30 @@ test("開著對話框時仍可關閉視窗", async ({ app }) => {
   expect(await calls(app, "plugin:window|close")).toHaveLength(1);
 });
 
+test("最小視窗、最大字體時，導覽說明卡與更新視窗不被標題列蓋住", async ({ app }) => {
+  await app.setViewportSize({ width: 720, height: 480 });
+  await app.emulateMedia({ reducedMotion: "reduce" });
+  await configure(app, { tourDone: false, fontSize: 24 });
+  for (let step = 1; step <= 12; step++) {
+    await expect(app.locator(".tour > small")).toHaveText(`${step} / 12`);
+    const card = await box(app, ".tour");
+    expect(card.y, `第 ${step} 步`).toBeGreaterThanOrEqual(36);
+    expect(card.y + card.height, `第 ${step} 步`).toBeLessThanOrEqual(480);
+    if (step === 3) {
+      const [ring, target] = [await box(app, ".tour-ring"), await box(app, '[data-tour="paste"]')];
+      expect(ring.y).toBeCloseTo(target.y - 6, 0);
+      expect(ring.x).toBeCloseTo(target.x - 6, 0);
+    }
+    await app.keyboard.press("ArrowRight");
+  }
+  const update = { rid: 1, currentVersion: "0.0.0", version: "9.9.9", date: "2026-12-30T04:00:00Z", body: "- 項目\n".repeat(20), rawJson: {} };
+  await app.addInitScript((u) => ((window as any).__update = u), update);
+  await configure(app, { checkUpdatesOnStartup: true, fontSize: 24 });
+  const dialog = await box(app, ".modal.update");
+  expect(dialog.y).toBeGreaterThanOrEqual(36);
+  expect(dialog.y + dialog.height).toBeLessThanOrEqual(480);
+});
+
 test("Linux 從右下角拖曳可以縮放視窗", async ({ app }) => {
   await configure(app);
   await app.mouse.move(998, 638);
