@@ -1,6 +1,6 @@
 // 所有 Tauri 外掛呼叫集中在這裡：畫面元件只依賴這個模組，測試時整個換掉即可。
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { readText as readClipboard, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -10,11 +10,32 @@ import type { FontFamily } from "./font";
 
 export const GITHUB_URL = "https://github.com/m121752332/RustSplitter";
 
+export interface DownloadProgress {
+  received: number;
+  /** 伺服器沒有告知大小時是 null。 */
+  total: number | null;
+  bytesPerSecond: number;
+}
+
 export interface AvailableUpdate {
   version: string;
   notes?: string;
-  /** 下載並安裝；onProgress 收到 0~100。 */
-  install(onProgress: (percent: number) => void): Promise<void>;
+  /** 發布時間（RFC 3339）。 */
+  date?: string;
+  /** 更新檔的大小；查不到時是 null。 */
+  size(): Promise<number | null>;
+  /** 下載並驗證簽章；被取消時回傳 false。 */
+  download(onProgress: (progress: DownloadProgress) => void): Promise<boolean>;
+  /** 取消下載，並丟掉已下載的檔案。 */
+  cancel(): Promise<void>;
+  /** 安裝下載好的更新；Windows 會直接結束程式。 */
+  install(): Promise<void>;
+}
+
+/** 上次更新的結果；version 是目前執行中的版本。 */
+export interface UpdateResult {
+  ok: boolean;
+  version: string;
 }
 
 export const getAppVersion = (): Promise<string> => getVersion();
@@ -56,22 +77,21 @@ export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();
 
+/** 下載流程對應 src-tauri/src/updater.rs；外掛的前端 API 不能取消下載。 */
 export async function checkForUpdate(): Promise<AvailableUpdate | null> {
   const update = await check();
   if (!update) return null;
+  const { rid } = update;
   return {
     version: update.version,
     notes: update.body,
-    async install(onProgress) {
-      let total = 0;
-      let done = 0;
-      await update.downloadAndInstall((e) => {
-        if (e.event === "Started") total = e.data.contentLength ?? 0;
-        else if (e.event === "Progress") {
-          done += e.data.chunkLength;
-          if (total > 0) onProgress(Math.min(100, Math.round((done / total) * 100)));
-        } else if (e.event === "Finished") onProgress(100);
-      });
-    },
+    date: update.date,
+    size: () => invoke("update_size", { rid }),
+    download: (onProgress) => invoke("update_download", { rid, onProgress: new Channel<DownloadProgress>(onProgress) }),
+    cancel: () => invoke("update_cancel"),
+    install: () => invoke("update_install", { rid }),
   };
 }
+
+/** 剛更新完重新啟動時才有值，而且只會拿到一次。 */
+export const takeUpdateResult = (): Promise<UpdateResult | null> => invoke("update_result");
