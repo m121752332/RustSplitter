@@ -9,6 +9,9 @@ export const TOAST_POSITIONS = ["bottomRight", "topRight", "bottomLeft"] as cons
 export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 export const TOAST_MAX = { min: 1, max: 5, default: 3 };
 
+/** 工作列常駐的預設值。Linux 有些桌面不顯示系統匣圖示，視窗藏起來會不容易叫回來，所以預設關閉。 */
+export const trayByDefault = (userAgent: string) => !/Linux/i.test(userAgent);
+
 export interface Settings {
   language: Language;
   theme: ThemeId;
@@ -17,6 +20,8 @@ export interface Settings {
   delimiter: JoinKind;
   /** 工具頁是否顯示 SQL 條件；工具頁的眼睛按鈕只切換當次畫面，不改這裡。 */
   showSqlPanel: boolean;
+  /** 工作列常駐：顯示系統匣圖示，按 ✕ 只收到背景。 */
+  trayResident: boolean;
   toastPosition: ToastPosition;
   /** 同時最多顯示幾則通知。 */
   toastMax: number;
@@ -48,6 +53,7 @@ export const defaultSettings: Settings = {
   tourDone: false,
   delimiter: "pipe",
   showSqlPanel: true,
+  trayResident: trayByDefault(navigator.userAgent),
   toastPosition: "bottomRight",
   toastMax: TOAST_MAX.default,
   column: "ima01",
@@ -92,6 +98,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   tourDone: isBool,
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
+  trayResident: isBool,
   toastPosition: oneOf(TOAST_POSITIONS),
   toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
   column: isString,

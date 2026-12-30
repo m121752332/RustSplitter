@@ -63,6 +63,7 @@ sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindic
 - 設定頁分群、首次使用導覽、內建說明（F1）
 - 鍵盤快捷鍵可自訂，Windows 與 macOS 各有預設值（設定 › 鍵盤快捷鍵）
 - 可調整字型與字體大小；開發者模式（F12）可檢視畫面元素
+- 工作列常駐：關閉視窗後在背景執行，右鍵選單可檢查更新、重新啟動或關閉；重複開啟時叫回原視窗
 - 自動更新（GitHub Releases），設定裡可查看改版資訊
 
 ## 發版
