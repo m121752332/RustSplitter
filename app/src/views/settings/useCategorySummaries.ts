@@ -27,7 +27,7 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       t(`toast.position.${s.toastPosition}`),
       t("settings.summary.toasts", { count: s.toastMax }),
     ),
-    ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`),
+    ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`, `${t("settings.density")} ${t(`density.${s.density}`)}`),
     shortcuts: changedKeys ? t("settings.summary.keysChanged", { count: changedKeys }) : t("settings.summary.keysDefault"),
     data: `${t("settings.defaultDelimiter")} ${t(`delim.${s.delimiter}`)}`,
     sql: join(

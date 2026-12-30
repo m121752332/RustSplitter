@@ -92,6 +92,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 - 說明頁的 `{tool.paste}`、`{key.paste}`、`{icon.clipboard}` 會換成介面文字、目前的快捷鍵和圖示，不要直接寫文字。
 - Rust 端的錯誤訊息目前只有繁體中文，這是已知限制。
 - 顏色用 `app/src/themes.css` 的 CSS 變數，要在所有主題下都看得清楚。
+- 間距有「預設」與「精簡」兩種密度。改 `App.css` 的間距或新增元件時，一起檢查 `app/src/compact.css`。
 - 字級寫成 `calc(Nrem / 14)`，不要寫死 px，否則不會跟著使用者的字體大小縮放。
 
 ## 平台注意事項

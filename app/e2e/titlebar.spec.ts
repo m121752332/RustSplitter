@@ -49,6 +49,20 @@ for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
   }
 }
 
+for (const fontSize of [10, 24]) {
+  test(`精簡密度的標題列較矮，開關和側邊欄同寬，不重疊 字體 ${fontSize}`, async ({ app }) => {
+    await configure(app, { density: "compact", fontSize });
+    await app.setViewportSize({ width: 720, height: 480 });
+    const [bar, side, content] = [await box(app, ".titlebar"), await box(app, ".sidebar"), await box(app, ".content")];
+    expect(bar).toEqual({ x: 0, y: 0, width: 720, height: 30 });
+    expect(side.y).toBe(30);
+    expect(content.y).toBe(30);
+    expect((await box(app, ".titlebar .nav-toggle")).width).toBe(side.width);
+    expect((await box(app, ".window-btn.close")).height).toBe(30);
+    expect(await app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
 test("視窗很矮時 SQL 內容仍在畫面內", async ({ app }) => {
   await configure(app);
   for (const height of [480, 600, 620, 640]) {
@@ -143,6 +157,9 @@ for (const scale of [1, 1.25, 1.5]) {
         const expected = { x, y: 0, width: Math.round((b.x + b.width) * scale) - x, height: Math.round(36 * scale) };
         await expect.poll(async () => (await calls(app, "set_maximize_button")).at(-1)).toEqual({ bounds: expected });
       }
+      // 密度改變只影響高度，也要重新回報。
+      await app.evaluate(() => (document.documentElement.dataset.density = "compact"));
+      await expect.poll(async () => (await calls(app, "set_maximize_button")).at(-1).bounds.height).toBe(Math.round(30 * scale));
     });
   });
 }
@@ -154,5 +171,8 @@ test.describe("macOS", () => {
     expect((await box(app, ".titlebar")).height).toBe(28);
     expect((await box(app, ".titlebar .nav-toggle")).x).toBe(78);
     await expect(app.locator(".window-btn")).toHaveCount(0);
+    await configure(app, { density: "compact" });
+    expect((await box(app, ".titlebar")).height).toBe(28);
+    expect((await box(app, ".titlebar .nav-toggle")).x).toBe(78);
   });
 });
