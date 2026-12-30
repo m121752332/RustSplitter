@@ -44,12 +44,17 @@ test("刪除單張與整個月份", async ({ app }) => {
   await expect(app.locator(".shot-row[aria-level='1']")).toHaveCount(2);
 });
 
+const LAYOUTS = [
+  { fontSize: 14, density: "default" },
+  { fontSize: 24, density: "default" },
+  { fontSize: 24, density: "compact" },
+];
 for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
-  for (const fontSize of [14, 24]) {
-    test(`最小視窗不橫向跑版，預覽與按鈕看得到 ${language} ${fontSize}`, async ({ app }) => {
+  for (const { fontSize, density } of LAYOUTS) {
+    test(`最小視窗不橫向跑版，預覽與按鈕看得到 ${language} ${fontSize} ${density}`, async ({ app }) => {
       await app.evaluate(
         (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify({ tourDone: true, checkUpdatesOnStartup: false, ...s })),
-        { language, fontSize, screenshotFolder: "/data/" + "very-long-folder-name/".repeat(6) },
+        { language, fontSize, density, compactTitleBar: density === "compact", screenshotFolder: "/data/" + "very-long-folder-name/".repeat(6) },
       );
       await app.reload();
       await app.locator(".shell").waitFor();

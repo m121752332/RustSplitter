@@ -36,6 +36,8 @@ function fakeTauri() {
           return;
         case "screenshot_capture":
           return { path: "/s/a.png", name: "a.png", modified: 0, size: 1 };
+        case "set_compact_title_bar":
+          return;
         case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":

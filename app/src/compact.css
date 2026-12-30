@@ -14,6 +14,12 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .nav-toggle { margin-bottom: 2px; }
 :where([data-density="compact"]) .card { border-radius: 6px; }
 
+/* ===== 精簡標題列 ===== */
+/* macOS 的高度要配合紅黃綠按鈕，維持不變。 */
+:where([data-density="compact"]) .shell:has(.titlebar) { --bar: 30px; }
+/* 和收合的側邊欄同寬。 */
+:where([data-density="compact"]) .titlebar .nav-toggle { width: 44px; }
+
 /* ===== 共用控制項 ===== */
 :where([data-density="compact"]) button { gap: 4px; padding: 2px 8px; border-radius: 4px; }
 :where([data-density="compact"]) button.link { padding: 1px 0; }
@@ -160,3 +166,19 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .help details { margin: 4px 0; padding: 0 10px; }
 :where([data-density="compact"]) .help summary { padding: 5px 0; }
 :where([data-density="compact"]) .help footer { margin-top: 22px; padding-top: 8px; }
+
+/* ===== 截圖 ===== */
+:where([data-density="compact"]) .shots { gap: 6px; padding: 10px 14px; }
+:where([data-density="compact"]) .shots-head { gap: 4px; }
+:where([data-density="compact"]) .shots-summary { margin: -2px 0 0; }
+:where([data-density="compact"]) .shots-body { gap: 6px; }
+:where([data-density="compact"]) .shot-tree { padding: 3px; }
+:where([data-density="compact"]) .shot-row { gap: 6px; padding: 2px 6px; border-radius: 4px; }
+:where([data-density="compact"]) .shot-row > .shot-toggle { padding: 2px; }
+:where([data-density="compact"]) .shot-row[aria-level="2"] { padding-left: 16px; }
+:where([data-density="compact"]) .shot-thumb { width: calc(56rem / 14); height: calc(35rem / 14); }
+:where([data-density="compact"]) .shot-detail { gap: 6px; padding: 8px; }
+:where([data-density="compact"]) .shot-preview { padding: 4px; border-radius: 4px; }
+:where([data-density="compact"]) .shot-actions { gap: 4px; }
+:where([data-density="compact"]) .shot-month { gap: 6px; }
+:where([data-density="compact"]) .shots-empty { gap: 4px; padding: 24px 14px; }

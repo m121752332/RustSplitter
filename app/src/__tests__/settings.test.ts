@@ -13,6 +13,7 @@ describe("settings", () => {
     expect(s.tourDone).toBe(false);
     expect(s.delimiter).toBe("pipe");
     expect(s.showSqlPanel).toBe(true);
+    expect(s.compactTitleBar).toBe(false);
     expect(s.toastPosition).toBe("bottomRight");
     expect(s.toastMax).toBe(3);
   });
@@ -30,7 +31,7 @@ describe("settings", () => {
   it("壞掉的 JSON 或不認得的值回到預設", () => {
     localStorage.setItem(STORAGE_KEY, "{oops");
     expect(loadSettings()).toEqual(defaultSettings);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5, delimiter: "auto", font: 1, fontSize: 99, density: "tiny", devFontSize: 11, toastPosition: "center", toastMax: 6 }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: "xx", theme: "neon", chunkSize: -5, delimiter: "auto", font: 1, fontSize: 99, density: "tiny", devFontSize: 11, compactTitleBar: 1, toastPosition: "center", toastMax: 6 }));
     expect(loadSettings()).toEqual(defaultSettings);
   });
 });
