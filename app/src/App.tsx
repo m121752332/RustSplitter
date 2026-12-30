@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import DevPanel from "./components/DevPanel";
+import Snowfall from "./components/Snowfall";
 import { ToastHost, ToastProvider } from "./components/Toasts";
 import Tour from "./components/Tour";
-import UpdateBanner from "./components/UpdateBanner";
+import UpdateDialog, { UpdateResultDialog } from "./components/UpdateDialog";
 import { Icon, type IconName } from "./components/Icons";
 import { FONT_SIZE } from "./font";
-import { checkForUpdate, type AvailableUpdate, type Shot } from "./platform";
+import { checkForUpdate, takeUpdateResult, type AvailableUpdate, type Shot, type UpdateResult } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
 import { useCapture } from "./useCapture";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
@@ -49,13 +50,25 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const [latestShot, setLatestShot] = useState<Shot | null>(null);
   const capture = useCapture(setLatestShot);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateResult | null>(null);
+
+  const offerUpdate = useCallback((u: AvailableUpdate) => {
+    setPendingUpdate(u);
+    setUpdateOpen(true);
+  }, []);
+
+  // 剛更新完：顯示結果。讀不到就當作沒有更新過。
+  useEffect(() => {
+    takeUpdateResult().then((r) => r && setUpdateResult(r), () => {});
+  }, []);
 
   // 啟動時檢查一次；失敗（離線等）不打擾使用者。
   useEffect(() => {
     if (!settings.checkUpdatesOnStartup) return;
     let alive = true;
     checkForUpdate().then(
-      (u) => alive && u && setPendingUpdate(u),
+      (u) => alive && u && offerUpdate(u),
       () => {},
     );
     return () => {
@@ -70,16 +83,14 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     update({ tourDone: true });
   }, [update]);
 
-  // Esc 固定不能改：關閉導覽，或回到工具頁。
+  // Esc 固定不能改：回到工具頁。導覽和更新視窗開著時由它們自己處理。
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      if (showTour) closeTour();
-      else setView("tools");
+      if (e.key === "Escape") setView("tools");
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showTour, closeTour]);
+  }, []);
 
   function openSettings(category: SettingsCategory | null = null) {
     setSettingsCategory(category);
@@ -110,9 +121,9 @@ function Shell({ debounceMs }: { debounceMs: number }) {
 
   const manualCheck = useCallback(async () => {
     const u = await checkForUpdate();
-    if (u) setPendingUpdate(u);
+    if (u) offerUpdate(u);
     return u ? "found" : "none";
-  }, []) as () => Promise<"none" | "found">;
+  }, [offerUpdate]) as () => Promise<"none" | "found">;
 
   const navItems: { id: View; icon: IconName; label: string }[] = [
     { id: "tools", icon: "database", label: t("nav.tools") },
@@ -123,9 +134,16 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     { id: "about", icon: "info", label: t("nav.about") },
   ];
 
+  // 一次只顯示一個。內建瀏覽器會蓋住主畫面，所以在 GitHub 頁先不顯示，離開後再出現。
+  let dialog: ReactNode = null;
+  if (view === "github") dialog = null;
+  else if (updateResult) dialog = <UpdateResultDialog result={updateResult} onClose={() => setUpdateResult(null)} />;
+  else if (showTour) dialog = view === "tools" && <Tour onClose={closeTour} />;
+  else if (updateOpen && pendingUpdate) dialog = <UpdateDialog update={pendingUpdate} onClose={() => setUpdateOpen(false)} />;
+
   return (
     <div className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""}`}>
-      <nav className="sidebar" aria-label={t("app.name")}>
+      <nav className="sidebar" data-tour="sidebar" aria-label={t("app.name")}>
         <button
           type="button"
           className="nav-toggle"
@@ -152,7 +170,6 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         ))}
       </nav>
       <main className="content">
-        {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {/* 工具頁一直掛著、只隱藏：切到別頁再回來，貼上的資料才會還在。 */}
         <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} onOpenShortcuts={() => openSettings("shortcuts")} />
         {view === "screenshots" && <ScreenshotsView latest={latestShot} onCapture={capture} />}
@@ -175,7 +192,8 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         )}
       </main>
       {view !== "github" && <ToastHost />}
-      {showTour && view === "tools" && <Tour onClose={closeTour} />}
+      <Snowfall />
+      {dialog}
       {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
     </div>
   );

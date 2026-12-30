@@ -3,6 +3,7 @@ mod commands;
 mod fonts;
 mod screenshots;
 mod snapshot;
+mod updater;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -16,6 +17,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     builder
+        .manage(updater::UpdateState::default())
         .invoke_handler(tauri::generate_handler![
             commands::process,
             commands::paste_text,
@@ -39,7 +41,12 @@ pub fn run() {
             screenshots::screenshot_open_folder,
             screenshots::screenshot_delete,
             screenshots::screenshot_delete_month,
-            screenshots::screenshot_pick_folder
+            screenshots::screenshot_pick_folder,
+            updater::update_size,
+            updater::update_download,
+            updater::update_cancel,
+            updater::update_install,
+            updater::update_result
         ])
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");

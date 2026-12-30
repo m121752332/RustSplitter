@@ -14,7 +14,7 @@ export default function ConfirmDialog({ title, text, onConfirm, onClose }: { tit
         onClose();
       }}
     >
-      <div role="alertdialog" aria-modal="true" aria-label={title} tabIndex={-1} className="modal card" onClick={(e) => e.stopPropagation()}>
+      <div role="alertdialog" aria-modal="true" aria-label={title} tabIndex={-1} className="modal confirm card" onClick={(e) => e.stopPropagation()}>
         <h2>{title}</h2>
         <p>{text}</p>
         <div className="actions">

@@ -208,14 +208,51 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .recorder { white-space: normal; border: 1px dashed var(--accent); color: var(--accent); font-weight: 400; }
 .recorder:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-.update-banner { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--banner); border-bottom: 1px solid var(--line); }
-.update-banner .notes { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ===== 更新視窗 ===== */
+.modal.update { width: min(520px, 90vw); max-height: 86vh; gap: 14px; padding: 22px; }
+.update-head { display: flex; align-items: center; gap: 14px; }
+.update-head > div { min-width: 0; overflow-wrap: anywhere; }
+.update-head h2 { font-size: calc(18rem / 14); }
+.update-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, var(--panel)); color: var(--accent); }
+.update-icon.bad { background: color-mix(in srgb, var(--danger) 16%, var(--panel)); color: var(--danger); }
+.update-notes { min-height: 60px; overflow: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--head); user-select: text; overflow-wrap: anywhere; }
+.update-notes h3 { margin: 0 0 4px; font-size: calc(13rem / 14); }
+.update-notes ul { margin: 0; padding-left: 20px; }
+.update-notes p { margin: 6px 0 0; }
+.update-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.update-progress progress { flex-basis: 100%; }
+.modal.update .actions { flex-wrap: wrap; }
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--accent); }
 
-.tour-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .4); z-index: 10; }
-.tour { position: fixed; width: 320px; padding: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); top: 30%; left: calc(50% - 160px); }
-.tour h2 { margin: 2px 0 4px; }
-.tour p { margin: 4px 0 12px; }
-[data-tour-active="true"] { position: relative; z-index: 11; outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; background: var(--panel); }
+/* ===== 導覽 ===== */
+.tour-backdrop { position: fixed; inset: 0; overflow: hidden; z-index: 10; }
+/* 遮罩是外框的大範圍陰影，框內自然挖空。 */
+.tour-ring { position: absolute; border-radius: 8px; outline: 3px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); }
+.tour-ring.none { outline: 0; }
+.tour { position: absolute; width: 360px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; padding: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+.tour progress { display: block; height: 3px; margin: 4px 0 10px; }
+.tour p { margin: 6px 0 8px; white-space: pre-line; }
+/* 視窗很矮時說明卡自己捲動，按鈕固定在底部。 */
+.tour .actions { flex-wrap: wrap; position: sticky; bottom: -16px; margin-bottom: -16px; padding: 8px 0 16px; background: var(--panel); }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-ring { transition: left .26s ease-out, top .26s ease-out, width .26s ease-out, height .26s ease-out; }
+  .tour { transition: left .26s ease-out, top .26s ease-out; }
+}
+
+/* ===== 聖誕飄雪 ===== */
+/* 淡冰藍加藍灰描邊：白色面板和紅色側邊欄上都看得到。 */
+.snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.flake { position: absolute; top: 0; left: var(--x); width: var(--size); height: var(--size); animation: snow-fall var(--fall) linear infinite; }
+.flake svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #c4d9ef; stroke: #5e84ad; stroke-width: 2; stroke-linecap: round; animation: snow-sway var(--sway-time) ease-in-out infinite alternate; }
+.flake g { rotate: var(--angle); }
+.flake .core { stroke: none; }
+.snow.paused .flake, .snow.paused svg { animation-play-state: paused; }
+/* 系統關閉動畫時，雪花停在原地。 */
+@media (prefers-reduced-motion: reduce) { .flake, .flake svg { animation-play-state: paused; } }
+@keyframes snow-fall { from { transform: translateY(-24px); } to { transform: translateY(100vh); } }
+@keyframes snow-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
 
 /* ===== 關於 ===== */
 .about { flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
@@ -308,7 +345,7 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .shot-month .shot-actions { justify-content: center; }
 .shots-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 24px; text-align: center; color: var(--mute); }
 .shots-empty p { margin: 0; }
-.modal .actions { justify-content: flex-end; }
+.modal.confirm .actions { justify-content: flex-end; }
 
 /* ===== 開發者工具 ===== */
 .shell.with-dev { grid-template-rows: minmax(0, 1fr) 40vh; }
