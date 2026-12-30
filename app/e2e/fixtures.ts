@@ -21,6 +21,10 @@ function fakeTauri() {
           return "1.99.1";
         case "plugin:app|tauri_version":
           return "2.13.1";
+        case "tray_set":
+        case "plugin:event|listen":
+        case "plugin:event|unlisten":
+          return 0;
         case "list_fonts":
           return [{ name: "Consolas", localName: null }];
         case "paste_text": {

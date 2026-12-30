@@ -6,12 +6,15 @@ import { useSettings } from "../../state";
 
 const TOAST_COUNTS = Array.from({ length: TOAST_MAX.max - TOAST_MAX.min + 1 }, (_, i) => TOAST_MAX.min + i);
 
-/** 一般設置：SQL 區塊、語言、通知、恢復預設。 */
+/** 一般設置：工作列常駐、SQL 區塊、語言、通知、恢復預設。 */
 export default function GeneralSettings() {
   const { settings, update, reset, t } = useSettings();
   const toasts = useToasts();
   return (
     <>
+      <SettingCard icon="tray" title={t("settings.tray")} desc={t("settings.tray.desc")}>
+        <Switch label={t("settings.tray")} checked={settings.trayResident} onChange={(v) => update({ trayResident: v })} />
+      </SettingCard>
       <SettingCard icon="eye" title={t("settings.showSql")} desc={t("settings.showSql.desc")}>
         <Switch label={t("settings.showSql")} checked={settings.showSqlPanel} onChange={(v) => update({ showSqlPanel: v })} />
       </SettingCard>

@@ -8,6 +8,7 @@ import { FONT_SIZE } from "./font";
 import { checkForUpdate, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
+import { useTray } from "./useTray";
 import AboutView from "./views/AboutView";
 import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
@@ -107,6 +108,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     if (u) setPendingUpdate(u);
     return u ? "found" : "none";
   }, []) as () => Promise<"none" | "found">;
+  useTray(manualCheck);
 
   const navItems: { id: View; icon: IconName; label: string }[] = [
     { id: "tools", icon: "database", label: t("nav.tools") },

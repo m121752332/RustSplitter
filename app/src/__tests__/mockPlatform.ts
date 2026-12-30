@@ -19,6 +19,10 @@ export const platform = {
     close: vi.fn(async () => {}),
     onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
   },
+  tray: {
+    set: vi.fn(async (_labels: unknown) => {}),
+    onCheckUpdate: vi.fn(async (_cb: () => void) => () => {}),
+  },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
   copyText: vi.fn(async (_text: string) => {}),
@@ -28,6 +32,8 @@ export const platform = {
 export function resetPlatform() {
   for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
   for (const fn of Object.values(platform.browser)) fn.mockClear();
+  for (const fn of Object.values(platform.tray)) fn.mockClear();
+  platform.tray.set.mockImplementation(async () => {});
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");

@@ -34,6 +34,7 @@ function fakeTauri() {
         case "plugin:opener|open_url":
           w.__browser.opened.push(args.url);
           return;
+        case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":
           return 0;
