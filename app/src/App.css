@@ -218,7 +218,7 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .setting.card, .setting-expander { margin-bottom: 8px; }
 .setting > svg { flex: none; }
 .setting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.setting-text small { color: var(--mute); }
+.setting-text small { color: var(--mute); overflow-wrap: anywhere; }
 .setting-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; max-width: 55%; }
 .setting-control select { width: calc(200rem / 14); max-width: 100%; }
 .setting-control select:disabled { opacity: .5; }
@@ -360,6 +360,51 @@ progress::-webkit-progress-value { background: var(--accent); }
 .browser-host { flex: 1; min-height: 0; background: var(--panel); }
 .browser-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
 .browser-fallback p { max-width: 420px; margin: 0; }
+
+.browser-capture { flex: none; justify-content: center; width: 35px; height: 35px; margin-right: 6px; padding: 0; border-color: var(--line); background: var(--panel); }
+
+/* 拍截圖的瞬間不顯示通知。 */
+[data-capturing] .toast-host { visibility: hidden; }
+
+/* ===== 截圖管理 ===== */
+.shots-page { flex: 1 0 auto; height: 100%; container-type: inline-size; }
+.shots { height: 100%; min-height: calc(340rem / 14); display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; }
+.shots-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shots-head h1 { flex: 1; margin: 0; }
+.shots-summary { margin: -4px 0 0; overflow-wrap: anywhere; }
+.shots-body { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
+/* 視窗小又放大文字時，左右並排會擠不下，改成上下排列。 */
+@container (max-width: 38rem) {
+  .shots { height: auto; }
+  .shots-body { grid-template: calc(170rem / 14) auto / minmax(0, 1fr); }
+}
+.shot-tree { min-height: 0; overflow: auto; padding: 6px; outline: none; }
+.shot-tree:focus-visible { border-color: var(--accent); }
+.shot-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: default; }
+.shot-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.shot-row[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.shot-row > svg { flex: none; color: var(--accent); }
+.shot-row > .shot-toggle { padding: 4px; color: var(--mute); }
+.shot-toggle .chevron { transform: rotate(-90deg); }
+[aria-expanded="true"] > .shot-toggle .chevron { transform: none; }
+.shot-row[aria-level="2"] { padding-left: 24px; }
+.shot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.shot-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot-text small { color: var(--mute); }
+.shot-thumb { flex: none; display: grid; place-items: center; width: calc(80rem / 14); height: calc(50rem / 14); border: 1px solid var(--line); border-radius: 4px; background: var(--bg); overflow: hidden; }
+.shot-thumb img { max-width: 100%; max-height: 100%; }
+.shot-detail { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: auto; }
+.shot-detail p { margin: 0; overflow-wrap: anywhere; }
+.shot-preview { flex: 1 1 0; min-height: calc(90rem / 14); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.shot-preview img { width: 100%; height: 100%; object-fit: contain; }
+.shot-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.shot-actions button { white-space: normal; }
+.shot-month { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.shot-month > svg { color: var(--accent); }
+.shot-month .shot-actions { justify-content: center; }
+.shots-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 24px; text-align: center; color: var(--mute); }
+.shots-empty p { margin: 0; }
+.modal.confirm .actions { justify-content: flex-end; }
 
 /* ===== 開發者工具 ===== */
 .shell.with-dev { grid-template-rows: auto minmax(0, 1fr) 40vh; }

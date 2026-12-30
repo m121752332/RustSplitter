@@ -33,6 +33,8 @@ export interface Settings {
   toastPosition: ToastPosition;
   /** 同時最多顯示幾則通知。 */
   toastMax: number;
+  /** 截圖資料夾的完整路徑；空字串 = 預設（「圖片」裡的 RustSplitter）。 */
+  screenshotFolder: string;
   column: string;
   unquoteNumbers: boolean;
   itemsPerLine: number;
@@ -68,6 +70,7 @@ export const defaultSettings: Settings = {
   trayResident: trayByDefault(navigator.userAgent),
   toastPosition: "bottomRight",
   toastMax: TOAST_MAX.default,
+  screenshotFolder: "",
   column: "ima01",
   unquoteNumbers: false,
   itemsPerLine: 0,
@@ -116,6 +119,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   trayResident: isBool,
   toastPosition: oneOf(TOAST_POSITIONS),
   toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
+  screenshotFolder: isString,
   column: isString,
   unquoteNumbers: isBool,
   itemsPerLine: intAtLeast(0),

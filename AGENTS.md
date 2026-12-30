@@ -20,8 +20,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型，
-                   help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，screenshots.rs 與 snapshot.rs 截圖，fonts.rs 列出字型，help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -40,7 +39,7 @@ docs/DESIGN.md     設計文件
 
 ## 指令
 
-需要 Rust stable（core 與 CLI 最低 1.85，桌面殼因 Tauri 要 1.92，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
+需要 Rust stable（core 與 CLI 最低 1.85，桌面殼因 tauri-plugin-dialog 要 1.94，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
 
 在根目錄執行：
 
@@ -102,6 +101,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
   - 位置傳實體像素（CSS 像素 × `devicePixelRatio`），用邏輯像素在 Windows 會錯位。
   - `browser_*` 指令必須是 `async`，同步指令在 Windows 建立 WebView2 會死結。
   - 權限授權給 `webviews: ["main"]`，不要改成 `windows`，否則遠端網頁也會取得權限。
+- **截圖**（`snapshot.rs`）直接用各平台 WebView 的 API，`webkit2gtk`、`webview2-com`、`windows`、`objc2-*` 的版本要和 Tauri 相依的一致。PR 的 CI 會在 Windows 與 macOS 編譯，但不會實際拍攝，改這個檔案要另外實機確認。
 - **精簡標題列**的主視窗由 `titlebar.rs` 建立（`tauri.conf.json` 設 `create: false`），視窗屬性仍寫在設定檔。
   - Windows 11 的貼齊版面選單靠疊在最大化按鈕上的原生子視窗（`snap.rs`），按鈕位置改變時前端要重新回報。
   - Linux 的拖曳、連按兩下與邊緣縮放由前端處理，Tauri 內建的在這裡不作用。

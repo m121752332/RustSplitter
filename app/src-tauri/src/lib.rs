@@ -2,8 +2,10 @@ mod browser;
 mod commands;
 mod fonts;
 mod help;
+mod screenshots;
 #[cfg(windows)]
 mod snap;
+mod snapshot;
 mod titlebar;
 mod tray;
 mod updater;
@@ -25,6 +27,7 @@ pub fn run() {
 
     let builder = builder
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init());
 
@@ -49,6 +52,17 @@ pub fn run() {
             browser::browser_action,
             browser::browser_url,
             browser::browser_close,
+            screenshots::screenshot_capture,
+            screenshots::screenshot_folder,
+            screenshots::screenshot_list,
+            screenshots::screenshot_image,
+            screenshots::screenshot_copy,
+            screenshots::screenshot_open,
+            screenshots::screenshot_reveal,
+            screenshots::screenshot_open_folder,
+            screenshots::screenshot_delete,
+            screenshots::screenshot_delete_month,
+            screenshots::screenshot_pick_folder,
             titlebar::set_compact_title_bar,
             titlebar::set_maximize_button,
             tray::tray_set,
