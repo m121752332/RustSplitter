@@ -11,6 +11,7 @@ export const platform = {
     { name: "Microsoft JhengHei", localName: "微軟正黑體" },
   ]),
   openExternal: vi.fn(async (_url: string) => {}),
+  openHelpFile: vi.fn(async (_html: string) => {}),
   browser: {
     open: vi.fn(async (_bounds: unknown) => {}),
     setBounds: vi.fn(async (_bounds: unknown) => {}),
@@ -18,6 +19,10 @@ export const platform = {
     currentUrl: vi.fn(async () => "https://github.com/m121752332/RustSplitter/issues"),
     close: vi.fn(async () => {}),
     onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
+  },
+  tray: {
+    set: vi.fn(async (_labels: unknown) => {}),
+    onCheckUpdate: vi.fn(async (_cb: () => void) => () => {}),
   },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   takeUpdateResult: vi.fn(async (): Promise<unknown> => null),
@@ -29,8 +34,11 @@ export const platform = {
 export function resetPlatform() {
   for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
   for (const fn of Object.values(platform.browser)) fn.mockClear();
+  for (const fn of Object.values(platform.tray)) fn.mockClear();
+  platform.tray.set.mockImplementation(async () => {});
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
+  platform.openHelpFile.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");
   platform.checkForUpdate.mockImplementation(async () => null);
   platform.takeUpdateResult.mockImplementation(async () => null);

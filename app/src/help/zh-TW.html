@@ -69,7 +69,7 @@
     <li><span class="num">5</span><div><strong>{tool.sql}</strong>：加好單引號和括號的結果，只能複製，不能修改。</div></li>
     <li><span class="num">6</span><div><strong>移除單筆</strong>：按該列右邊的 ✕，就會移除那一筆，行號自動重排。</div></li>
     <li><span class="num">7</span><div><strong>{tool.clear}</strong>：清掉所有資料，分隔符號也會回到設定裡的預設值（原本是豎線）。</div></li>
-    <li><span class="num">8</span><div><strong>重複項</strong>：顯示這次貼上有幾個值重複，按下去可以看是哪些值、各出現幾次。</div></li>
+    <li><span class="num">8</span><div><strong>重複項</strong>：顯示這次貼上有幾個值重複，按下去可以看是哪些值、各出現幾次。右欄太窄時，按鈕只顯示圖示，重複數改在右上角。</div></li>
   </ul>
   <p class="muted">資料表和分隔資料會互相同步：改了其中一邊，另一邊和 SQL 條件會立刻跟著更新。</p>
 
@@ -80,11 +80,11 @@
       <tr><td class="nowrap">換一種分隔符號</td><td>在上方工具列的「{tool.delimiter}」選單選擇。已貼上的資料會立刻用新符號重新串接。</td></tr>
       <tr><td class="nowrap">拿掉其中幾筆</td><td>滑鼠移到資料表的那一列，按右邊的 ✕。</td></tr>
       <tr><td class="nowrap">手動加資料或修改</td><td>直接在「{tool.joinedTitle}」框裡打字，每一筆之間用目前的分隔符號隔開，例如 <code>A-001|A-002</code>。</td></tr>
-      <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 {key.append}，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認；或點一下某一列再按 {key.insertRow}，在它下面插入一筆。</td></tr>
+      <tr><td class="nowrap">補資料，不要蓋掉</td><td>按「{tool.paste}」旁的「{tool.append}」或 {key.append}，剪貼簿內容會接在現有資料後面，已經有的值自動略過。也可以按表格最下面的「＋ 新增一筆」手動輸入，按 <kbd>Enter</kbd> 確認後會直接接下一筆，不再輸入時按 <kbd>Esc</kbd> 或留白再按 <kbd>Enter</kbd> 結束；或點一下某一列再按 {key.insertRow}，在它下面插入一筆。</td></tr>
       <tr><td class="nowrap">修改某一筆</td><td>在資料表雙擊那一筆就能直接修改，<kbd>Enter</kbd> 或點別處確認、<kbd>Esc</kbd> 取消。改成和別筆一樣的值，或整個清空，都不會生效；要刪除請按 ✕ 或 {key.removeRow}。左邊的分隔資料和 SQL 會一起更新。</td></tr>
       <tr><td class="nowrap">不需要 SQL 條件</td><td>按「{tool.sql}」標題右邊的眼睛按鈕 {icon.eyeOff} 就會收起來，上方的分隔資料框會撐滿；再按一次打開。這只影響目前的畫面；要每次開啟都隱藏，請到「{settings.title} › {settings.cat.general}」關掉「{settings.showSql}」。</td></tr>
       <tr><td class="nowrap">SQL 加上欄位名稱或改格式</td><td>按「{tool.sql}」標題右邊的「{tool.sqlOptions}」按鈕 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>，留空只輸出括號）、勾選「{tool.unquote}」（全部都是數字時不加引號；只要有一筆不是數字，或像料號 <code>001</code> 有前導零，就全部加引號並顯示提醒），以及設定「{tool.itemsPerLine}」（括號內每 N 筆換一行，0 代表不換行，方便貼進 4GL 或 SQL*Plus）。設定會記住，下次開啟沿用。</td></tr>
-      <tr><td class="nowrap">把整欄複製回 Excel</td><td>按資料表左上角的「{tool.rowNo}」表頭，會複製全部資料的行號與內容（含標題列），貼到 Excel 會分成兩欄。</td></tr>
+      <tr><td class="nowrap">把整欄複製回 Excel</td><td>按資料表左上角的「{tool.rowNo}」表頭，會複製全部資料的行號與內容（含標題列），貼到 Excel 會分成兩欄。只要資料、不要行號時，按旁邊的「{tool.content}」表頭或 {key.copyValues}，每筆一行，貼到 Excel 會填入同一欄，也可以貼到記事本。</td></tr>
       <tr><td class="nowrap">重新開始</td><td>按「{tool.clear}」。</td></tr>
       <tr><td class="nowrap">調整左右寬度</td><td>用滑鼠拖曳左右兩個面板中間的分隔條，位置會記住；雙擊分隔條恢復預設。</td></tr>
       <tr><td class="nowrap">調整上下高度</td><td>拖曳「{tool.joinedTitle}」與「{tool.sql}」中間的分隔條，位置會記住；雙擊分隔條恢復預設。</td></tr>
@@ -157,13 +157,15 @@
   </ul>
 
   <h3>「{settings.title}」頁可以調整的項目</h3>
-  <p>設定頁有分類：先點分類卡片，再調整裡面的項目。左上角的「{settings.title}」可以回到分類清單。改了馬上生效並自動儲存。</p>
+  <p>設定頁有分類：先點分類卡片，再調整裡面的項目。分類卡片會列出目前的值。按左上角的「{settings.title}」、{key.settingsBack} 或滑鼠側鍵的「上一頁」可以回到分類清單。改了馬上生效並自動儲存。</p>
   <table>
     <thead><tr><th class="nowrap">項目</th><th>說明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.tray}</td><td>Windows 與 macOS 預設開啟，Linux 預設關閉。開啟時按視窗的 ✕ 只會收到背景，貼上的資料還在；點工作列右下角的圖示可以叫回視窗，按右鍵可以檢查更新、重新啟動或關閉（Linux 點圖示會直接出現選單）。Windows 按 <kbd>Alt</kbd> + <kbd>F4</kbd> 會真的結束程式。</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>關掉後，每次開啟程式時工具頁都不展開 SQL 條件；眼睛按鈕可以臨時打開。</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.helpViewer}</td><td>內建視窗：在程式內顯示這份說明和 GitHub 頁。預設瀏覽器：改用瀏覽器開啟，可以和程式並排對照。說明右上角的「{browser.external}」可以只開這一次。</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>複製、貼上等通知出現的角落：右下、右上或左下。</td></tr>
       <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 則，預設 3 則。滑鼠停在通知上時不會消失。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有設定回到預設值。</td></tr>

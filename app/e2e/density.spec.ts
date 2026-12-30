@@ -44,6 +44,7 @@ test("設定頁切換後立即生效，重開後保留", async ({ app }) => {
   await app.getByRole("button", { name: /^使用者介面/ }).click();
   await app.getByRole("combobox", { name: "版面配置密度" }).selectOption({ label: "精簡" });
   await app.locator(".back").click();
+  await expect(app.locator(".cat").nth(1)).toContainText("版面配置密度 精簡");
   expect(await cat()).toBeLessThan(before * 0.8);
   await app.reload();
   await expect(app.locator("html")).toHaveAttribute("data-density", "compact");

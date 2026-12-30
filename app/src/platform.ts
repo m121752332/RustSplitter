@@ -45,6 +45,9 @@ export const getRustVersion = (): Promise<string> => invoke<string>("rust_versio
 export const listFonts = (): Promise<FontFamily[]> => invoke("list_fonts");
 export const openExternal = (url: string): Promise<void> => openUrl(url);
 
+/** 把說明寫成 HTML 檔，用預設瀏覽器開啟。 */
+export const openHelpFile = (html: string): Promise<void> => invoke("open_help", { html });
+
 export type BrowserAction = "back" | "forward" | "home" | "reload";
 /** 實體像素。 */
 export interface BrowserBounds {
@@ -71,6 +74,24 @@ export const browser = {
   close: () => queued<void>("browser_close"),
   onLoading: (cb: (loading: boolean) => void) =>
     listen<{ loading: boolean }>("browser-state", (e) => cb(e.payload.loading)),
+};
+
+/** 系統匣圖示的選單文字。 */
+export interface TrayLabels {
+  show: string;
+  version: string;
+  checkUpdate: string;
+  restart: string;
+  quit: string;
+  tooltip: string;
+}
+
+/** 工作列常駐，對應 src-tauri/src/tray.rs。 */
+export const tray = {
+  /** 顯示圖示或更新文字；null = 移除圖示。 */
+  set: (labels: TrayLabels | null) => invoke<void>("tray_set", { labels }),
+  /** 在右鍵選單按了「檢查更新」。 */
+  onCheckUpdate: (cb: () => void) => listen("tray-check-update", () => cb()),
 };
 
 export const copyText = (text: string): Promise<void> => writeText(text);

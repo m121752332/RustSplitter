@@ -81,6 +81,7 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .crumbs h1 { margin: 0; }
 :where([data-density="compact"]) .setting { gap: 10px; padding: 5px 10px; }
 :where([data-density="compact"]) .setting.card, :where([data-density="compact"]) .setting-expander { margin-bottom: 4px; }
+:where([data-density="compact"]) .setting-expander > button { border-radius: 5px; }
 :where([data-density="compact"]) .setting-control { gap: 6px; }
 :where([data-density="compact"]) .setting.nested { padding-left: 40px; }
 :where([data-density="compact"]) .font-size input { padding: 0; }
@@ -139,6 +140,7 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .dev-props input { margin-bottom: 4px; padding: 1px 6px; }
 
 /* ===== 說明頁 ===== */
+:where([data-density="compact"]) .help-bar { padding: 6px 14px 0; }
 :where([data-density="compact"]) .help { padding: 8px 14px 24px; line-height: 1.5; }
 :where([data-density="compact"]) .help h2 { margin: 22px 0 8px; padding-bottom: 4px; }
 :where([data-density="compact"]) .help h3 { margin: 12px 0 3px; }
