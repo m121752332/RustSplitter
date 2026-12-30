@@ -79,7 +79,9 @@ export function ToastHost({ inline = false }: { inline?: boolean }) {
     const el = host.current;
     if (!el) return;
     const bar = fromTop ? document.querySelector(".actions-bar")?.getBoundingClientRect() : undefined;
-    el.style.marginTop = bar && bar.height > 0 ? `${Math.min(bar.bottom + 8, window.innerHeight * 0.4)}px` : "";
+    // 量到的是視窗座標，容器則從內容區上緣算起，差一個標題列的高度。
+    const top = document.querySelector(".content")?.getBoundingClientRect().top ?? 0;
+    el.style.marginTop = bar && bar.height > 0 ? `${Math.min(bar.bottom + 8, window.innerHeight * 0.4) - top}px` : "";
   }, [fromTop, toasts]);
 
   return (

@@ -120,7 +120,7 @@ describe("設定頁分群", () => {
   it("分類卡片顯示目前的值", async () => {
     renderApp({ trayResident: true, helpViewer: "browser", toastMax: 2, theme: "tiffany", fontSize: 16, column: "pmk01", itemsPerLine: 5, devMode: true, shortcuts: { help: ["Ctrl+H"] } });
     await openSettings();
-    expect(card(/^一般/)).toHaveTextContent("繁體中文 · 工作列常駐 開啟 · 顯示 SQL 條件區塊 開啟 · 說明 預設瀏覽器 · 從右下出現 · 通知 2 則");
+    expect(card(/^一般/)).toHaveTextContent("繁體中文 · 工作列常駐 開啟 · 顯示 SQL 條件區塊 開啟 · 精簡標題列 關閉 · 說明 預設瀏覽器 · 從右下出現 · 通知 2 則");
     expect(card(/^使用者介面/)).toHaveTextContent("蒂芬妮 · Noto Sans TC（內建） · 16 pt");
     expect(card(/^鍵盤快捷鍵/)).toHaveTextContent("已變更 1 項");
     expect(card(/^資料處理/)).toHaveTextContent("預設分隔符號 豎線 |");

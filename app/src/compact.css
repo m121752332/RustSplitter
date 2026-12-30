@@ -14,6 +14,12 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .nav-toggle { margin-bottom: 2px; }
 :where([data-density="compact"]) .card { border-radius: 6px; }
 
+/* ===== 精簡標題列 ===== */
+/* macOS 的高度要配合紅黃綠按鈕，維持不變。 */
+:where([data-density="compact"]) .shell:has(.titlebar) { --bar: 30px; }
+/* 和收合的側邊欄同寬。 */
+:where([data-density="compact"]) .titlebar .nav-toggle { width: 44px; }
+
 /* ===== 共用控制項 ===== */
 :where([data-density="compact"]) button { gap: 4px; padding: 2px 8px; border-radius: 4px; }
 :where([data-density="compact"]) button.link { padding: 1px 0; }

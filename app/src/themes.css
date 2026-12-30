@@ -15,6 +15,8 @@
   --sidebar-ink: #59636e;
   --sidebar-active: #e7ecf0;
   --sidebar-marker: #fd8c73;
+  --titlebar: var(--sidebar);
+  --titlebar-ink: var(--ink);
   --head: #f6f8fa;
   --row-alt: #f6f8fa;
   --hero: #0c2f4a;
@@ -37,6 +39,8 @@
   --sidebar-ink: #8d96a0;
   --sidebar-active: #161b22;
   --sidebar-marker: #f78166;
+  --titlebar: var(--sidebar);
+  --titlebar-ink: var(--ink);
   --head: #151b23;
   --row-alt: #151b23;
   --hero: #0c2f4a;
@@ -59,6 +63,8 @@
   --sidebar-ink: #ffffff;
   --sidebar-active: rgba(255, 255, 255, 0.22);
   --sidebar-marker: #ffffff;
+  --titlebar: var(--sidebar);
+  --titlebar-ink: var(--ink);
   --head: #e3f6f4;
   --row-alt: #f3fbfa;
   --hero: #0b4f52;
@@ -81,6 +87,8 @@
   --sidebar-ink: #ffffff;
   --sidebar-active: rgba(255, 255, 255, 0.28);
   --sidebar-marker: #ffffff;
+  --titlebar: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #a46bff);
+  --titlebar-ink: var(--ink);
   --head: #f5edff;
   --row-alt: #faf6ff;
   --hero: #3b1d7a;
@@ -103,6 +111,8 @@
   --sidebar-ink: #ffffff;
   --sidebar-active: rgba(0, 0, 0, 0.18);
   --sidebar-marker: #ffffff;
+  --titlebar: var(--sidebar);
+  --titlebar-ink: #ffffff;
   --head: #fdecec;
   --row-alt: #fff7f7;
   --hero: #7d0d20;

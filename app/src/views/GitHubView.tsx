@@ -1,31 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { boundsOf, observeSize } from "../bounds";
 import { Icon, type IconName } from "../components/Icons";
 import { ToastHost } from "../components/Toasts";
-import { browser, GITHUB_URL, openExternal, type BrowserAction, type BrowserBounds } from "../platform";
+import { browser, GITHUB_URL, openExternal, type BrowserAction } from "../platform";
 import { useSettings } from "../state";
-
-/** 換算成實體像素；先算兩側邊緣再相減，右緣和下緣才不會因為四捨五入差 1px。 */
-const boundsOf = (el: HTMLElement): BrowserBounds => {
-  const rect = el.getBoundingClientRect();
-  const px = (v: number) => Math.round(v * window.devicePixelRatio);
-  const x = px(rect.left);
-  const y = px(rect.top);
-  return { x, y, width: Math.max(0, px(rect.right) - x), height: Math.max(0, px(rect.bottom) - y) };
-};
-
-/**
- * 框的大小改變時通知。優先觀察實體像素：縮放比例改變時（換螢幕、改 Windows 文字大小）CSS 尺寸可能不變。
- * WebKit（macOS、Linux）不支援，但它的子視窗會自己跟著縮放，觀察 CSS 尺寸就夠。
- */
-function observeSize(el: HTMLElement, callback: () => void): ResizeObserver {
-  const observer = new ResizeObserver(callback);
-  try {
-    observer.observe(el, { box: "device-pixel-content-box" });
-  } catch {
-    observer.observe(el);
-  }
-  return observer;
-}
 
 const NAV: { action: BrowserAction; icon: IconName }[] = [
   { action: "back", icon: "arrowLeft" },

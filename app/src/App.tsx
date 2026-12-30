@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import DevPanel from "./components/DevPanel";
 import Snowfall from "./components/Snowfall";
 import { ToastHost, ToastProvider, useToasts } from "./components/Toasts";
+import TitleBar, { ResizeEdges, useCompactTitleBar } from "./components/TitleBar";
 import Tour from "./components/Tour";
 import UpdateDialog, { UpdateResultDialog } from "./components/UpdateDialog";
 import { Icon, type IconName } from "./components/Icons";
@@ -53,6 +54,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
   const { withKey, bindings, mac } = useShortcuts();
   const toasts = useToasts();
+  const titleBar = useCompactTitleBar();
   const [collapsed, setCollapsed] = useState(true);
   const [devOpen, setDevOpen] = useState(false);
   const [showTour, setShowTour] = useState(!settings.tourDone);
@@ -162,6 +164,19 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     { id: "about", icon: "info", label: t("nav.about") },
   ];
 
+  // 精簡標題列開啟時移到標題列上，側邊欄就不再放一顆。
+  const sidebarToggle = (
+    <button
+      type="button"
+      className="nav-toggle"
+      aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+      title={withKey(collapsed ? t("nav.expand") : t("nav.collapse"), "sidebar")}
+      onClick={() => setCollapsed((c) => !c)}
+    >
+      <Icon name="panelLeft" size={20} />
+    </button>
+  );
+
   // 一次只顯示一個。內建瀏覽器會蓋住主畫面，所以在 GitHub 頁先不顯示，離開後再出現。
   let dialog: ReactNode = null;
   if (view === "github") dialog = null;
@@ -170,17 +185,12 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   else if (updateOpen && pendingUpdate) dialog = <UpdateDialog update={pendingUpdate} onClose={() => setUpdateOpen(false)} />;
 
   return (
-    <div className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""}`}>
+    <div
+      className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""} ${titleBar.edges ? "with-edges" : ""}`}
+    >
+      {titleBar.compact && <TitleBar state={titleBar}>{sidebarToggle}</TitleBar>}
       <nav className="sidebar" data-tour="sidebar" aria-label={t("app.name")}>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
-          title={withKey(collapsed ? t("nav.expand") : t("nav.collapse"), "sidebar")}
-          onClick={() => setCollapsed((c) => !c)}
-        >
-          <Icon name="panelLeft" size={20} />
-        </button>
+        {!titleBar.compact && sidebarToggle}
         {navItems.map((n) => (
           <button
             key={n.id}
@@ -222,6 +232,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       <Snowfall />
       {dialog}
       {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+      {titleBar.edges && <ResizeEdges />}
     </div>
   );
 }

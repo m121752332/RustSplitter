@@ -2,6 +2,9 @@ mod browser;
 mod commands;
 mod fonts;
 mod help;
+#[cfg(windows)]
+mod snap;
+mod titlebar;
 mod tray;
 mod updater;
 
@@ -46,6 +49,8 @@ pub fn run() {
             browser::browser_action,
             browser::browser_url,
             browser::browser_close,
+            titlebar::set_compact_title_bar,
+            titlebar::set_maximize_button,
             tray::tray_set,
             updater::update_size,
             updater::update_download,
@@ -53,6 +58,7 @@ pub fn run() {
             updater::update_install,
             updater::update_result
         ])
+        .setup(|app| Ok(titlebar::create_main_window(app)?))
         .build(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗")
         .run(|_app, _event| {

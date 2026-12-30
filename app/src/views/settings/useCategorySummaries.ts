@@ -22,6 +22,7 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       LANGUAGES.find((l) => l.id === s.language)?.label,
       onOff("settings.tray", s.trayResident),
       onOff("settings.showSql", s.showSqlPanel),
+      onOff("settings.titleBar", s.compactTitleBar),
       `${t("nav.help")} ${t(`helpViewer.${s.helpViewer}`)}`,
       t(`toast.position.${s.toastPosition}`),
       t("settings.summary.toasts", { count: s.toastMax }),

@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "RustSplitter 資料分隔工具",
         "width": 1000,
         "height": 640,

@@ -2,10 +2,12 @@
 import { getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { readText as readClipboard, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
+import type { PhysicalBounds } from "./bounds";
 import type { FontFamily } from "./font";
 
 export const GITHUB_URL = "https://github.com/m121752332/RustSplitter";
@@ -49,13 +51,6 @@ export const openExternal = (url: string): Promise<void> => openUrl(url);
 export const openHelpFile = (html: string): Promise<void> => invoke("open_help", { html });
 
 export type BrowserAction = "back" | "forward" | "home" | "reload";
-/** 實體像素。 */
-export interface BrowserBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
 
 // 依序執行：快速切換頁面時，前一次的關閉不會蓋掉後一次的開啟。
 let browserQueue: Promise<unknown> = Promise.resolve();
@@ -67,13 +62,41 @@ function queued<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
 
 /** 內建瀏覽器，對應 src-tauri/src/browser.rs。 */
 export const browser = {
-  open: (bounds: BrowserBounds) => queued<void>("browser_open", { bounds }),
-  setBounds: (bounds: BrowserBounds) => queued<void>("browser_set_bounds", { bounds }),
+  open: (bounds: PhysicalBounds) => queued<void>("browser_open", { bounds }),
+  setBounds: (bounds: PhysicalBounds) => queued<void>("browser_set_bounds", { bounds }),
   act: (action: BrowserAction) => queued<void>("browser_action", { action }),
   currentUrl: () => queued<string>("browser_url"),
   close: () => queued<void>("browser_close"),
   onLoading: (cb: (loading: boolean) => void) =>
     listen<{ loading: boolean }>("browser-state", (e) => cb(e.payload.loading)),
+};
+
+export interface WindowState {
+  maximized: boolean;
+  fullscreen: boolean;
+}
+export type ResizeDirection = Parameters<ReturnType<typeof getCurrentWindow>["startResizeDragging"]>[0];
+
+/** 主視窗，精簡標題列用；對應 src-tauri/src/titlebar.rs。 */
+export const appWindow = {
+  /** 切換系統標題列與精簡標題列；Rust 端會記住，下次啟動直接用。 */
+  setCompact: (compact: boolean): Promise<void> => invoke("set_compact_title_bar", { compact }),
+  minimize: async () => getCurrentWindow().minimize(),
+  toggleMaximize: async () => getCurrentWindow().toggleMaximize(),
+  close: async () => getCurrentWindow().close(),
+  startDrag: async () => getCurrentWindow().startDragging(),
+  startResize: async (direction: ResizeDirection) => getCurrentWindow().startResizeDragging(direction),
+  /** 馬上回報一次目前狀態，之後視窗大小改變時再回報。 */
+  async watch(cb: (state: WindowState) => void): Promise<() => void> {
+    const win = getCurrentWindow();
+    const read = async () => cb({ maximized: await win.isMaximized(), fullscreen: await win.isFullscreen() });
+    const off = await win.onResized(() => void read().catch(() => {}));
+    await read();
+    return off;
+  },
+  /** 最大化按鈕的位置，Windows 11 的貼齊版面選單需要；null 是移除。 */
+  setMaximizeButton: (bounds: PhysicalBounds | null): Promise<void> => invoke("set_maximize_button", { bounds }),
+  onMaximizeHover: (cb: (hovered: boolean) => void) => listen<boolean>("maximize-hover", (e) => cb(e.payload)),
 };
 
 /** 系統匣圖示的選單文字。 */

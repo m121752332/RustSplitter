@@ -1,12 +1,17 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "主畫面權限：讀寫剪貼簿文字、開啟外部連結、檢查更新與重新啟動。用 webviews 而非 windows，內建瀏覽器的網頁才不會一起取得權限",
+  "description": "主畫面權限：讀寫剪貼簿文字、開啟外部連結、檢查更新與重新啟動、精簡標題列的視窗按鈕與拖曳。用 webviews 而非 windows，內建瀏覽器的網頁才不會一起取得權限",
   "webviews": [
     "main"
   ],
   "permissions": [
     "core:default",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-read-text",
     {

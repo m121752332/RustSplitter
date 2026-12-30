@@ -8,6 +8,8 @@ import { useShortcuts } from "../useShortcuts";
 interface Layout {
   hole: Rect | null;
   card: { left: number; top: number };
+  /** 精簡標題列的高度；遮罩從它下面開始，說明卡才不會被蓋住。 */
+  offset: number;
 }
 
 /** 操作導覽：遮住整個視窗，挖空目前步驟的目標，旁邊放說明卡。 */
@@ -53,9 +55,11 @@ export default function Tour({ onClose }: { onClose: () => void }) {
     const place = () => {
       const card = cardRef.current;
       if (!card) return;
-      const area = { width: window.innerWidth, height: window.innerHeight };
-      const hole = holeOf(elements.map((el) => el.getBoundingClientRect()), area);
-      setLayout({ hole, card: placeCard(hole, { width: card.offsetWidth, height: card.offsetHeight }, area) });
+      const offset = document.querySelector(".titlebar")?.getBoundingClientRect().height ?? 0;
+      const area = { width: window.innerWidth, height: window.innerHeight - offset };
+      const rects = elements.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, top: r.top - offset, width: r.width, height: r.height }));
+      const hole = holeOf(rects, area);
+      setLayout({ offset, hole, card: placeCard(hole, { width: card.offsetWidth, height: card.offsetHeight }, area) });
     };
     place();
     const observer = new ResizeObserver(place);
@@ -86,7 +90,7 @@ export default function Tour({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="tour-backdrop">
+    <div className="tour-backdrop" style={{ top: layout?.offset }}>
       <div className={`tour-ring ${layout?.hole ? "" : "none"}`} style={{ ...hole }} />
       <div
         ref={cardRef}
