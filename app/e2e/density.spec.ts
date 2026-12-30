@@ -99,3 +99,27 @@ test("精簡時通知也變矮，不超出內容區", async ({ app }) => {
   expect(toast.x + toast.width).toBeLessThanOrEqual(content.x + content.width);
   expect(toast.y + toast.height).toBeLessThanOrEqual(content.y + content.height);
 });
+
+test("精簡加最大字體時，導覽 12 步與更新視窗都不超出最小視窗", async ({ app }) => {
+  const fits = (selector: string) =>
+    app.locator(selector).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth;
+    });
+  await app.setViewportSize({ width: 720, height: 480 });
+  await app.emulateMedia({ reducedMotion: "reduce" });
+  await configure(app, { density: "compact", fontSize: 24, tourDone: false });
+  for (let step = 1; step <= 12; step++) {
+    await expect(app.locator(".tour > small")).toHaveText(`${step} / 12`);
+    expect(await fits(".tour"), `第 ${step} 步說明卡`).toBe(true);
+    await expect(app.locator(".tour button.primary"), `第 ${step} 步按鈕`).toBeInViewport({ ratio: 1 });
+    await app.keyboard.press("ArrowRight");
+  }
+
+  await app.addInitScript(() =>
+    Object.assign(window, { __update: { rid: 1, currentVersion: "0.0.0", version: "9.9.9", body: "- 更新內容\n".repeat(12), rawJson: {} } }),
+  );
+  await configure(app, { density: "compact", fontSize: 24, checkUpdatesOnStartup: true });
+  await expect(app.locator(".modal.update")).toBeVisible();
+  expect(await fits(".modal.update"), "更新視窗").toBe(true);
+});

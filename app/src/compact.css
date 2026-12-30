@@ -97,10 +97,19 @@ html:where([data-density="compact"]) { line-height: 1.35; }
 :where([data-density="compact"]) .shortcuts li { gap: 2px 8px; min-height: 28px; padding: 1px 0; }
 :where([data-density="compact"]) .shortcut-editor { gap: 4px 6px; }
 
-/* ===== 更新通知列與導覽 ===== */
-:where([data-density="compact"]) .update-banner { gap: 8px; padding: 3px 10px; }
+/* ===== 更新視窗與導覽 ===== */
+:where([data-density="compact"]) .modal.update { gap: 8px; padding: 12px; }
+:where([data-density="compact"]) .update-head { gap: 10px; }
+:where([data-density="compact"]) .update-icon { width: 36px; height: 36px; }
+:where([data-density="compact"]) .update-notes { padding: 6px 10px; border-radius: 4px; }
+:where([data-density="compact"]) .update-notes h3 { margin-bottom: 2px; }
+:where([data-density="compact"]) .update-notes p { margin-top: 3px; }
+:where([data-density="compact"]) .update-progress { gap: 4px 8px; }
 :where([data-density="compact"]) .tour { padding: 10px; }
-:where([data-density="compact"]) .tour p { margin: 2px 0 8px; }
+:where([data-density="compact"]) .tour progress { margin: 3px 0 6px; }
+:where([data-density="compact"]) .tour p { margin: 3px 0 5px; }
+/* 固定在底部的按鈕要抵銷 .tour 的內距。 */
+:where([data-density="compact"]) .tour .actions { bottom: -10px; margin-bottom: -10px; padding: 5px 0 10px; }
 
 /* ===== 關於 ===== */
 :where([data-density="compact"]) .about { gap: 8px; padding: 8px; }
