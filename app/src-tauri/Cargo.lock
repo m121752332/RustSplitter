@@ -3035,6 +3035,8 @@ name = "rustsplitter-app"
 version = "0.1.4"
 dependencies = [
  "fontdb",
+ "futures-util",
+ "reqwest",
  "rustsplitter-core",
  "serde",
  "serde_json",

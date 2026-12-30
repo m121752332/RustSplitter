@@ -37,7 +37,7 @@ export function useTray(onCheckUpdate: () => Promise<"none" | "found">) {
   check.current = async () => {
     toasts.show(t("update.checking"), "info");
     try {
-      // 有新版時由更新畫面接手。
+      // 有新版時由更新視窗接手。
       if ((await onCheckUpdate()) === "none") toasts.show(t("update.upToDate"), "success");
     } catch (e) {
       toasts.show(t("update.failed", { message: e instanceof Error ? e.message : String(e) }), "error");

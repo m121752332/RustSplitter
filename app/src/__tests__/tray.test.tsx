@@ -72,8 +72,16 @@ describe("工作列常駐", () => {
     await clickCheckUpdate();
     expect(await screen.findByText("檢查更新失敗：offline")).toBeInTheDocument();
 
-    platform.checkForUpdate.mockResolvedValue({ version: "0.2.0", install: vi.fn() });
+  });
+
+  it("從選單檢查到新版：在 GitHub 頁也看得到更新視窗，開著時不重新檢查", async () => {
+    platform.checkForUpdate.mockResolvedValue({ version: "0.2.0", size: async () => null, cancel: async () => {} });
+    renderApp();
+    await userEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "GitHub" }));
     await clickCheckUpdate();
-    expect(await screen.findByText(/有新版本/)).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "軟體更新" })).toBeInTheDocument();
+
+    await clickCheckUpdate();
+    expect(platform.checkForUpdate).toHaveBeenCalledTimes(1);
   });
 });

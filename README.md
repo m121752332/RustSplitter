@@ -68,7 +68,7 @@ sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindic
 
 ## 發版
 
-發版前先改版本號，並在 `app/src/changelog.ts` 加上這一版的內容；Release 說明和程式內的更新通知會自動帶入這些內容。
+發版前先改版本號，並在 `app/src/changelog.ts` 加上這一版的內容；Release 說明和程式內的更新視窗會自動帶入這些內容。
 
 1. `npx tauri signer generate -w ~/.tauri/rustsplitter.key` 產生金鑰，公鑰貼到 `app/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。
 2. repo Settings › Secrets 加上 `TAURI_SIGNING_PRIVATE_KEY`（私鑰內容）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。

@@ -27,6 +27,23 @@ function fakeTauri() {
           return 0;
         case "list_fonts":
           return [{ name: "Consolas", localName: null }];
+        case "update_result":
+          return w.__updateResult ?? null;
+        case "plugin:updater|check":
+          return w.__update ?? null;
+        case "update_size":
+          return 91_879_928;
+        case "update_download":
+          // 停在一半，直到測試按取消或呼叫 __finishDownload。
+          args.onProgress.onmessage({ received: 45_939_964, total: 91_879_928, bytesPerSecond: 3_145_728 });
+          return new Promise((resolve) => (w.__finishDownload = resolve));
+        case "update_cancel":
+          w.__finishDownload?.(false);
+          return;
+        case "update_install":
+        case "plugin:process|restart":
+          (w.__calls ??= []).push(cmd);
+          return;
         case "paste_text": {
           const all = String(args.text).split(/\r?\n/).filter(Boolean);
           return { items: [...new Set(all)], duplicates: [], pastedCount: all.length };
