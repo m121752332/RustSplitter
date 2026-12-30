@@ -90,6 +90,8 @@
       <tr><td class="nowrap">上下の高さを変える</td><td>「{tool.joinedTitle}」と「{tool.sql}」の間のバーをドラッグします。位置は記憶され、バーをダブルクリックすると既定に戻ります。</td></tr>
       <tr><td class="nowrap">重複した値を確認する</td><td>データ表の上の「重複」ボタンを押すと、重複した値と回数が表示されます。重複がないときは押せません。</td></tr>
       <tr><td class="nowrap">GitHub のプロジェクトページを見る</td><td>左側のメニューの「{nav.github}」を押すと、アプリ内でページが開きます（インターネット接続が必要）。</td></tr>
+      <tr><td class="nowrap">スクリーンショットを撮る</td><td>どの画面でも {key.capture} を押すと（「{nav.screenshots}」ページの「{shot.capture}」や、「{nav.github}」ページ右上の {icon.camera} でも可）、現在のアプリ画面を PNG で保存します。ウィンドウのタイトルバーと表示中の通知は写りません。年月ごとのフォルダーに保存されます。</td></tr>
+      <tr><td class="nowrap">スクリーンショットを見る・整理する</td><td>左側のメニューの「{nav.screenshots}」{icon.images} を押します。月ごとにまとまり、新しいものが上に並びます。1 枚選ぶと、プレビュー、コピー（チャットや Word にそのまま貼り付け）、開く、フォルダーに表示、削除ができます。月を選ぶとその月をまとめて削除できます。削除の前に必ず確認します。削除すると元に戻せません。</td></tr>
     </tbody>
   </table>
 
@@ -166,6 +168,7 @@
       <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>コピーや貼り付けなどの通知を表示する隅：右下、右上、左下。</td></tr>
       <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 件、既定は 3 件です。マウスを通知の上に置いている間は消えません。</td></tr>
+      <tr><td class="nowrap">{settings.shotFolder}</td><td>{key.capture} で撮った画面の保存先です。既定は「ピクチャ」フォルダーの RustSplitter です。「{settings.shotFolder.change}」で別のフォルダーを選び、「{settings.shotFolder.reset}」で元に戻します。撮影済みの画像は移動しません。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>すべての設定を既定値に戻します。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>

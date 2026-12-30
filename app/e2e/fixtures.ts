@@ -4,6 +4,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 function fakeTauri() {
   const w = window as any;
   w.__clipboard = "";
+  w.__shots = [];
   localStorage.getItem("rustsplitter.settings.v1") ??
     localStorage.setItem("rustsplitter.settings.v1", JSON.stringify({ tourDone: true, checkUpdatesOnStartup: false }));
   w.__TAURI_INTERNALS__ = {
@@ -21,6 +22,41 @@ function fakeTauri() {
           return "1.99.1";
         case "plugin:app|tauri_version":
           return "2.13.1";
+        case "screenshot_capture": {
+          // 記下拍的當下通知有沒有藏起來。
+          const host = document.querySelector(".toast-host");
+          w.__toastsWhileCapturing = host && getComputedStyle(host).visibility;
+          const name = `RustSplitter_${args.stamp}.png`;
+          const key = args.stamp.slice(0, 6);
+          const shot = { path: `/s/${key}/${name}`, name, modified: Date.now(), size: 48213 };
+          let month = w.__shots.find((m: any) => m.key === key);
+          if (!month) w.__shots.unshift((month = { key, path: `/s/${key}`, shots: [] }));
+          month.shots.unshift(shot);
+          return shot;
+        }
+        case "screenshot_folder":
+          return args.folder || "/home/me/Pictures/RustSplitter";
+        case "screenshot_list":
+          return structuredClone({ folder: args.folder || "/home/me/Pictures/RustSplitter", months: w.__shots });
+        case "screenshot_image": {
+          const canvas = Object.assign(document.createElement("canvas"), { width: args.width ?? 1000, height: (args.width ?? 1000) * 0.64 });
+          const ctx = canvas.getContext("2d")!;
+          ctx.fillStyle = "#0969da";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const blob = await new Promise<Blob>((done) => canvas.toBlob((b) => done(b!)));
+          return blob.arrayBuffer();
+        }
+        case "screenshot_delete":
+          for (const m of w.__shots) m.shots = m.shots.filter((s: any) => s.path !== args.path);
+          w.__shots = w.__shots.filter((m: any) => m.shots.length > 0);
+          return;
+        case "screenshot_delete_month": {
+          const count = w.__shots.find((m: any) => m.key === args.month).shots.length;
+          w.__shots = w.__shots.filter((m: any) => m.key !== args.month);
+          return count;
+        }
+        case "screenshot_pick_folder":
+          return "/data/" + "very-long-folder-name/".repeat(6);
         case "list_fonts":
           return [{ name: "Consolas", localName: null }];
         case "paste_text": {

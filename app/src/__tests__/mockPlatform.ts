@@ -19,6 +19,20 @@ export const platform = {
     close: vi.fn(async () => {}),
     onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
   },
+  screenshots: {
+    capture: vi.fn(async (_folder: string, stamp: string): Promise<unknown> => ({ path: `/s/${stamp}.png`, name: `RustSplitter_${stamp}.png`, modified: 0, size: 1 })),
+    folder: vi.fn(async (folder: string) => folder || "/home/me/Pictures/RustSplitter"),
+    list: vi.fn(async (_folder: string): Promise<unknown> => ({ folder: "/s", months: [] })),
+    image: vi.fn(async (path: string, _width?: number) => `blob:${path}`),
+    release: vi.fn((_url: string) => {}),
+    copy: vi.fn(async (_path: string) => {}),
+    open: vi.fn(async (_path: string) => {}),
+    reveal: vi.fn(async (_path: string) => {}),
+    openFolder: vi.fn(async (_folder: string, _month?: string | null) => {}),
+    delete: vi.fn(async (_path: string) => {}),
+    deleteMonth: vi.fn(async (_folder: string, _month: string | null) => 0),
+    pickFolder: vi.fn(async (_folder: string, _title: string): Promise<string | null> => null),
+  },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
   copyText: vi.fn(async (_text: string) => {}),
@@ -28,6 +42,8 @@ export const platform = {
 export function resetPlatform() {
   for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
   for (const fn of Object.values(platform.browser)) fn.mockClear();
+  // 清掉各測試設的假結果，回到上面的預設實作。
+  for (const fn of Object.values(platform.screenshots)) fn.mockReset();
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");

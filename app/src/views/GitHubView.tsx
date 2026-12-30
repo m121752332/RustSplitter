@@ -3,6 +3,7 @@ import { Icon, type IconName } from "../components/Icons";
 import { ToastHost } from "../components/Toasts";
 import { browser, GITHUB_URL, openExternal, type BrowserAction, type BrowserBounds } from "../platform";
 import { useSettings } from "../state";
+import { useShortcuts } from "../useShortcuts";
 
 /** 換算成實體像素；先算兩側邊緣再相減，右緣和下緣才不會因為四捨五入差 1px。 */
 const boundsOf = (el: HTMLElement): BrowserBounds => {
@@ -38,8 +39,9 @@ const NAV: { action: BrowserAction; icon: IconName }[] = [
  * 內建瀏覽器（版面參考 UniGetUI）：這裡只畫工具列和空白框，
  * 網頁是 Rust 端疊在框上的子 WebView，所以框的位置改變時要通知它。
  */
-export default function GitHubView() {
+export default function GitHubView({ onCapture }: { onCapture: () => void }) {
   const { t } = useSettings();
+  const { withKey } = useShortcuts();
   const host = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
@@ -101,6 +103,10 @@ export default function GitHubView() {
           </div>
         )}
         <ToastHost inline />
+        {/* 網頁有焦點時收不到快捷鍵，所以這裡也放一個按鈕。 */}
+        <button type="button" className="icon-btn browser-capture" aria-label={t("shot.capture")} title={withKey(t("shot.capture"), "capture")} onClick={onCapture}>
+          <Icon name="camera" />
+        </button>
         {!unavailable && (
           <button type="button" onClick={openInSystemBrowser}>
             {t("browser.external")}

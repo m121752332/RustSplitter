@@ -1,8 +1,12 @@
+import { useEffect, useState } from "react";
 import { SettingCard, Switch } from "../../components/SettingCard";
 import { useToasts } from "../../components/Toasts";
 import { LANGUAGES, type Language } from "../../i18n";
+import { screenshots } from "../../platform";
 import { TOAST_MAX, TOAST_POSITIONS, type ToastPosition } from "../../settings";
+import { errorText } from "../../screenshots";
 import { useSettings } from "../../state";
+import { useShortcuts } from "../../useShortcuts";
 
 const TOAST_COUNTS = Array.from({ length: TOAST_MAX.max - TOAST_MAX.min + 1 }, (_, i) => TOAST_MAX.min + i);
 
@@ -50,11 +54,57 @@ export default function GeneralSettings() {
           ))}
         </select>
       </SettingCard>
+      <ScreenshotFolder />
       <SettingCard icon="undo" title={t("settings.group.reset")} desc={t("settings.reset.desc")}>
         <button type="button" className="danger" onClick={() => (reset(), toasts.show(t("toast.reset"), "info"))}>
           {t("settings.reset")}
         </button>
       </SettingCard>
     </>
+  );
+}
+
+function ScreenshotFolder() {
+  const { settings, update, t } = useSettings();
+  const { keyText } = useShortcuts();
+  const toasts = useToasts();
+  const custom = settings.screenshotFolder;
+  const [folder, setFolder] = useState(custom);
+
+  useEffect(() => {
+    let alive = true;
+    screenshots.folder(custom).then(
+      (f) => alive && setFolder(f),
+      () => alive && setFolder(custom),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [custom]);
+
+  function save(screenshotFolder: string) {
+    update({ screenshotFolder });
+    toasts.show(t("toast.shotFolderChanged"));
+  }
+
+  async function change() {
+    try {
+      const picked = await screenshots.pickFolder(custom, t("settings.shotFolder.pick"));
+      if (picked) save(picked);
+    } catch (e) {
+      toasts.show(t("shot.openFailed", { message: errorText(e) }), "error");
+    }
+  }
+
+  const shown = custom ? folder : `${folder} (${t("settings.shotFolder.default")})`;
+  return (
+    <SettingCard icon="folder" title={t("settings.shotFolder")} desc={t("settings.shotFolder.desc", { key: keyText("capture"), folder: shown })}>
+      <button type="button" onClick={change}>
+        {t("settings.shotFolder.change")}
+      </button>
+      <button type="button" disabled={!custom} onClick={() => save("")}>
+        {t("settings.shotFolder.reset")}
+      </button>
+    </SettingCard>
   );
 }

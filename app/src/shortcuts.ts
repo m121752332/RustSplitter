@@ -35,6 +35,9 @@ export const SHORTCUTS = define({
   help: { group: "general", label: "shortcut.help", win: ["F1", "Ctrl+3"], mac: ["Shift+Meta+/", "F1", "Meta+3"] },
   github: { group: "general", label: "shortcut.github", win: ["Ctrl+4"], mac: ["Meta+4"] },
   about: { group: "general", label: "shortcut.about", win: ["Ctrl+5"], mac: ["Meta+5"] },
+  screenshots: { group: "general", label: "shortcut.screenshots", win: ["Ctrl+6"], mac: ["Meta+6"] },
+  // Mac 的 F5 常是媒體鍵，所以以 ⇧⌘S 為主。
+  capture: { group: "general", label: "shot.capture", win: ["Alt+F5"], mac: ["Shift+Meta+S", "Alt+F5"] },
   shortcuts: { group: "general", label: "shortcut.shortcuts", win: ["Ctrl+/"], mac: ["Meta+/"] },
   sidebar: { group: "general", label: "shortcut.sidebar", win: ["Ctrl+B"], mac: ["Meta+B"] },
   fontUp: { group: "general", label: "shortcut.fontUp", win: ["Ctrl+="], mac: ["Meta+="] },

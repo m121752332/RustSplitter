@@ -5,18 +5,20 @@ import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
 import { FONT_SIZE } from "./font";
-import { checkForUpdate, type AvailableUpdate } from "./platform";
+import { checkForUpdate, type AvailableUpdate, type Shot } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
+import { useCapture } from "./useCapture";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
 import AboutView from "./views/AboutView";
 import GitHubView from "./views/GitHubView";
 import HelpView from "./views/HelpView";
+import ScreenshotsView from "./views/ScreenshotsView";
 import SettingsView, { type SettingsCategory } from "./views/SettingsView";
 import ToolView from "./views/ToolView";
 import "./themes.css";
 import "./App.css";
 
-type View = "tools" | "settings" | "help" | "github" | "about";
+type View = "tools" | "screenshots" | "settings" | "help" | "github" | "about";
 
 export interface AppProps {
   debounceMs?: number;
@@ -44,6 +46,8 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const [devOpen, setDevOpen] = useState(false);
   const openGitHub = () => setView("github");
   const [showTour, setShowTour] = useState(!settings.tourDone);
+  const [latestShot, setLatestShot] = useState<Shot | null>(null);
+  const capture = useCapture(setLatestShot);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
 
   // 啟動時檢查一次；失敗（離線等）不打擾使用者。
@@ -89,6 +93,8 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     help: () => setView("help"),
     github: openGitHub,
     about: () => setView("about"),
+    screenshots: () => setView("screenshots"),
+    capture,
     shortcuts: () => openSettings("shortcuts"),
     sidebar: () => setCollapsed((c) => !c),
     fontUp: () => setFontSize(settings.fontSize + 1),
@@ -110,6 +116,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
 
   const navItems: { id: View; icon: IconName; label: string }[] = [
     { id: "tools", icon: "database", label: t("nav.tools") },
+    { id: "screenshots", icon: "images", label: t("nav.screenshots") },
     { id: "settings", icon: "settings", label: t("nav.settings") },
     { id: "help", icon: "book", label: t("nav.help") },
     { id: "github", icon: "github", label: t("nav.github") },
@@ -148,6 +155,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
         {pendingUpdate && <UpdateBanner update={pendingUpdate} onDismiss={() => setPendingUpdate(null)} />}
         {/* 工具頁一直掛著、只隱藏：切到別頁再回來，貼上的資料才會還在。 */}
         <ToolView active={view === "tools"} debounceMs={debounceMs} onStartTour={replayTour} onOpenShortcuts={() => openSettings("shortcuts")} />
+        {view === "screenshots" && <ScreenshotsView latest={latestShot} onCapture={capture} />}
         {view === "settings" && (
           <SettingsView
             category={settingsCategory}
@@ -157,7 +165,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           />
         )}
         {view === "help" && <HelpView />}
-        {view === "github" && <GitHubView />}
+        {view === "github" && <GitHubView onCapture={capture} />}
         {view === "about" && (
           <AboutView
             availableVersion={pendingUpdate?.version}

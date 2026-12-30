@@ -1,11 +1,14 @@
 mod browser;
 mod commands;
 mod fonts;
+mod screenshots;
+mod snapshot;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init());
 
@@ -25,7 +28,18 @@ pub fn run() {
             browser::browser_set_bounds,
             browser::browser_action,
             browser::browser_url,
-            browser::browser_close
+            browser::browser_close,
+            screenshots::screenshot_capture,
+            screenshots::screenshot_folder,
+            screenshots::screenshot_list,
+            screenshots::screenshot_image,
+            screenshots::screenshot_copy,
+            screenshots::screenshot_open,
+            screenshots::screenshot_reveal,
+            screenshots::screenshot_open_folder,
+            screenshots::screenshot_delete,
+            screenshots::screenshot_delete_month,
+            screenshots::screenshot_pick_folder
         ])
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");

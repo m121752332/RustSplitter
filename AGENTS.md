@@ -20,7 +20,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，screenshots.rs 與 snapshot.rs 截圖，fonts.rs 列出字型
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -100,6 +100,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
   - 位置傳實體像素（CSS 像素 × `devicePixelRatio`），用邏輯像素在 Windows 會錯位。
   - `browser_*` 指令必須是 `async`，同步指令在 Windows 建立 WebView2 會死結。
   - 權限授權給 `webviews: ["main"]`，不要改成 `windows`，否則遠端網頁也會取得權限。
+- **截圖**（`snapshot.rs`）直接用各平台 WebView 的 API，`webkit2gtk`、`webview2-com`、`windows`、`objc2-*` 的版本要和 Tauri 相依的一致。CI 只在 Ubuntu 編譯桌面殼，改這個檔案要另外確認 Windows 與 macOS 編得過。
 - **crate-type** 只有 `rlib`，因為不做手機版。
 - **打包**只能在目標系統上做；例外是 Windows 可透過 WSL 打包 Linux 版。
 

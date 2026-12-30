@@ -52,6 +52,47 @@ export const browser = {
     listen<{ loading: boolean }>("browser-state", (e) => cb(e.payload.loading)),
 };
 
+export interface Shot {
+  path: string;
+  name: string;
+  /** 修改時間（毫秒）。 */
+  modified: number;
+  size: number;
+}
+export interface ShotMonth {
+  /** 月份資料夾名稱，例如 202612；null 是直接放在截圖資料夾裡的圖片。 */
+  key: string | null;
+  path: string;
+  shots: Shot[];
+}
+export interface ShotListing {
+  folder: string;
+  months: ShotMonth[];
+}
+
+/** 截圖，對應 src-tauri/src/screenshots.rs。folder 是設定的截圖資料夾，空字串代表預設。 */
+export const screenshots = {
+  /** stamp 是檔名用的當地時間 yyyyMMdd_HHmmss。 */
+  capture: (folder: string, stamp: string) => invoke<Shot>("screenshot_capture", { folder, stamp }),
+  folder: (folder: string) => invoke<string>("screenshot_folder", { folder }),
+  list: (folder: string) => invoke<ShotListing>("screenshot_list", { folder }),
+  /** 可以給 <img> 用的網址，不用時要 release；有指定寬度時縮小。 */
+  image: async (path: string, width?: number) => {
+    const png = await invoke<ArrayBuffer>("screenshot_image", { path, width });
+    return URL.createObjectURL(new Blob([new Uint8Array(png)], { type: "image/png" }));
+  },
+  release: (url: string) => URL.revokeObjectURL(url),
+  copy: (path: string) => invoke<void>("screenshot_copy", { path }),
+  open: (path: string) => invoke<void>("screenshot_open", { path }),
+  reveal: (path: string) => invoke<void>("screenshot_reveal", { path }),
+  openFolder: (folder: string, month: string | null = null) => invoke<void>("screenshot_open_folder", { folder, month }),
+  delete: (path: string) => invoke<void>("screenshot_delete", { path }),
+  /** 回傳刪掉的張數。 */
+  deleteMonth: (folder: string, month: string | null) => invoke<number>("screenshot_delete_month", { folder, month }),
+  /** 取消時回傳 null。 */
+  pickFolder: (folder: string, title: string) => invoke<string | null>("screenshot_pick_folder", { folder, title }),
+};
+
 export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();
