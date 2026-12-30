@@ -160,3 +160,40 @@ test("滑鼠移到「新增一筆」時變色", async ({ app }) => {
   expect(color).toBe(accent);
   expect(background).not.toBe(idle);
 });
+
+for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
+  for (const fontSize of [14, 24]) {
+    for (const options of [false, true]) {
+      test(`SQL 提醒全部出現時 SQL 不被切掉 ${language} 字體 ${fontSize}${options ? " 展開選項" : ""}`, async ({ app }) => {
+        await app.setViewportSize({ width: 720, height: 480 });
+        await app.evaluate(
+          (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify(s)),
+          { tourDone: true, checkUpdatesOnStartup: false, language, fontSize, column: "", chunkSize: 1, unquoteNumbers: true },
+        );
+        await app.reload();
+        await setClipboard(app, "A1\nB2\nC3");
+        await app.keyboard.press("Alt+p");
+        await expect(app.locator(".sql-notes p")).toHaveCount(3);
+        if (options) await app.locator('.sql-block [aria-expanded="false"]').click();
+
+        const block = await box(app, ".sql-block");
+        const joined = await box(app, "#joined");
+        const notes = await box(app, ".sql-notes");
+        const sql = await box(app, "#sql");
+        expect(joined.height).toBeGreaterThanOrEqual(20);
+        expect(notes.height, "至少看得到一行提醒").toBeGreaterThanOrEqual(24);
+        expect(notes.y + notes.height).toBeLessThanOrEqual(sql.y);
+        expect(sql.height).toBeGreaterThanOrEqual(40);
+        expect(joined.y + joined.height, "分隔資料不被 SQL 區塊蓋住").toBeLessThanOrEqual(block.y);
+        expect(sql.y + sql.height).toBeLessThanOrEqual(block.y + block.height + 0.5);
+        // 一般字體要直接看得到；最大字體放不下時，左欄可以捲到底。
+        const left = app.locator(".pane.left");
+        if (fontSize > 14) await left.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        const [pane, shown] = [await box(app, ".pane.left"), await box(app, "#sql")];
+        expect(shown.y + shown.height).toBeLessThanOrEqual(pane.y + pane.height);
+        expect(await left.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        expect(await app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      });
+    }
+  }
+}

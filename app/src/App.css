@@ -91,15 +91,21 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--a
 .head-actions { flex: none; }
 .pane-head h2 { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: calc(16rem / 14); font-weight: 800; }
 .head-actions { display: flex; gap: 6px; }
-.joined { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-height: 60px; }
-.joined textarea { flex: 1; min-height: 0; }
+.joined { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-height: min-content; }
+.joined textarea { flex: 1 0 auto; height: 22px; }
 .sql-block { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; min-height: min-content; }
 .sql-block.collapsed { flex: none; border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
-/* 視窗很矮時放不下全部選項，改成選項區自己捲動，SQL 仍看得到。 */
+/* 視窗不夠高時放不下全部選項與提醒，改成各自捲動，SQL 仍看得到。 */
 @media (max-height: 600px) {
-  .sql-block:has(.sql-options) { min-height: 200px; }
+  .sql-block:has(.sql-options, .sql-notes) { min-height: calc(130px + 70rem / 14); }
   .sql-block .sql-options { min-height: 0; overflow: auto; }
 }
+@media (max-height: 800px) {
+  .sql-block:has(.sql-options):has(.sql-notes) { min-height: max(110px + 120rem / 14, 45vh); }
+  .sql-block:has(.sql-notes) .sql-options { flex: 0 1 auto; min-height: 44px; overflow: auto; }
+}
+/* 字體很大又遇到矮視窗時，左欄整個可以捲動，內容不會互相蓋住。 */
+.pane.left { overflow-y: auto; }
 
 /* 分隔條：整條都能拖，中間畫一條細線。 */
 .splitter { flex: none; position: relative; touch-action: none; outline: none; }
@@ -109,7 +115,9 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--a
 .splitter.vertical::after { top: 0; bottom: 0; left: 4px; width: 2px; }
 .splitter.horizontal { cursor: row-resize; height: 12px; }
 .splitter.horizontal::after { left: 0; right: 0; top: 5px; height: 2px; }
-.sql-out { flex: 1; min-height: 60px; color: var(--success); }
+.sql-out { flex: 1 0 auto; height: 0; min-height: 60px; color: var(--success); }
+.sql-notes { min-height: calc(34rem / 14); max-height: 25vh; overflow: auto; padding: 6px 10px; background: var(--head); border: 1px solid var(--line); border-left: 4px solid #d29922; border-radius: 6px; font-size: calc(12rem / 14); }
+.sql-notes p { margin: 0; overflow-wrap: anywhere; }
 .sql-options { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--head); border: 1px solid var(--line); border-radius: 8px; }
 .sql-options label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .sql-options label.check { font-weight: 600; }
