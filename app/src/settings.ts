@@ -9,6 +9,10 @@ export const TOAST_POSITIONS = ["bottomRight", "topRight", "bottomLeft"] as cons
 export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 export const TOAST_MAX = { min: 1, max: 5, default: 3 };
 
+/** 說明與 GitHub 頁在程式內顯示，還是用預設瀏覽器開啟。 */
+export const HELP_VIEWERS = ["inApp", "browser"] as const;
+export type HelpViewer = (typeof HELP_VIEWERS)[number];
+
 /** 工作列常駐的預設值。Linux 有些桌面不顯示系統匣圖示，視窗藏起來會不容易叫回來，所以預設關閉。 */
 export const trayByDefault = (userAgent: string) => !/Linux/i.test(userAgent);
 
@@ -22,6 +26,7 @@ export interface Settings {
   showSqlPanel: boolean;
   /** 隱藏系統標題列，改用自己的精簡標題列。 */
   compactTitleBar: boolean;
+  helpViewer: HelpViewer;
   /** 工作列常駐：顯示系統匣圖示，按 ✕ 只收到背景。 */
   trayResident: boolean;
   toastPosition: ToastPosition;
@@ -56,6 +61,7 @@ export const defaultSettings: Settings = {
   delimiter: "pipe",
   showSqlPanel: true,
   compactTitleBar: false,
+  helpViewer: "inApp",
   trayResident: trayByDefault(navigator.userAgent),
   toastPosition: "bottomRight",
   toastMax: TOAST_MAX.default,
@@ -102,6 +108,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
   compactTitleBar: isBool,
+  helpViewer: oneOf(HELP_VIEWERS),
   trayResident: isBool,
   toastPosition: oneOf(TOAST_POSITIONS),
   toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),

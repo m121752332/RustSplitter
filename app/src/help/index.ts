@@ -4,6 +4,7 @@ import { iconSvg, type IconName } from "../components/Icons";
 import { LANGUAGES, translate, type Language, type MessageKey } from "../i18n";
 import { defaultKeys, keyCaps, SHORTCUT_IDS, SHORTCUTS, type Bindings, type ShortcutId } from "../shortcuts";
 import en from "./en.html?raw";
+import css from "./help.css?raw";
 import ja from "./ja.html?raw";
 import ko from "./ko.html?raw";
 import mockKeys from "./mock-keys.html?raw";
@@ -47,4 +48,34 @@ export function helpHtml(lang: Language, bindings: Bindings, mac: boolean): stri
       return escapeHtml(translate(lang, key as MessageKey, count === undefined ? undefined : { count }));
     });
   return fill(pages[lang]);
+}
+
+/** help.css 依賴的 App.css 全域樣式。 */
+const BASE_CSS = `* { box-sizing: border-box; }
+body { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+`;
+
+/** 給預設瀏覽器看的完整網頁：內容和程式內相同，套上目前的主題、字型與字級。 */
+export function helpDocument(lang: Language, bindings: Bindings, mac: boolean): string {
+  const root = getComputedStyle(document.documentElement);
+  const names = new Set(["--font", "--bg", "--ink", ...Array.from((css + BASE_CSS).matchAll(/var\((--[\w-]+)/g), (m) => m[1])]);
+  // 字型名稱來自系統，去掉 < 才不會提早結束 <style>。
+  const vars = [...names].map((name) => `${name}: ${root.getPropertyValue(name).replace(/</g, "")};`).join(" ");
+  const title = escapeHtml(`${translate(lang, "nav.help")} - ${translate(lang, "app.name")}`);
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+:root { ${vars} color-scheme: ${root.colorScheme || "light"}; }
+html { font: ${root.fontSize || "14px"}/1.5 var(--font); background: var(--bg); color: var(--ink); }
+${BASE_CSS}${css}</style>
+</head>
+<body><article class="help">${helpHtml(lang, bindings, mac)}</article></body>
+</html>
+`;
 }

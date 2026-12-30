@@ -41,6 +41,12 @@ function fakeTauri() {
           return "1.99.1";
         case "plugin:app|tauri_version":
           return "2.13.1";
+        case "open_help":
+          w.__helpHtml = args.html;
+          return;
+        case "plugin:opener|open_url":
+          w.__openedUrl = args.url;
+          return;
         case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":

@@ -21,7 +21,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
 app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型，
-                   updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
+                   help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -79,7 +79,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 |---|---|
 | 介面文字 | `app/src/i18n/` 五個語系檔（`zh-TW.ts` 是基準，參數寫成 `{name}`） |
 | 工具頁或設定頁的功能 | `app/src/help/` 五個語言的 HTML，段落結構要一致 |
-| 設定項 | `app/src/settings.ts` 的型別、預設值與驗證函式 |
+| 設定項 | `app/src/settings.ts` 的型別、預設值與驗證函式，以及分類卡片的摘要 `app/src/views/settings/useCategorySummaries.ts` |
 | 快捷鍵或新動作 | `app/src/shortcuts.ts`（Windows 與 macOS 都要有預設值），再用 `useShortcutHandlers` 接上 |
 | Tauri 指令 | `app/src-tauri/src/lib.rs` 註冊、前端包裝、兩份假實作 |
 | Tauri 外掛權限 | `app/src-tauri/capabilities/default.json`，只開必要的權限 |

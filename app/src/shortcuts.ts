@@ -37,6 +37,7 @@ export const SHORTCUTS = define({
   github: { group: "general", label: "shortcut.github", win: ["Ctrl+4"], mac: ["Meta+4"] },
   about: { group: "general", label: "shortcut.about", win: ["Ctrl+5"], mac: ["Meta+5"] },
   shortcuts: { group: "general", label: "shortcut.shortcuts", win: ["Ctrl+/"], mac: ["Meta+/"] },
+  settingsBack: { group: "general", label: "settings.back", win: ["Alt+ArrowLeft"], mac: ["Meta+["] },
   sidebar: { group: "general", label: "shortcut.sidebar", win: ["Ctrl+B"], mac: ["Meta+B"] },
   fontUp: { group: "general", label: "shortcut.fontUp", win: ["Ctrl+="], mac: ["Meta+="] },
   fontDown: { group: "general", label: "shortcut.fontDown", win: ["Ctrl+-"], mac: ["Meta+-"] },
