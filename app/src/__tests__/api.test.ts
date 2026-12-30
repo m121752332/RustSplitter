@@ -19,8 +19,8 @@ describe("processText", () => {
   });
 
   it("Rust 端的錯誤字串轉成 Error", async () => {
-    invoke.mockRejectedValue("SQL 欄位名稱不可為空");
-    await expect(processText("A", defaultOptions)).rejects.toThrow("SQL 欄位名稱不可為空");
+    invoke.mockRejectedValue("每組 IN 的上限必須大於 0");
+    await expect(processText("A", defaultOptions)).rejects.toThrow("每組 IN 的上限必須大於 0");
   });
 
   it("預設選項和 Rust 端一致（ima01、1000 筆一組）", () => {

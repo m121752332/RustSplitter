@@ -58,8 +58,18 @@ function fakeTauri() {
         }
         case "split_text":
           return String(args.text).split("|").filter(Boolean);
-        case "build_sql":
-          return `ima01 IN (${args.items.map((i: string) => `'${i}'`).join(",")})`;
+        case "build_sql": {
+          // 版面測試用的簡化版；真正的規則在 crates/core/src/sql.rs。
+          const { column, chunkSize, unquoteNumbers } = args.options;
+          const groups = Math.ceil(args.items.length / chunkSize);
+          const list = args.items.map((i: string) => `'${i}'`).join(",");
+          return {
+            sql: column ? `${column} IN (${list})` : `(${list})`,
+            groups,
+            placeholderColumn: groups > 1 && !column,
+            quotedAll: unquoteNumbers && args.items.some((i: string) => !/^\d+$/.test(i)),
+          };
+        }
         default:
           throw new Error(`未模擬的指令：${cmd}`);
       }

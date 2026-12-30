@@ -27,8 +27,15 @@ fn run(args: &[&str], stdin: &str) -> (bool, String, String) {
 fn builds_sql_from_stdin() {
     let (ok, out, err) = run(&["-c", "oea01", "-n"], "1\r\n2\r\n2\r\nX\r\n");
     assert!(ok);
-    assert_eq!(out.trim(), "oea01 IN (1,2,'X')");
+    assert_eq!(out.trim(), "oea01 IN ('1','2','X')");
     assert!(err.contains("重複 2 × 2"));
+}
+
+#[test]
+fn empty_column_outputs_parentheses() {
+    let (ok, out, _) = run(&["-c", "", "-n"], "1\n2");
+    assert!(ok);
+    assert_eq!(out.trim(), "(1,2)");
 }
 
 #[test]
