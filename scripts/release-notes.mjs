@@ -1,5 +1,5 @@
 // 印出 GitHub Release 的說明：取 app/src/changelog.ts 目前版本的內容。
-// 這段文字也會寫進 latest.json，成為程式內更新通知的內容。
+// 這段文字也會寫進 latest.json，成為程式內更新視窗的內容。
 //
 // 用法：node scripts/release-notes.mjs [版本]    沒給版本就用 tauri.conf.json 的
 // 直接讀 .ts 檔，需要 Node 22.18 以上。

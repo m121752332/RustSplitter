@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,7 +24,7 @@ describe("設定頁分群", () => {
     expect(cats).toHaveLength(7);
 
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
-    expect(screen.getByRole("heading", { name: "語言" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "語言" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "返回設定" }));
     expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(7);
@@ -38,8 +38,26 @@ describe("設定頁分群", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
 
     expect(within(nav()).getByRole("button", { name: "Settings" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Language" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Language" })).toBeInTheDocument();
     expect(loadSettings().language).toBe("en");
+  });
+
+  it("一般頁調整 SQL 區塊與通知，立即生效並儲存", async () => {
+    renderApp();
+    const user = userEvent.setup();
+    await user.click(within(nav()).getByRole("button", { name: "設定" }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
+
+    await user.click(screen.getByRole("switch", { name: "顯示 SQL 條件區塊" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "通知位置" }), "從左下出現");
+    expect(document.querySelector(".toast-host.bottomLeft .toast")).toBeInTheDocument();
+    const max = screen.getByRole("combobox", { name: "同時顯示的通知數" });
+    expect(within(max).getAllByRole("option").map((o) => o.textContent)).toEqual(["1", "2", "3", "4", "5"]);
+    await user.selectOptions(max, "5");
+    expect(loadSettings()).toMatchObject({ showSqlPanel: false, toastPosition: "bottomLeft", toastMax: 5 });
+
+    await user.click(within(nav()).getByRole("button", { name: "工具" }));
+    expect(screen.queryByRole("textbox", { name: "SQL 條件" })).toBeNull();
   });
 
   it("切換主題套用到 <html>，12 月才有紅白聖誕", async () => {
@@ -94,5 +112,46 @@ describe("設定頁分群", () => {
     await user.click(screen.getByRole("button", { name: "Reset all to defaults" }));
 
     expect(loadSettings()).toMatchObject({ language: "zh-TW", column: "ima01", tourDone: true });
+  });
+
+  const card = (name: RegExp) => within(screen.getByRole("main")).getByRole("button", { name });
+  const openSettings = () => userEvent.click(within(nav()).getByRole("button", { name: "設定" }));
+
+  it("分類卡片顯示目前的值", async () => {
+    renderApp({ trayResident: true, helpViewer: "browser", toastMax: 2, theme: "tiffany", fontSize: 16, column: "pmk01", itemsPerLine: 5, devMode: true, shortcuts: { help: ["Ctrl+H"] } });
+    await openSettings();
+    expect(card(/^一般/)).toHaveTextContent("繁體中文 · 工作列常駐 開啟 · 顯示 SQL 條件區塊 開啟 · 精簡標題列 關閉 · 說明 預設瀏覽器 · 從右下出現 · 通知 2 則");
+    expect(card(/^使用者介面/)).toHaveTextContent("蒂芬妮 · Noto Sans TC（內建） · 16 pt");
+    expect(card(/^鍵盤快捷鍵/)).toHaveTextContent("已變更 1 項");
+    expect(card(/^資料處理/)).toHaveTextContent("預設分隔符號 豎線 |");
+    expect(card(/^SQL 格式/)).toHaveTextContent("pmk01 · 數值不加引號 關閉 · 每行 5 筆 · 每組最多 1000 筆");
+    expect(await screen.findByText("目前版本 v0.1.0 · 啟動時檢查更新 關閉")).toBeInTheDocument();
+    expect(card(/^開發者設置/)).toHaveTextContent("開發者模式 開啟 · 中 (12 pt)");
+  });
+
+  it("Alt+← 和滑鼠側鍵從分類頁返回，在首頁沒有作用", async () => {
+    renderApp();
+    await openSettings();
+    for (const back of [() => userEvent.keyboard("{Alt>}{ArrowLeft}{/Alt}"), async () => void fireEvent.mouseDown(document.body, { button: 3 })]) {
+      await userEvent.click(card(/^一般/));
+      expect(screen.getByRole("button", { name: "返回設定" })).toHaveAttribute("title", "返回設定 (Alt+←)");
+      await back();
+      expect(screen.getByRole("heading", { name: "設定" })).toBeInTheDocument();
+      await back();
+      expect(screen.getByRole("heading", { name: "設定" })).toBeInTheDocument();
+    }
+  });
+
+  it("可展開的卡片收合時內容不能操作", async () => {
+    renderApp();
+    await openSettings();
+    await userEvent.click(card(/^使用者介面/));
+    const header = screen.getByRole("button", { name: /^字體大小/ });
+    const body = document.getElementById(header.getAttribute("aria-controls")!)!;
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    expect(body).toHaveAttribute("inert");
+    await userEvent.click(header);
+    expect(header).toHaveAttribute("aria-expanded", "true");
+    expect(body).not.toHaveAttribute("inert");
   });
 });

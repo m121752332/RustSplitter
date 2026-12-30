@@ -20,7 +20,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，screenshots.rs 與 snapshot.rs 截圖，fonts.rs 列出字型，help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -39,7 +39,7 @@ docs/DESIGN.md     設計文件
 
 ## 指令
 
-需要 Rust stable（最低 1.85，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
+需要 Rust stable（core 與 CLI 最低 1.85，桌面殼因 tauri-plugin-dialog 要 1.94，edition 2024）和 Node 22.18 以上（`scripts/release-notes.mjs` 直接讀 `.ts` 檔）。Linux 編譯桌面殼還需要 `libwebkit2gtk-4.1-dev` 等套件，見 README。
 
 在根目錄執行：
 
@@ -62,7 +62,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 
 - 第一次跑 e2e 前，在 `app/` 執行 `npx playwright install chromium`。
 - `npm test` 不含 fmt 和 clippy，但 CI 會擋，提交前要另外跑。
-- CI（`.github/workflows/ci.yml`）在三個平台測 core 與 CLI，在 Ubuntu 測前端、e2e 與桌面殼。
+- CI（`.github/workflows/ci.yml`）在三個平台測 core 與 CLI，在 Ubuntu 測前端與 e2e，桌面殼三個平台都測。
 
 ## 測試
 
@@ -78,7 +78,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 |---|---|
 | 介面文字 | `app/src/i18n/` 五個語系檔（`zh-TW.ts` 是基準，參數寫成 `{name}`） |
 | 工具頁或設定頁的功能 | `app/src/help/` 五個語言的 HTML，段落結構要一致 |
-| 設定項 | `app/src/settings.ts` 的型別、預設值與驗證函式 |
+| 設定項 | `app/src/settings.ts` 的型別、預設值與驗證函式，以及分類卡片的摘要 `app/src/views/settings/useCategorySummaries.ts` |
 | 快捷鍵或新動作 | `app/src/shortcuts.ts`（Windows 與 macOS 都要有預設值），再用 `useShortcutHandlers` 接上 |
 | Tauri 指令 | `app/src-tauri/src/lib.rs` 註冊、前端包裝、兩份假實作 |
 | Tauri 外掛權限 | `app/src-tauri/capabilities/default.json`，只開必要的權限 |
@@ -91,6 +91,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 - 說明頁的 `{tool.paste}`、`{key.paste}`、`{icon.clipboard}` 會換成介面文字、目前的快捷鍵和圖示，不要直接寫文字。
 - Rust 端的錯誤訊息目前只有繁體中文，這是已知限制。
 - 顏色用 `app/src/themes.css` 的 CSS 變數，要在所有主題下都看得清楚。
+- 間距有「預設」與「精簡」兩種密度。改 `App.css` 的間距或新增元件時，一起檢查 `app/src/compact.css`。
 - 字級寫成 `calc(Nrem / 14)`，不要寫死 px，否則不會跟著使用者的字體大小縮放。
 
 ## 平台注意事項
@@ -100,6 +101,12 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
   - 位置傳實體像素（CSS 像素 × `devicePixelRatio`），用邏輯像素在 Windows 會錯位。
   - `browser_*` 指令必須是 `async`，同步指令在 Windows 建立 WebView2 會死結。
   - 權限授權給 `webviews: ["main"]`，不要改成 `windows`，否則遠端網頁也會取得權限。
+- **截圖**（`snapshot.rs`）直接用各平台 WebView 的 API，`webkit2gtk`、`webview2-com`、`windows`、`objc2-*` 的版本要和 Tauri 相依的一致。PR 的 CI 會在 Windows 與 macOS 編譯，但不會實際拍攝，改這個檔案要另外實機確認。
+- **精簡標題列**的主視窗由 `titlebar.rs` 建立（`tauri.conf.json` 設 `create: false`），視窗屬性仍寫在設定檔。
+  - Windows 11 的貼齊版面選單靠疊在最大化按鈕上的原生子視窗（`snap.rs`），按鈕位置改變時前端要重新回報。
+  - Linux 的拖曳、連按兩下與邊緣縮放由前端處理，Tauri 內建的在這裡不作用。
+- **工作列常駐**：有系統匣圖示時，關閉視窗只會隱藏。要真的結束程式，用 `app.exit()` 或 `relaunchApp()`，不要用關閉視窗。
+- **單一實例**外掛必須第一個註冊；開發模式不套用。
 - **crate-type** 只有 `rlib`，因為不做手機版。
 - **打包**只能在目標系統上做；例外是 Windows 可透過 WSL 打包 Linux 版。
 
@@ -112,7 +119,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 - `app/src-tauri/tauri.conf.json`
 - `app/package.json` 與 `app/package-lock.json`
 
-同時在 `app/src/changelog.ts` 最上面加一筆：日期用台灣時間，每一項都要有五種語言，寫使用者看得懂的變化。其中的繁體中文會自動成為 GitHub Release 說明，也是程式內更新通知的內容；發版前可用 `node scripts/release-notes.mjs` 預覽。`changelog.test.ts` 只檢查 changelog、`package.json` 和 `tauri.conf.json` 的版本，其餘檔案要自己核對；`Cargo.lock` 沒更新會讓本機打包失敗（`--locked`）。
+同時在 `app/src/changelog.ts` 最上面加一筆：日期用台灣時間，每一項都要有五種語言，寫使用者看得懂的變化。其中的繁體中文會自動成為 GitHub Release 說明，也是程式內更新視窗的內容；發版前可用 `node scripts/release-notes.mjs` 預覽。`changelog.test.ts` 只檢查 changelog、`package.json` 和 `tauri.conf.json` 的版本，其餘檔案要自己核對；`Cargo.lock` 沒更新會讓本機打包失敗（`--locked`）。
 
 一般功能 PR 不要自行改版本號。
 

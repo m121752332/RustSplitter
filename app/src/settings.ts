@@ -1,9 +1,21 @@
 // 使用者設定：存在 localStorage（WebView 內每台機器、每個使用者一份）。
 import { JOIN_KINDS, type JoinKind } from "./api";
+import { DENSITIES, type Density } from "./density";
 import { DEV_FONT_SIZES, FONT_SIZE, type DevFontSize } from "./font";
 import { LANGUAGES, type Language } from "./i18n";
 import type { ShortcutOverrides } from "./shortcuts";
 import { ALL_THEMES, type ThemeId } from "./theme";
+
+export const TOAST_POSITIONS = ["bottomRight", "topRight", "bottomLeft"] as const;
+export type ToastPosition = (typeof TOAST_POSITIONS)[number];
+export const TOAST_MAX = { min: 1, max: 5, default: 3 };
+
+/** 說明與 GitHub 頁在程式內顯示，還是用預設瀏覽器開啟。 */
+export const HELP_VIEWERS = ["inApp", "browser"] as const;
+export type HelpViewer = (typeof HELP_VIEWERS)[number];
+
+/** 工作列常駐的預設值。Linux 有些桌面不顯示系統匣圖示，視窗藏起來會不容易叫回來，所以預設關閉。 */
+export const trayByDefault = (userAgent: string) => !/Linux/i.test(userAgent);
 
 export interface Settings {
   language: Language;
@@ -11,7 +23,18 @@ export interface Settings {
   checkUpdatesOnStartup: boolean;
   tourDone: boolean;
   delimiter: JoinKind;
+  /** 工具頁是否顯示 SQL 條件；工具頁的眼睛按鈕只切換當次畫面，不改這裡。 */
   showSqlPanel: boolean;
+  /** 隱藏系統標題列，改用自己的精簡標題列。 */
+  compactTitleBar: boolean;
+  helpViewer: HelpViewer;
+  /** 工作列常駐：顯示系統匣圖示，按 ✕ 只收到背景。 */
+  trayResident: boolean;
+  toastPosition: ToastPosition;
+  /** 同時最多顯示幾則通知。 */
+  toastMax: number;
+  /** 截圖資料夾的完整路徑；空字串 = 預設（「圖片」裡的 RustSplitter）。 */
+  screenshotFolder: string;
   column: string;
   unquoteNumbers: boolean;
   itemsPerLine: number;
@@ -24,6 +47,8 @@ export interface Settings {
   font: string;
   /** 整個 App 的字級 px。 */
   fontSize: number;
+  /** 版面配置密度；只影響間距，不影響字級。 */
+  density: Density;
   /** 開啟後按 F12 顯示開發者工具。 */
   devMode: boolean;
   devFontSize: DevFontSize;
@@ -40,6 +65,12 @@ export const defaultSettings: Settings = {
   tourDone: false,
   delimiter: "pipe",
   showSqlPanel: true,
+  compactTitleBar: false,
+  helpViewer: "inApp",
+  trayResident: trayByDefault(navigator.userAgent),
+  toastPosition: "bottomRight",
+  toastMax: TOAST_MAX.default,
+  screenshotFolder: "",
   column: "ima01",
   unquoteNumbers: false,
   itemsPerLine: 0,
@@ -48,6 +79,7 @@ export const defaultSettings: Settings = {
   joinedPercent: 55,
   font: "",
   fontSize: FONT_SIZE.default,
+  density: "default",
   devMode: false,
   devFontSize: "medium",
   shortcuts: {},
@@ -82,6 +114,12 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   tourDone: isBool,
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
+  compactTitleBar: isBool,
+  helpViewer: oneOf(HELP_VIEWERS),
+  trayResident: isBool,
+  toastPosition: oneOf(TOAST_POSITIONS),
+  toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
+  screenshotFolder: isString,
   column: isString,
   unquoteNumbers: isBool,
   itemsPerLine: intAtLeast(0),
@@ -90,6 +128,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   joinedPercent: intAtLeast(1),
   font: isString,
   fontSize: intBetween(FONT_SIZE.min, FONT_SIZE.max),
+  density: oneOf(DENSITIES),
   devMode: isBool,
   devFontSize: oneOf(Object.keys(DEV_FONT_SIZES) as DevFontSize[]),
   shortcuts: isShortcuts,

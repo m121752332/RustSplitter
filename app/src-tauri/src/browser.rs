@@ -14,10 +14,10 @@ pub const HOME: &str = "https://github.com/m121752332/RustSplitter";
 /// 不能用邏輯像素：WebView2 的縮放還包含 Windows 的「文字大小」，和視窗的縮放比例不同。
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Bounds {
-    x: i32,
-    y: i32,
-    width: u32,
-    height: u32,
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -49,8 +49,8 @@ pub fn can_navigate(url: &Url) -> bool {
     matches!(url.scheme(), "about" | "blob") || is_web_url(url)
 }
 
-const MAIN: &str = "main";
-const LABEL: &str = "browser";
+pub const MAIN: &str = "main";
+pub const LABEL: &str = "browser";
 
 fn msg(e: impl std::fmt::Display) -> String {
     e.to_string()

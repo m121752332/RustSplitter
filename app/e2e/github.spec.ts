@@ -34,13 +34,18 @@ function fakeTauri() {
         case "plugin:opener|open_url":
           w.__browser.opened.push(args.url);
           return;
+        case "screenshot_capture":
+          return { path: "/s/a.png", name: "a.png", modified: 0, size: 1 };
+        case "set_compact_title_bar":
+          return;
+        case "tray_set":
         case "plugin:event|listen":
         case "plugin:event|unlisten":
           return 0;
         case "plugin:app|version":
           return "0.0.0";
         case "build_sql":
-          return "";
+          return { sql: "", groups: 0, placeholderColumn: false, quotedAll: false };
         default:
           throw new Error(`未模擬的指令：${cmd}`);
       }
@@ -124,4 +129,24 @@ test("工具列操作、用瀏覽器開啟、離開時關閉", async ({ github }
 
   await github.getByRole("navigation").getByRole("button", { name: "工具" }).click();
   await expect.poll(() => sentBounds(github)).toBeNull();
+});
+
+test("工具列可以拍截圖，結果顯示在工具列", async ({ github }) => {
+  await github.getByRole("button", { name: "拍攝截圖" }).click();
+  await expect(github.locator(".browser-bar .toast")).toHaveText("已儲存截圖：a.png");
+  await expectAligned(github);
+});
+
+test("通知放在工具列，不會被網頁蓋住，也不改變網頁位置", async ({ github }) => {
+  await expectAligned(github);
+  const before = await sentBounds(github);
+  const nav = github.getByRole("navigation");
+  await nav.getByRole("button", { name: "工具" }).click();
+  await github.getByRole("button", { name: "清空資料" }).click();
+  await nav.getByRole("button", { name: "GitHub" }).click();
+  const toast = github.locator(".browser-bar .toast");
+  await expect(toast).toBeVisible();
+  expect(await sentBounds(github)).toEqual(before);
+  const [t, host] = [(await toast.boundingBox())!, (await github.locator(".browser-host").boundingBox())!];
+  expect(t.y + t.height).toBeLessThanOrEqual(host.y);
 });

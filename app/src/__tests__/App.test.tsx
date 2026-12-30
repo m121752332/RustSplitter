@@ -1,5 +1,5 @@
 // 工具頁（比照 C# 版 DataSplitter）的行為測試。
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,6 +32,7 @@ async function pasteABC(user: ReturnType<typeof userEvent.setup>) {
 
 const rows = () => within(screen.getByRole("table", { name: "資料清單" })).getAllByRole("row").slice(1);
 const joined = () => screen.getByLabelText("PIP 分隔資料");
+const condition = (sql: string, extra = {}) => ({ sql, groups: 1, placeholderColumn: false, quotedAll: false, ...extra });
 const sql = () => screen.getByLabelText("SQL 條件");
 
 describe("工具頁", () => {
@@ -39,7 +40,7 @@ describe("工具頁", () => {
     resetPlatform();
     for (const f of Object.values(api)) f.mockReset();
     api.buildSql.mockImplementation(async (items: string[], o: { column: string }) =>
-      items.length ? `${o.column} IN (${items.map((i) => `'${i}'`).join(",")})` : "",
+      condition(`${o.column} IN (${items.map((i) => `'${i}'`).join(",")})`),
     );
     api.splitText.mockImplementation(async (text: string, d: { kind: string }) => {
       const sep = { pipe: "|", comma: ",", semicolon: ";", colon: ":", whitespace: " " }[d.kind]!;
@@ -172,7 +173,53 @@ describe("工具頁", () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: /新增一筆/ }));
     await user.type(screen.getByRole("textbox", { name: "資料內容" }), "N1{Enter}");
-    expect(rows().map((r) => r.textContent)).toEqual(["1N1移除此筆"]);
+    expect(joined()).toHaveValue("N1");
+  });
+
+  it("新增後按 Enter 直接接下一筆，留白按 Enter 或按 Esc 結束", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("N1{Enter}N2{Enter}");
+    expect(screen.getByRole("textbox", { name: "資料內容" })).toHaveFocus();
+    expect(joined()).toHaveValue("N1|N2");
+    await user.keyboard("{Enter}");
+    expect(rows().map((r) => r.textContent)).toEqual(["1N1移除此筆", "2N2移除此筆"]);
+
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("N3{Enter}{Escape}");
+    expect(joined()).toHaveValue("N1|N2|N3");
+    expect(rows()).toHaveLength(3);
+  });
+
+  it("新增的值重複、插在中間、修改既有列或移開焦點時，不接下一筆", async () => {
+    const user = setup();
+    const editor = () => screen.queryByRole("textbox", { name: "資料內容" });
+    await pasteABC(user);
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("A{Enter}");
+    expect(editor()).toBeNull();
+    await user.click(within(rows()[0]).getByText("A"));
+    await user.keyboard("{Insert}A1{Enter}");
+    expect(editor()).toBeNull();
+    await user.dblClick(within(rows()[3]).getByText("C"));
+    await user.keyboard("2{Enter}");
+    expect(editor()).toBeNull();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    await user.keyboard("D");
+    await user.click(document.body);
+    expect(editor()).toBeNull();
+    expect(joined()).toHaveValue("A|A1|B|C2|D");
+  });
+
+  it("輸入法選字的 Enter 不會確認", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: /新增一筆/ }));
+    const input = screen.getByRole("textbox", { name: "資料內容" });
+    await user.type(input, "料");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+    expect(input).toHaveValue("料");
+    expect(input).toBeInTheDocument();
   });
 
   it("選取某列後按 Insert 插在它下面", async () => {
@@ -208,11 +255,28 @@ describe("工具頁", () => {
     expect(screen.getByText(/超過 1000 筆會自動拆成多組 IN/)).toBeInTheDocument();
   });
 
-  it("隱藏 SQL 條件並記住", async () => {
+  it("SQL 提醒：已拆組、暫用 col、資料不全是數字；沒事時不顯示", async () => {
+    const user = setup();
+    await pasteABC(user);
+    await waitFor(() => expect(sql()).toHaveValue("ima01 IN ('A','B','C')"));
+    expect(document.querySelector(".sql-notes")).toBeNull();
+
+    api.buildSql.mockResolvedValue(condition("X", { groups: 2, placeholderColumn: true, quotedAll: true }));
+    await user.click(screen.getByRole("button", { name: "SQL 選項" }));
+    await user.clear(screen.getByLabelText("欄位名稱"));
+    await waitFor(() => expect(document.querySelectorAll(".sql-notes p")).toHaveLength(3));
+    expect(screen.getByText("共 3 筆，超過每組上限 1000 筆，已拆成 2 組以 OR 串接")).toBeInTheDocument();
+    expect(screen.getByText(/暫用 col/)).toBeInTheDocument();
+    expect(screen.getByText(/已全部加上引號/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(loadSettings().column).toBe("");
+  });
+
+  it("眼睛按鈕只切換這次的畫面，不改設定", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: "隱藏 SQL 條件" }));
     expect(screen.queryByLabelText("SQL 條件")).toBeNull();
-    expect(loadSettings().showSqlPanel).toBe(false);
+    expect(loadSettings().showSqlPanel).toBe(true);
     await user.click(screen.getByRole("button", { name: "顯示 SQL 條件" }));
     expect(sql()).toBeInTheDocument();
   });
@@ -230,9 +294,9 @@ describe("工具頁", () => {
 
   it("Rust 回傳錯誤時顯示在 SQL 區", async () => {
     const user = setup();
-    api.buildSql.mockRejectedValue(new Error("SQL 欄位名稱不可為空"));
+    api.buildSql.mockRejectedValue(new Error("SQL 欄位名稱含不允許的字元：a b"));
     await pasteABC(user);
-    expect(await screen.findByRole("alert")).toHaveTextContent("SQL 欄位名稱不可為空");
+    expect(await screen.findByRole("alert")).toHaveTextContent("SQL 欄位名稱含不允許的字元：a b");
   });
 
   it("工具列切換語言與主題", async () => {

@@ -1,60 +1,125 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MessageKey } from "../i18n";
 import { useSettings } from "../state";
+import { holeOf, placeCard, TOUR_STEPS, type Rect } from "../tour";
+import { useModalKeys } from "../useModalKeys";
 import { useShortcuts } from "../useShortcuts";
 
-/** 每一步對應畫面上一個 data-tour 目標。 */
-export const TOUR_STEPS = ["paste", "joined", "sql", "toolbar"] as const;
+interface Layout {
+  hole: Rect | null;
+  card: { left: number; top: number };
+  /** 精簡標題列的高度；遮罩從它下面開始，說明卡才不會被蓋住。 */
+  offset: number;
+}
 
+/** 操作導覽：遮住整個視窗，挖空目前步驟的目標，旁邊放說明卡。 */
 export default function Tour({ onClose }: { onClose: () => void }) {
   const { t } = useSettings();
-  const { keyText } = useShortcuts();
+  const { keyText, mac } = useShortcuts();
   const [step, setStep] = useState(0);
-  const [rect, setRect] = useState<DOMRect | null>(null);
-  const id = TOUR_STEPS[step];
+  const [layout, setLayout] = useState<Layout | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const { id, targets } = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
 
-  useLayoutEffect(() => {
-    const el = document.querySelector<HTMLElement>(`[data-tour="${id}"]`);
-    el?.setAttribute("data-tour-active", "true");
-    setRect(el?.getBoundingClientRect() ?? null);
-    return () => el?.removeAttribute("data-tour-active");
-  }, [id]);
+  const next = () => (last ? onClose() : setStep(step + 1));
+  const prev = () => setStep(Math.max(0, step - 1));
 
-  // 說明卡放在目標旁邊；目標在左半邊就放右側，反之放左側。
-  const style: React.CSSProperties = {};
-  if (rect && rect.width > 0) {
-    const onLeft = rect.left + rect.width / 2 < window.innerWidth / 2;
-    style.top = Math.max(16, Math.min(rect.top + 24, window.innerHeight - 220));
-    if (onLeft) style.left = Math.min(rect.right + 16, window.innerWidth - 336);
-    else style.right = Math.min(window.innerWidth - rect.left + 16, window.innerWidth - 336);
-  }
+  useModalKeys(cardRef, (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return false;
+    switch (e.key) {
+      case "Escape":
+        onClose();
+        return true;
+      case "ArrowLeft":
+        prev();
+        return true;
+      case "ArrowRight":
+        if (!e.repeat) next();
+        return true;
+      case "Enter":
+      case " ":
+        // 焦點在按鈕上就讓按鈕自己處理，才能用鍵盤按「略過」和「上一步」；按住不放不連續觸發。
+        if (e.target instanceof HTMLElement && cardRef.current?.contains(e.target) && e.target.matches("button")) return e.repeat;
+        if (!e.repeat) next();
+        return true;
+      default:
+        return false;
+    }
+  });
+
+  // 換步驟、目標或視窗大小改變時重新量位置。
+  useLayoutEffect(() => {
+    const elements = targets.map((name) => document.querySelector(`[data-tour="${name}"]`)).filter((el) => el !== null);
+    const place = () => {
+      const card = cardRef.current;
+      if (!card) return;
+      const offset = document.querySelector(".titlebar")?.getBoundingClientRect().height ?? 0;
+      const area = { width: window.innerWidth, height: window.innerHeight - offset };
+      const rects = elements.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, top: r.top - offset, width: r.width, height: r.height }));
+      const hole = holeOf(rects, area);
+      setLayout({ offset, hole, card: placeCard(hole, { width: card.offsetWidth, height: card.offsetHeight }, area) });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    for (const el of [...elements, cardRef.current!]) observer.observe(el);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [targets]);
+
+  useEffect(() => nextRef.current?.focus({ preventScroll: true }), [step]);
+
+  const hole = layout?.hole ?? { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  // 說明裡提到的按鈕與按鍵，一律帶入目前的介面文字和快捷鍵。
+  const names = {
+    tools: t("nav.tools"),
+    settings: t("nav.settings"),
+    help: t("nav.help"),
+    about: t("nav.about"),
+    paste: t("tool.paste"),
+    append: t("tool.append"),
+    rowNo: t("tool.rowNo"),
+    content: t("tool.content"),
+    guide: t("tool.guide"),
+    copyKey: mac ? "⌘C" : "Ctrl+C",
+    helpKey: keyText("help"),
+  };
 
   return (
-    <div className="tour-backdrop">
-      <div role="dialog" aria-modal="true" aria-label={t("tour.title")} className="tour card" style={style}>
+    <div className="tour-backdrop" style={{ top: layout?.offset }}>
+      <div className={`tour-ring ${layout?.hole ? "" : "none"}`} style={{ ...hole }} />
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("tour.title")}
+        aria-describedby="tour-body"
+        className="tour card"
+        style={layout?.card}
+      >
         <small className="muted">{t("tour.step", { n: step + 1, total: TOUR_STEPS.length })}</small>
-        <h2>{t(`tour.${id}.title` as MessageKey)}</h2>
-        <p>{t(`tour.${id}.body` as MessageKey, { key: keyText("help") })}</p>
+        <progress max={TOUR_STEPS.length} value={step + 1} aria-hidden />
+        <h2>{t(`tour.${id}.title` as MessageKey, names)}</h2>
+        <p id="tour-body">{t(`tour.${id}.body` as MessageKey, names)}</p>
         <div className="actions">
-          <button type="button" className="link" onClick={onClose}>
-            {t("tour.skip")}
-          </button>
+          {!last && (
+            <button type="button" className="link" onClick={onClose}>
+              {t("tour.skip")}
+            </button>
+          )}
           <span className="spacer" />
           {step > 0 && (
-            <button type="button" onClick={() => setStep(step - 1)}>
+            <button type="button" title={`${t("tour.prev")} (←)`} onClick={prev}>
               {t("tour.prev")}
             </button>
           )}
-          {last ? (
-            <button type="button" className="primary" onClick={onClose}>
-              {t("tour.done")}
-            </button>
-          ) : (
-            <button type="button" className="primary" onClick={() => setStep(step + 1)}>
-              {t("tour.next")}
-            </button>
-          )}
+          <button type="button" ref={nextRef} className="primary" title={`${t(last ? "tour.done" : "tour.next")} (Space)`} onClick={next}>
+            {t(last ? "tour.done" : "tour.next")}
+          </button>
         </div>
       </div>
     </div>

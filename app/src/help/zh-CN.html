@@ -69,7 +69,7 @@
     <li><span class="num">5</span><div><strong>{tool.sql}</strong>：加好单引号和括号的结果，只能复制，不能修改。</div></li>
     <li><span class="num">6</span><div><strong>移除单条</strong>：点该行右边的 ✕，就会移除那一条，行号自动重排。</div></li>
     <li><span class="num">7</span><div><strong>{tool.clear}</strong>：清掉所有数据，分隔符也会回到设置里的默认值（原本是竖线）。</div></li>
-    <li><span class="num">8</span><div><strong>重复项</strong>：显示这次粘贴有几个值重复，点一下可以看是哪些值、各出现几次。</div></li>
+    <li><span class="num">8</span><div><strong>重复项</strong>：显示这次粘贴有几个值重复，点一下可以看是哪些值、各出现几次。右栏太窄时，按钮只显示图标，重复数改在右上角。</div></li>
   </ul>
   <p class="muted">数据表和分隔数据会互相同步：改了其中一边，另一边和 SQL 条件会立刻跟着更新。</p>
 
@@ -80,16 +80,18 @@
       <tr><td class="nowrap">换一种分隔符</td><td>在上方工具栏的「{tool.delimiter}」菜单选择。已粘贴的数据会立刻用新符号重新串接。</td></tr>
       <tr><td class="nowrap">拿掉其中几条</td><td>鼠标移到数据表的那一行，点右边的 ✕。</td></tr>
       <tr><td class="nowrap">手动加数据或修改</td><td>直接在「{tool.joinedTitle}」框里打字，每一条之间用当前的分隔符隔开，例如 <code>A-001|A-002</code>。</td></tr>
-      <tr><td class="nowrap">补数据，不要覆盖</td><td>点「{tool.paste}」旁的「{tool.append}」或按 {key.append}，剪贴板内容会接在现有数据后面，已经有的值自动跳过。也可以点表格最下面的「＋ 新增一笔」手动输入，按 <kbd>Enter</kbd> 确认；或点一下某一行再按 {key.insertRow}，在它下面插入一条。</td></tr>
+      <tr><td class="nowrap">补数据，不要覆盖</td><td>点「{tool.paste}」旁的「{tool.append}」或按 {key.append}，剪贴板内容会接在现有数据后面，已经有的值自动跳过。也可以点表格最下面的「＋ 新增一笔」手动输入，按 <kbd>Enter</kbd> 确认后会直接接下一条，不再输入时按 <kbd>Esc</kbd> 或留空再按 <kbd>Enter</kbd> 结束；或点一下某一行再按 {key.insertRow}，在它下面插入一条。</td></tr>
       <tr><td class="nowrap">修改某一条</td><td>在数据表双击那一条就能直接修改，<kbd>Enter</kbd> 或点别处确认、<kbd>Esc</kbd> 取消。改成和别条一样的值，或整个清空，都不会生效；要删除请点 ✕ 或按 {key.removeRow}。左边的分隔数据和 SQL 会一起更新。</td></tr>
-      <tr><td class="nowrap">不需要 SQL 条件</td><td>点「{tool.sql}」标题右边的眼睛按钮 {icon.eyeOff} 就会收起，上方的分隔数据框会撑满；再点一次打开。程序会记住，下次打开时保持一样。</td></tr>
-      <tr><td class="nowrap">SQL 加上字段名称或改格式</td><td>点「{tool.sql}」标题右边的「{tool.sqlOptions}」按钮 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>）、勾选「{tool.unquote}」（只有纯数字的值不加引号，有前导零的料号如 <code>001</code> 仍会加引号），以及设置「{tool.itemsPerLine}」（括号内每 N 笔换一行，0 表示不换行，方便粘贴进 4GL 或 SQL*Plus）。设置会记住，下次打开沿用。</td></tr>
-      <tr><td class="nowrap">把整列复制回 Excel</td><td>点数据表左上角的「{tool.rowNo}」表头，会复制全部数据的行号与内容（含标题行），粘贴到 Excel 会分成两列。</td></tr>
+      <tr><td class="nowrap">不需要 SQL 条件</td><td>点「{tool.sql}」标题右边的眼睛按钮 {icon.eyeOff} 就会收起，上方的分隔数据框会撑满；再点一次打开。这只影响当前画面；要每次打开都隐藏，请到「{settings.title} › {settings.cat.general}」关掉「{settings.showSql}」。</td></tr>
+      <tr><td class="nowrap">SQL 加上字段名称或改格式</td><td>点「{tool.sql}」标题右边的「{tool.sqlOptions}」按钮 {icon.sliders}，可以填「{tool.column}」（例如 <code>ima01</code> 或 <code>ima_file.ima01</code>，留空只输出括号）、勾选「{tool.unquote}」（全部都是数字时不加引号；只要有一笔不是数字，或像料号 <code>001</code> 有前导零，就全部加引号并显示提醒），以及设置「{tool.itemsPerLine}」（括号内每 N 笔换一行，0 表示不换行，方便粘贴进 4GL 或 SQL*Plus）。设置会记住，下次打开沿用。</td></tr>
+      <tr><td class="nowrap">把整列复制回 Excel</td><td>点数据表左上角的「{tool.rowNo}」表头，会复制全部数据的行号与内容（含标题行），粘贴到 Excel 会分成两列。只要数据、不要行号时，点旁边的「{tool.content}」表头或按 {key.copyValues}，每条一行，粘贴到 Excel 会填入同一列，也可以粘贴到记事本。</td></tr>
       <tr><td class="nowrap">重新开始</td><td>点「{tool.clear}」。</td></tr>
       <tr><td class="nowrap">调整左右宽度</td><td>用鼠标拖动左右两个面板中间的分隔条，位置会记住；双击分隔条恢复默认。</td></tr>
       <tr><td class="nowrap">调整上下高度</td><td>拖动「{tool.joinedTitle}」与「{tool.sql}」中间的分隔条，位置会记住；双击分隔条恢复默认。</td></tr>
       <tr><td class="nowrap">查看重复的值</td><td>点数据表上方的「重复项」按钮，会列出重复的值和出现次数。没有重复时按钮不能点。</td></tr>
       <tr><td class="nowrap">看 GitHub 项目页</td><td>点左侧菜单的「{nav.github}」，项目页会直接在程序里打开（需要网络）。</td></tr>
+      <tr><td class="nowrap">截图</td><td>在任何页面按 {key.capture}（或「{nav.screenshots}」页的「{shot.capture}」、「{nav.github}」页右上角的 {icon.camera}），会拍下当前的 App 画面存成 PNG，不含窗口标题栏，画面上的通知也不会拍进去。截图按年月分文件夹存放。</td></tr>
+      <tr><td class="nowrap">浏览与整理截图</td><td>点左侧菜单的「{nav.screenshots}」{icon.images}，截图按月份分组，最新的在最上面。选一张可以预览、复制（直接粘贴到聊天软件或 Word）、打开、在文件夹中显示或删除；选月份可以删除整个月份。删除前都会先确认，删除后无法恢复。</td></tr>
     </tbody>
   </table>
 
@@ -116,7 +118,7 @@
   </details>
   <details>
     <summary>超过 1000 笔，Oracle 会不会出现 ORA-01795？</summary>
-    <p>不会。Oracle 的单一 IN 列表最多 1000 个值，超过时程序会自动每 1000 笔拆成一组，用 <code>OR</code> 连接，例如 <code>(ima01 IN (...) OR ima01 IN (...))</code>，外面再包一层括号，接在其他 <code>AND</code> 条件后面也不会出错。每组上限可以在「{settings.title} › {settings.cat.sql}」调小。</p>
+    <p>不会。Oracle 的单一 IN 列表最多 1000 个值，超过时程序会自动每 1000 笔拆成一组，用 <code>OR</code> 连接，例如 <code>(ima01 IN (...) OR ima01 IN (...))</code>，外面再包一层括号，接在其他 <code>AND</code> 条件后面也不会出错。拆组时，SQL 上方会提醒共有几笔、拆成几组。每组上限可以在「{settings.title} › {settings.cat.sql}」调小。</p>
   </details>
   <details>
     <summary>我在工具栏换了分隔符，下次打开又变回来？</summary>
@@ -128,7 +130,7 @@
   </details>
   <details>
     <summary>怎么更新到新版本？</summary>
-    <p>程序启动时会自动检查。有新版本时界面上方会出现提示，点「{update.install}」就会在程序内下载并更新。也可以到「{settings.title} › {settings.cat.update}」或左侧菜单的「{nav.about}」页手动检查。</p>
+    <p>程序启动时会自动检查。有新版本时会弹出「{update.title}」窗口，列出更新内容和文件大小。点「{update.install}」开始下载，下载中可以点「{update.cancel}」；完成后点「{update.restart}」就会安装并重新打开，再告诉你更新是否成功。也可以到「{settings.title} › {settings.cat.update}」或左侧菜单的「{nav.about}」页手动检查。</p>
   </details>
 
   <h2 id="keys">快捷键与设置</h2>
@@ -139,7 +141,7 @@
     <thead><tr><th class="nowrap">按键</th><th>功能</th></tr></thead>
     <tbody>
       <tr><td class="nowrap"><kbd>Esc</kbd></td><td>回到「工具」页；导览进行中则是跳过导览，编辑数据时则是取消修改。</td></tr>
-      <tr><td class="nowrap">工具页右上角「{tool.guide}」</td><td>重看操作导览（第一次打开程序时会自动播放一次）。导览中可按 <kbd>Esc</kbd> 跳过。</td></tr>
+      <tr><td class="nowrap">工具页右上角「{tool.guide}」</td><td>重看操作导览（第一次打开程序时会自动播放一次）。导览中按 <kbd>空格键</kbd> 或 <kbd>→</kbd> 到下一步、<kbd>←</kbd> 回上一步、<kbd>Esc</kbd> 跳过。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>C</kbd></td><td>复制输入框或数据表中选取的文字。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>V</kbd></td><td>在「{tool.joinedTitle}」框内粘贴文字。</td></tr>
       <tr><td class="nowrap">{mod} + <kbd>A</kbd></td><td>在输入框内全选。</td></tr>
@@ -157,23 +159,30 @@
   </ul>
 
   <h3>「{settings.title}」页可以调整的项目</h3>
-  <p>设置页有分类：先点分类卡片，再调整里面的项目。左上角的「{settings.title}」可以回到分类列表。改了马上生效并自动保存。</p>
+  <p>设置页有分类：先点分类卡片，再调整里面的项目。分类卡片会列出当前的值。点左上角的「{settings.title}」、按 {key.settingsBack} 或鼠标侧键的「后退」可以回到分类列表。改了马上生效并自动保存。</p>
   <table>
     <thead><tr><th class="nowrap">项目</th><th>说明</th></tr></thead>
     <tbody>
       <tr><th colspan="2">{settings.cat.general}</th></tr>
+      <tr><td class="nowrap">{settings.tray}</td><td>Windows 与 macOS 默认开启，Linux 默认关闭。开启时按窗口的 ✕ 只会收到后台，粘贴的数据还在；点任务栏右下角的图标可以叫回窗口，按右键可以检查更新、重新启动或关闭（Linux 点图标会直接出现菜单）。Windows 按 <kbd>Alt</kbd> + <kbd>F4</kbd> 会真的退出程序。</td></tr>
+      <tr><td class="nowrap">{settings.showSql}</td><td>关掉后，每次打开程序时工具页都不展开 SQL 条件；眼睛按钮可以临时打开。</td></tr>
       <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.titleBar}</td><td>打开后隐藏系统标题栏，只保留侧边栏开关与窗口按钮。拖动空白处可以移动窗口，双击可以放大或还原。macOS 保留左上角的红黄绿按钮。默认关闭。</td></tr>
+      <tr><td class="nowrap">{settings.helpViewer}</td><td>内置窗口：在程序内显示这份帮助和 GitHub 页。默认浏览器：改用浏览器打开，可以和程序并排对照。帮助右上角的「{browser.external}」可以只打开这一次。</td></tr>
+      <tr><td class="nowrap">{settings.toastPosition}</td><td>复制、粘贴等通知出现的角落：右下、右上或左下。</td></tr>
+      <tr><td class="nowrap">{settings.toastMax}</td><td>1～5 条，默认 3 条。鼠标停在通知上时不会消失。</td></tr>
+      <tr><td class="nowrap">{settings.shotFolder}</td><td>按 {key.capture} 拍下的画面存放的位置，默认是「图片」文件夹里的 RustSplitter。点「{settings.shotFolder.change}」选别的文件夹，点「{settings.shotFolder.reset}」改回默认；已经拍好的截图不会移动。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有设置回到默认值。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
       <tr><td class="nowrap">{settings.font}</td><td>界面与数据区使用的字体，可以选内置的 Noto Sans TC 或这台电脑已安装的字体。</td></tr>
       <tr><td class="nowrap">{settings.fontSize}</td><td>觉得字太小可以在这里放大（10～24 pt），这份说明的字也会一起变大。</td></tr>
+      <tr><td class="nowrap">{settings.density}</td><td>紧凑会缩小按钮、卡片和数据行的间距，同一个画面能看到更多数据；文字大小不变。</td></tr>
       <tr><th colspan="2">{settings.cat.data}</th></tr>
       <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次打开程序和点「{tool.clear}」后使用的分隔符。</td></tr>
-      <tr><td class="nowrap">{tool.showSql}</td><td>关掉后工具页不展开 SQL 条件，和眼睛按钮是同一个设置。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
-      <tr><td class="nowrap">{tool.column}</td><td>SQL 条件使用的字段名称，不能空白。</td></tr>
-      <tr><td class="nowrap">{tool.unquote}</td><td>只有纯数字的值不加引号。</td></tr>
+      <tr><td class="nowrap">{tool.column}</td><td>SQL 条件使用的字段名称。留空时只输出括号，例如 <code>('A-001','A-002')</code>；超过上限要拆组时暂用 <code>col</code>。</td></tr>
+      <tr><td class="nowrap">{tool.unquote}</td><td>全部都是数字时不加引号；有一笔不是就全部加引号。</td></tr>
       <tr><td class="nowrap">{settings.itemsPerLine}</td><td>括号内每 N 笔换一行。</td></tr>
       <tr><td class="nowrap">{settings.chunkSize}</td><td>超过这个笔数就拆成多组，用 <code>OR</code> 连接。</td></tr>
       <tr><th colspan="2">{settings.cat.update}</th></tr>

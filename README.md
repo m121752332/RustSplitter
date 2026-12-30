@@ -63,15 +63,18 @@ sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindic
 - 設定頁分群、首次使用導覽、內建說明（F1）
 - 鍵盤快捷鍵可自訂，Windows 與 macOS 各有預設值（設定 › 鍵盤快捷鍵）
 - 可調整字型與字體大小；開發者模式（F12）可檢視畫面元素
+- App 內截圖（Alt+F5，macOS 是 ⇧⌘S）與截圖管理頁
+- 精簡標題列、版面配置密度、通知位置與數量可在設定調整
+- 工作列常駐：關閉視窗後在背景執行，右鍵選單可檢查更新、重新啟動或關閉；重複開啟時叫回原視窗
 - 自動更新（GitHub Releases），設定裡可查看改版資訊
 
 ## 發版
 
-發版前先改版本號，並在 `app/src/changelog.ts` 加上這一版的內容；Release 說明和程式內的更新通知會自動帶入這些內容。
+發版前先改版本號，並在 `app/src/changelog.ts` 加上這一版的內容；Release 說明和程式內的更新視窗會自動帶入這些內容。
 
 1. `npx tauri signer generate -w ~/.tauri/rustsplitter.key` 產生金鑰，公鑰貼到 `app/src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`。
 2. repo Settings › Secrets 加上 `TAURI_SIGNING_PRIVATE_KEY`（私鑰內容）與 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。
-3. 推送 `v0.1.0` 這類標籤，或在 Actions › release 按 Run workflow，會打包三平台並建立 Release 與標籤。
+3. 推送 `vX.Y.Z` 標籤，或在 Actions › release 按 Run workflow，會打包三平台並建立 Release 與標籤。
 
 圖示目前是佔位用的純色方塊，換成正式圖示：`npx tauri icon <1024x1024.png>`。
 

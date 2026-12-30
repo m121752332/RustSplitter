@@ -61,6 +61,75 @@ test("複製行號與內容，可直接貼到 Excel", async ({ app }) => {
   await expect(app.locator(".toast").last()).toHaveText("已複製 2 筆（含行號）");
 });
 
+test("只複製資料內容，不含行號與標題列", async ({ app }) => {
+  await setClipboard(app, 'A01\n5" 管\n"X"');
+  await app.getByRole("button", { name: "資料貼上" }).click();
+  await app.getByRole("button", { name: "只複製資料內容" }).click();
+  // 開頭是引號的值不加引號的話，Excel 會把它的引號吃掉。
+  expect(await getClipboard(app)).toBe('A01\r\n5" 管\r\n"""X"""');
+  await expect(app.locator(".toast").last()).toHaveText("已複製 3 筆（不含行號）");
+
+  await setClipboard(app, "");
+  await app.keyboard.press("Alt+l");
+  expect(await getClipboard(app)).toContain("A01");
+});
+
+test("連續新增：每次按 Enter 都捲到新的一列並可直接輸入", async ({ app }) => {
+  await app.setViewportSize({ width: 720, height: 480 });
+  await app.getByRole("button", { name: /新增一筆/ }).click();
+  for (let i = 1; i <= 20; i++) {
+    await app.keyboard.type(`N${i}`);
+    await app.keyboard.press("Enter");
+  }
+  const editor = app.getByRole("textbox", { name: "資料內容" });
+  await expect(editor).toBeFocused();
+  await expect(editor).toBeInViewport({ ratio: 1 });
+  await app.keyboard.press("Enter");
+  await expect(app.locator("tbody tr")).toHaveCount(20);
+  await expect(app.locator("#joined")).toHaveValue(/^N1\|N2\|.*\|N20$/);
+});
+
+for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
+  for (const fontSize of [14, 24]) {
+    test(`右欄太窄時按鈕只剩圖示 ${language} 字體 ${fontSize}`, async ({ app }) => {
+      await app.setViewportSize({ width: 720, height: 480 });
+      await app.evaluate(
+        (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify(s)),
+        { tourDone: true, checkUpdatesOnStartup: false, language, fontSize, leftWidth: 5000 },
+      );
+      await app.reload();
+      await app.evaluate(() => {
+        const internals = (window as any).__TAURI_INTERNALS__;
+        const original = internals.invoke;
+        internals.invoke = async (cmd: string, args: unknown) => {
+          const r = await original(cmd, args);
+          return cmd === "paste_text" ? { ...r, duplicates: [{ value: "A", count: 2 }] } : r;
+        };
+      });
+      await setClipboard(app, "A\nA\nB");
+      await app.keyboard.press("Alt+p");
+      await expect(app.locator(".corner-badge")).toHaveText("1");
+      await expect(app.locator(".corner-badge")).toBeVisible();
+
+      const buttons = await app.locator(".actions-bar button").evaluateAll((els) =>
+        els.map((el) => ({ top: el.getBoundingClientRect().top, width: el.getBoundingClientRect().width, title: el.getAttribute("title"), text: el.textContent })),
+      );
+      expect(new Set(buttons.map((b) => b.top)).size, "排成一排").toBe(1);
+      for (const b of buttons.slice(1)) {
+        expect(b.width).toBeLessThan(50);
+        expect(b.title, "提示與讀出的名稱仍有文字").not.toBe("");
+        expect(b.text).not.toBe("");
+      }
+      expect(await app.locator(".grid").evaluate((el) => el.scrollWidth - el.clientWidth), "表頭放得下").toBeLessThanOrEqual(0);
+
+      await app.setViewportSize({ width: 1600, height: 900 });
+      await app.locator(".splitter.vertical").dblclick();
+      await expect(app.locator(".corner-badge")).toBeHidden();
+      expect((await app.locator(".actions-bar button").nth(1).boundingBox())!.width).toBeGreaterThan(50);
+    });
+  }
+}
+
 test("沒有內容可複製時用 toast 提示", async ({ app }) => {
   await app.getByRole("button", { name: "複製分隔資料" }).click();
   await expect(app.locator(".toast")).toHaveText("沒有可複製的內容");
@@ -71,6 +140,7 @@ test("新增與刪除列有 toast", async ({ app }) => {
   await app.keyboard.type("Z9");
   await app.keyboard.press("Enter");
   await expect(app.locator(".toast").last()).toHaveText("已新增「Z9」");
+  await app.keyboard.press("Escape");
   await app.getByRole("button", { name: "移除此筆" }).click();
   await expect(app.locator(".toast").last()).toHaveText("已移除「Z9」");
 });
@@ -116,7 +186,8 @@ test("toast 可以按 X 立即關閉，只關掉那一則", async ({ app }) => {
   await app.getByRole("button", { name: "清空資料" }).click();
   await expect(app.locator(".toast")).toHaveCount(2);
   await app.locator(".toast").first().getByRole("button", { name: "關閉通知" }).click();
-  await expect(app.locator(".toast")).toHaveText("畫面已清理回初始狀態", { timeout: 1000 });
+  // 被關掉的那則會先播放淡出動畫。
+  await expect(app.locator(".toast:not(.closing)")).toHaveText("畫面已清理回初始狀態", { timeout: 1000 });
 });
 
 test("很長的 toast 不超出視窗，X 仍看得到", async ({ app }) => {
@@ -159,3 +230,40 @@ test("滑鼠移到「新增一筆」時變色", async ({ app }) => {
   expect(color).toBe(accent);
   expect(background).not.toBe(idle);
 });
+
+for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
+  for (const fontSize of [14, 24]) {
+    for (const options of [false, true]) {
+      test(`SQL 提醒全部出現時 SQL 不被切掉 ${language} 字體 ${fontSize}${options ? " 展開選項" : ""}`, async ({ app }) => {
+        await app.setViewportSize({ width: 720, height: 480 });
+        await app.evaluate(
+          (s) => localStorage.setItem("rustsplitter.settings.v1", JSON.stringify(s)),
+          { tourDone: true, checkUpdatesOnStartup: false, language, fontSize, column: "", chunkSize: 1, unquoteNumbers: true },
+        );
+        await app.reload();
+        await setClipboard(app, "A1\nB2\nC3");
+        await app.keyboard.press("Alt+p");
+        await expect(app.locator(".sql-notes p")).toHaveCount(3);
+        if (options) await app.locator('.sql-block [aria-expanded="false"]').click();
+
+        const block = await box(app, ".sql-block");
+        const joined = await box(app, "#joined");
+        const notes = await box(app, ".sql-notes");
+        const sql = await box(app, "#sql");
+        expect(joined.height).toBeGreaterThanOrEqual(20);
+        expect(notes.height, "至少看得到一行提醒").toBeGreaterThanOrEqual(24);
+        expect(notes.y + notes.height).toBeLessThanOrEqual(sql.y);
+        expect(sql.height).toBeGreaterThanOrEqual(40);
+        expect(joined.y + joined.height, "分隔資料不被 SQL 區塊蓋住").toBeLessThanOrEqual(block.y);
+        expect(sql.y + sql.height).toBeLessThanOrEqual(block.y + block.height + 0.5);
+        // 一般字體要直接看得到；最大字體放不下時，左欄可以捲到底。
+        const left = app.locator(".pane.left");
+        if (fontSize > 14) await left.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        const [pane, shown] = [await box(app, ".pane.left"), await box(app, "#sql")];
+        expect(shown.y + shown.height).toBeLessThanOrEqual(pane.y + pane.height);
+        expect(await left.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        expect(await app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      });
+    }
+  }
+}
