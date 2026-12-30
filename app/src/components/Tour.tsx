@@ -79,6 +79,7 @@ export default function Tour({ onClose }: { onClose: () => void }) {
     paste: t("tool.paste"),
     append: t("tool.append"),
     rowNo: t("tool.rowNo"),
+    content: t("tool.content"),
     guide: t("tool.guide"),
     copyKey: mac ? "⌘C" : "Ctrl+C",
     helpKey: keyText("help"),

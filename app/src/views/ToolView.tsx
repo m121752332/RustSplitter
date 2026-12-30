@@ -26,6 +26,10 @@ const EMPTY_SQL: ShownSql = { sql: "", groups: 0, placeholderColumn: false, quot
 
 /** Excel 貼上格式：Tab 分欄、CRLF 分列；含特殊字元的值要加引號。 */
 const excelCell = (v: string) => (/[\t\r\n"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+/** 只複製內容時也可能貼到記事本，所以只有不加引號 Excel 會切錯的值才加。 */
+const plainCell = (v: string) => (/[\t\r\n]|^"/.test(v) ? excelCell(v) : v);
+/** 輸入法選字用的 Enter、Esc 不算。macOS 的 WebKit 會先結束組字才送出按鍵，只能從 keyCode 229 看出來。 */
+const isComposing = (e: ReactKeyboardEvent) => e.nativeEvent.isComposing || e.keyCode === 229;
 const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)));
 
 interface Editing {
@@ -193,6 +197,10 @@ export default function ToolView({
     return copy([header, ...rows].join("\r\n"), t("toast.copiedRows", { count: committed.length }));
   }
 
+  function copyValues() {
+    return copy(committed.map(plainCell).join("\r\n"), t("toast.copiedValues", { count: committed.length }));
+  }
+
   // ===== 分隔條 =====
 
   function resizeColumns(px: number) {
@@ -222,27 +230,41 @@ export default function ToolView({
     setEditing({ index: at, value: "", isNew: true });
   }
 
-  function commitEdit() {
-    if (!editing) return;
+  /** 拿掉沒有存入的新列，選取退回上一列，可以接著用快捷鍵。 */
+  function dropNewRow(index: number) {
+    setItems((xs) => xs.filter((_, i) => i !== index));
+    setSelected(index > 0 ? index - 1 : null);
+  }
+
+  /** 回傳是否已存入（空白或重複時不存）。 */
+  function commitEdit(): boolean {
+    if (!editing) return false;
     const value = editing.value.trim();
     const { index, isNew } = editing;
     setEditing(null);
     if (!value) {
-      if (isNew) setItems((xs) => xs.filter((_, i) => i !== index));
-      return;
+      if (isNew) dropNewRow(index);
+      return false;
     }
     if (items.some((x, i) => i !== index && x === value)) {
       toasts.show(t("toast.editDuplicate", { value }), "warning");
-      if (isNew) setItems((xs) => xs.filter((_, i) => i !== index));
-      return;
+      if (isNew) dropNewRow(index);
+      return false;
     }
     if (isNew) toasts.show(t("toast.added", { value }));
     else if (items[index] !== value) toasts.show(t("toast.updated", { value }));
     setItems((xs) => xs.map((x, i) => (i === index ? value : x)));
+    return true;
+  }
+
+  /** Enter 確認；在最後一列新增時直接開下一筆，方便連續輸入。 */
+  function commitWithEnter() {
+    const continueAdding = editing?.isNew && editing.index === items.length - 1;
+    if (commitEdit() && continueAdding) startNewRow(items.length);
   }
 
   function cancelEdit() {
-    if (editing?.isNew) setItems((xs) => xs.filter((_, i) => i !== editing.index));
+    if (editing?.isNew) dropNewRow(editing.index);
     setEditing(null);
   }
 
@@ -275,6 +297,7 @@ export default function ToolView({
       copyJoined: () => copy(joinedText),
       copySql,
       copyRows,
+      copyValues,
       duplicates: () => duplicates.length > 0 && setShowDuplicates(true),
       toggleSql,
       clear: clearAll,
@@ -480,15 +503,20 @@ export default function ToolView({
             </button>
             <button type="button" title={withKey(t("tool.append"), "append")} onClick={append}>
               <Icon name="clipboardPlus" />
-              {t("tool.append")}
+              <span className="btn-text">{t("tool.append")}</span>
             </button>
-            <button type="button" title={withKey(t("shortcut.duplicates"), "duplicates")} onClick={() => setShowDuplicates(true)} disabled={duplicates.length === 0}>
+            <button type="button" title={`${t("tool.duplicatesCount", { count: duplicates.length })}\n${withKey(t("shortcut.duplicates"), "duplicates")}`} onClick={() => setShowDuplicates(true)} disabled={duplicates.length === 0}>
               <Icon name="list" />
-              {t("tool.duplicatesCount", { count: duplicates.length })}
+              <span className="btn-text">{t("tool.duplicatesCount", { count: duplicates.length })}</span>
+              {duplicates.length > 0 && (
+                <span className="corner-badge" aria-hidden>
+                  {duplicates.length > 99 ? "99+" : duplicates.length}
+                </span>
+              )}
             </button>
             <button type="button" className="danger-outline" data-tour="clear" title={withKey(t("tool.clear"), "clear")} onClick={clearAll}>
               <Icon name="x" />
-              {t("tool.clear")}
+              <span className="btn-text">{t("tool.clear")}</span>
             </button>
           </div>
 
@@ -503,10 +531,10 @@ export default function ToolView({
                     </button>
                   </th>
                   <th>
-                    <span className="th-content">
-                      <Icon name="edit" />
+                    <button type="button" className="copy-rows" data-tour="copyValues" aria-label={t("tool.copyValues")} title={withKey(t("tool.copyValues"), "copyValues")} onClick={copyValues}>
                       {t("tool.content")}
-                    </span>
+                      <Icon name="clipboard" size={13} />
+                    </button>
                   </th>
                   <th className="total">
                     <span className="badge">{t("tool.total", { count: committed.length })}</span>
@@ -530,9 +558,10 @@ export default function ToolView({
                           value={editing.value}
                           onChange={(e) => setEditing({ ...editing, value: e.target.value })}
                           onKeyDown={(e) => {
+                            if (isComposing(e)) return;
                             if (e.key === "Enter") {
                               e.preventDefault();
-                              commitEdit();
+                              commitWithEnter();
                             } else if (e.key === "Escape") {
                               e.preventDefault();
                               e.stopPropagation();

@@ -69,7 +69,7 @@
     <li><span class="num">5</span><div><strong>{tool.sql}</strong>：引用符と括弧を付けた結果です。コピー専用で、編集はできません。</div></li>
     <li><span class="num">6</span><div><strong>1 件だけ削除</strong>：行の右側の ✕ をクリックします。行番号は振り直されます。</div></li>
     <li><span class="num">7</span><div><strong>{tool.clear}</strong>：すべてのデータを消し、区切り文字も設定の既定値（初期値はパイプ）に戻します。</div></li>
-    <li><span class="num">8</span><div><strong>重複</strong>：今回の貼り付けで重複していた値の数です。クリックすると、どの値が何回あったかを確認できます。</div></li>
+    <li><span class="num">8</span><div><strong>重複</strong>：今回の貼り付けで重複していた値の数です。クリックすると、どの値が何回あったかを確認できます。右側が狭いときはボタンがアイコンだけになり、件数は右上に表示されます。</div></li>
   </ul>
   <p class="muted">データ表と区切りデータは連動しています。片方を変更すると、もう片方と SQL 条件もすぐに更新されます。</p>
 
@@ -80,11 +80,11 @@
       <tr><td class="nowrap">別の区切り文字を使う</td><td>上部ツールバーの「{tool.delimiter}」リストから選びます。貼り付け済みのデータは新しい記号ですぐにつなぎ直されます。</td></tr>
       <tr><td class="nowrap">一部の値を除く</td><td>データ表の行にマウスを乗せ、右側の ✕ をクリックします。</td></tr>
       <tr><td class="nowrap">手動で追加・編集する</td><td>「{tool.joinedTitle}」欄に直接入力します。値の間は現在の区切り文字で区切ります（例：<code>A-001|A-002</code>）。</td></tr>
-      <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か {key.append} を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力して <kbd>Enter</kbd> で確定するか、行をクリックして {key.insertRow} を押すとその下に挿入できます。</td></tr>
+      <tr><td class="nowrap">上書きせずに追加する</td><td>「{tool.paste}」の隣の「{tool.append}」か {key.append} を押すと、クリップボードの内容が既存の行の後ろに追加され、すでにある値はスキップされます。表の一番下の「＋ 1 件追加」で手入力することもできます。<kbd>Enter</kbd> で確定すると続けて次の行を入力でき、<kbd>Esc</kbd> か空欄のまま <kbd>Enter</kbd> で終了します。行をクリックして {key.insertRow} を押すとその下に挿入できます。</td></tr>
       <tr><td class="nowrap">値を修正する</td><td>表の値をダブルクリックすると直接編集できます。<kbd>Enter</kbd> かほかの場所のクリックで確定、<kbd>Esc</kbd> で取り消し。ほかの行と同じ値や空の値にはできません。削除するには ✕ か {key.removeRow} を押します。左の区切りデータと SQL も更新されます。</td></tr>
       <tr><td class="nowrap">SQL 条件を隠す</td><td>「{tool.sql}」タイトル右の目のボタン {icon.eyeOff} を押すと折りたたまれ、上の区切りデータ欄が広がります。もう一度押すと表示されます。これは今の画面だけの切り替えです。起動のたびに隠すには「{settings.title} › {settings.cat.general}」で「{settings.showSql}」をオフにします。</td></tr>
       <tr><td class="nowrap">SQL に列名を付ける・書式を変える</td><td>「{tool.sql}」タイトル右の「{tool.sqlOptions}」ボタン {icon.sliders} を押すと、「{tool.column}」（例：<code>ima01</code>、<code>ima_file.ima01</code>。空なら括弧だけを出力）、「{tool.unquote}」（すべて数値のときだけ引用符を外します。数値以外や <code>001</code> のような先頭ゼロ付きの値が 1 件でもあれば、すべて引用符で囲み、お知らせを表示します）、「{tool.itemsPerLine}」（括弧内を N 件ごとに改行。0 は改行なし。4GL や SQL*Plus に貼るときに便利）を設定できます。設定は次回も引き継がれます。</td></tr>
-      <tr><td class="nowrap">列を Excel に戻す</td><td>表の左上にある「{tool.rowNo}」見出しをクリックします。全データの行番号と内容が見出し付きでコピーされ、Excel に貼り付けると 2 列になります。</td></tr>
+      <tr><td class="nowrap">列を Excel に戻す</td><td>表の左上にある「{tool.rowNo}」見出しをクリックします。全データの行番号と内容が見出し付きでコピーされ、Excel に貼り付けると 2 列になります。行番号が不要なときは、隣の「{tool.content}」見出しをクリックするか {key.copyValues} を押します。1 行に 1 件ずつコピーされ、Excel では 1 列に入り、メモ帳にも貼り付けられます。</td></tr>
       <tr><td class="nowrap">最初からやり直す</td><td>「{tool.clear}」をクリックします。</td></tr>
       <tr><td class="nowrap">パネルの幅を変える</td><td>左右のパネルの間のバーをドラッグします。位置は記憶され、バーをダブルクリックすると既定に戻ります。</td></tr>
       <tr><td class="nowrap">上下の高さを変える</td><td>「{tool.joinedTitle}」と「{tool.sql}」の間のバーをドラッグします。位置は記憶され、バーをダブルクリックすると既定に戻ります。</td></tr>
