@@ -9,6 +9,10 @@ export const TOAST_POSITIONS = ["bottomRight", "topRight", "bottomLeft"] as cons
 export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 export const TOAST_MAX = { min: 1, max: 5, default: 3 };
 
+/** 說明與 GitHub 頁在程式內顯示，還是用預設瀏覽器開啟。 */
+export const HELP_VIEWERS = ["inApp", "browser"] as const;
+export type HelpViewer = (typeof HELP_VIEWERS)[number];
+
 export interface Settings {
   language: Language;
   theme: ThemeId;
@@ -17,6 +21,7 @@ export interface Settings {
   delimiter: JoinKind;
   /** 工具頁是否顯示 SQL 條件；工具頁的眼睛按鈕只切換當次畫面，不改這裡。 */
   showSqlPanel: boolean;
+  helpViewer: HelpViewer;
   toastPosition: ToastPosition;
   /** 同時最多顯示幾則通知。 */
   toastMax: number;
@@ -48,6 +53,7 @@ export const defaultSettings: Settings = {
   tourDone: false,
   delimiter: "pipe",
   showSqlPanel: true,
+  helpViewer: "inApp",
   toastPosition: "bottomRight",
   toastMax: TOAST_MAX.default,
   column: "ima01",
@@ -92,6 +98,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   tourDone: isBool,
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
+  helpViewer: oneOf(HELP_VIEWERS),
   toastPosition: oneOf(TOAST_POSITIONS),
   toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
   column: isString,

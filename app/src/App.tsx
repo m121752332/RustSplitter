@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import DevPanel from "./components/DevPanel";
-import { ToastHost, ToastProvider } from "./components/Toasts";
+import { ToastHost, ToastProvider, useToasts } from "./components/Toasts";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
 import { FONT_SIZE } from "./font";
-import { checkForUpdate, type AvailableUpdate } from "./platform";
+import { helpDocument } from "./help";
+import { checkForUpdate, GITHUB_URL, openExternal, openHelpFile, type AvailableUpdate } from "./platform";
 import { SettingsProvider, useSettings } from "./state";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
 import AboutView from "./views/AboutView";
@@ -39,10 +40,10 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const { settings, update, t } = useSettings();
   const [view, setView] = useState<View>("tools");
   const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
-  const { withKey } = useShortcuts();
+  const { withKey, bindings, mac } = useShortcuts();
+  const toasts = useToasts();
   const [collapsed, setCollapsed] = useState(true);
   const [devOpen, setDevOpen] = useState(false);
-  const openGitHub = () => setView("github");
   const [showTour, setShowTour] = useState(!settings.tourDone);
   const [pendingUpdate, setPendingUpdate] = useState<AvailableUpdate | null>(null);
 
@@ -81,13 +82,30 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     setSettingsCategory(category);
     setView("settings");
   }
+  /** 依「說明開啟方式」開啟；瀏覽器打不開時退回程式內顯示。 */
+  async function openPage(page: "help" | "github") {
+    if (settings.helpViewer === "browser") {
+      try {
+        await (page === "help" ? openHelpFile(helpDocument(settings.language, bindings, mac)) : openExternal(GITHUB_URL));
+        return;
+      } catch {
+        toasts.show(t("help.fallback"), "warning");
+      }
+    }
+    setView(page);
+  }
+  function openView(id: View) {
+    if (id === "settings") openSettings();
+    else if (id === "help" || id === "github") void openPage(id);
+    else setView(id);
+  }
   const setFontSize = (fontSize: number) => update({ fontSize: Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, fontSize)) });
 
   useShortcutHandlers({
     tools: () => setView("tools"),
     settings: () => openSettings(),
-    help: () => setView("help"),
-    github: openGitHub,
+    help: () => openView("help"),
+    github: () => openView("github"),
     about: () => setView("about"),
     shortcuts: () => openSettings("shortcuts"),
     sidebar: () => setCollapsed((c) => !c),
@@ -135,7 +153,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
             aria-label={n.label}
             title={withKey(n.label, n.id)}
             aria-current={view === n.id ? "page" : undefined}
-            onClick={() => (n.id === "settings" ? openSettings() : setView(n.id))}
+            onClick={() => openView(n.id)}
           >
             <Icon name={n.icon} size={20} />
             <span className="nav-label" aria-hidden>
@@ -162,7 +180,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
           <AboutView
             availableVersion={pendingUpdate?.version}
             onCheckUpdate={manualCheck}
-            onOpenGitHub={openGitHub}
+            onOpenGitHub={() => openView("github")}
           />
         )}
       </main>

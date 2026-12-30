@@ -1,15 +1,17 @@
 import { SettingCard, Switch } from "../../components/SettingCard";
 import { useToasts } from "../../components/Toasts";
 import { LANGUAGES, type Language } from "../../i18n";
-import { TOAST_MAX, TOAST_POSITIONS, type ToastPosition } from "../../settings";
+import { HELP_VIEWERS, TOAST_MAX, TOAST_POSITIONS, type HelpViewer, type ToastPosition } from "../../settings";
 import { useSettings } from "../../state";
+import { useShortcuts } from "../../useShortcuts";
 
 const TOAST_COUNTS = Array.from({ length: TOAST_MAX.max - TOAST_MAX.min + 1 }, (_, i) => TOAST_MAX.min + i);
 
-/** 一般設置：SQL 區塊、語言、通知、恢復預設。 */
+/** 一般設置：SQL 區塊、語言、說明開啟方式、通知、恢復預設。 */
 export default function GeneralSettings() {
   const { settings, update, reset, t } = useSettings();
   const toasts = useToasts();
+  const { keyText } = useShortcuts();
   return (
     <>
       <SettingCard icon="eye" title={t("settings.showSql")} desc={t("settings.showSql.desc")}>
@@ -20,6 +22,15 @@ export default function GeneralSettings() {
           {LANGUAGES.map((l) => (
             <option key={l.id} value={l.id}>
               {l.label}
+            </option>
+          ))}
+        </select>
+      </SettingCard>
+      <SettingCard icon="book" title={t("settings.helpViewer")} desc={t("settings.helpViewer.desc", { key: keyText("help") })}>
+        <select aria-label={t("settings.helpViewer")} value={settings.helpViewer} onChange={(e) => update({ helpViewer: e.target.value as HelpViewer })}>
+          {HELP_VIEWERS.map((id) => (
+            <option key={id} value={id}>
+              {t(`helpViewer.${id}`)}
             </option>
           ))}
         </select>
