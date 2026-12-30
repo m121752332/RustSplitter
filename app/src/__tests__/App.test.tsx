@@ -208,11 +208,11 @@ describe("工具頁", () => {
     expect(screen.getByText(/超過 1000 筆會自動拆成多組 IN/)).toBeInTheDocument();
   });
 
-  it("隱藏 SQL 條件並記住", async () => {
+  it("眼睛按鈕只切換這次的畫面，不改設定", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: "隱藏 SQL 條件" }));
     expect(screen.queryByLabelText("SQL 條件")).toBeNull();
-    expect(loadSettings().showSqlPanel).toBe(false);
+    expect(loadSettings().showSqlPanel).toBe(true);
     await user.click(screen.getByRole("button", { name: "顯示 SQL 條件" }));
     expect(sql()).toBeInTheDocument();
   });

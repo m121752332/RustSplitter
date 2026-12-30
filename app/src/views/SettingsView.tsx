@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { JOIN_KINDS, type JoinKind } from "../api";
 import { Icon, type IconName } from "../components/Icons";
-import { useToasts } from "../components/Toasts";
-import { LANGUAGES, type Language, type MessageKey } from "../i18n";
+import type { MessageKey } from "../i18n";
 import { useSettings } from "../state";
 import type { UpdateCheckProps } from "../useUpdateCheck";
 import { useShortcuts } from "../useShortcuts";
 import DevSettings from "./settings/DevSettings";
+import GeneralSettings from "./settings/GeneralSettings";
 import ShortcutSettings from "./settings/ShortcutSettings";
 import UiSettings from "./settings/UiSettings";
 import UpdateSettings from "./settings/UpdateSettings";
@@ -59,7 +59,7 @@ export default function SettingsView({
         <Icon name="chevronRight" size={20} />
         <h1>{t(`settings.cat.${category}` as MessageKey)}</h1>
       </div>
-      {category === "general" && <General />}
+      {category === "general" && <GeneralSettings />}
       {category === "ui" && <UiSettings />}
       {category === "shortcuts" && <ShortcutSettings />}
       {category === "data" && <Data />}
@@ -97,33 +97,6 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-function General() {
-  const { settings, update, reset, t } = useSettings();
-  const toasts = useToasts();
-  return (
-    <>
-      <Group title={t("settings.language")}>
-        <Row label={t("settings.language")}>
-          <select value={settings.language} onChange={(e) => update({ language: e.target.value as Language })}>
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </Row>
-      </Group>
-      <Group title={t("settings.group.reset")}>
-        <div className="row">
-          <button type="button" className="danger" onClick={() => (reset(), toasts.show(t("toast.reset"), "info"))}>
-            {t("settings.reset")}
-          </button>
-        </div>
-      </Group>
-    </>
-  );
-}
-
 function Data() {
   const { settings, update, t } = useSettings();
   return (
@@ -137,7 +110,6 @@ function Data() {
           ))}
         </select>
       </Row>
-      <Toggle label={t("tool.showSql")} checked={settings.showSqlPanel} onChange={(v) => update({ showSqlPanel: v })} />
     </Group>
   );
 }

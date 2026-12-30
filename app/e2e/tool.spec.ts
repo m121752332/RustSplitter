@@ -116,7 +116,8 @@ test("toast 可以按 X 立即關閉，只關掉那一則", async ({ app }) => {
   await app.getByRole("button", { name: "清空資料" }).click();
   await expect(app.locator(".toast")).toHaveCount(2);
   await app.locator(".toast").first().getByRole("button", { name: "關閉通知" }).click();
-  await expect(app.locator(".toast")).toHaveText("畫面已清理回初始狀態", { timeout: 1000 });
+  // 被關掉的那則會先播放淡出動畫。
+  await expect(app.locator(".toast:not(.closing)")).toHaveText("畫面已清理回初始狀態", { timeout: 1000 });
 });
 
 test("很長的 toast 不超出視窗，X 仍看得到", async ({ app }) => {
