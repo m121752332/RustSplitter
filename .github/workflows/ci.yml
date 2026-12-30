@@ -17,7 +17,9 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
   # 桌面殼有只在 Windows、macOS 編譯的程式，Ubuntu 測不到。
+  # 分支推送和 PR 會各觸發一次，macOS 的執行機器少，所以分支推送時不跑。
   desktop:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
