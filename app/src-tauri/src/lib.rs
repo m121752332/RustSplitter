@@ -1,6 +1,9 @@
 mod browser;
 mod commands;
 mod fonts;
+#[cfg(windows)]
+mod snap;
+mod titlebar;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -25,8 +28,11 @@ pub fn run() {
             browser::browser_set_bounds,
             browser::browser_action,
             browser::browser_url,
-            browser::browser_close
+            browser::browser_close,
+            titlebar::set_compact_title_bar,
+            titlebar::set_maximize_button
         ])
+        .setup(|app| Ok(titlebar::create_main_window(app)?))
         .run(tauri::generate_context!())
         .expect("啟動 RustSplitter 失敗");
 }

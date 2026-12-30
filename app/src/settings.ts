@@ -17,6 +17,8 @@ export interface Settings {
   delimiter: JoinKind;
   /** 工具頁是否顯示 SQL 條件；工具頁的眼睛按鈕只切換當次畫面，不改這裡。 */
   showSqlPanel: boolean;
+  /** 隱藏系統標題列，改用自己的精簡標題列。 */
+  compactTitleBar: boolean;
   toastPosition: ToastPosition;
   /** 同時最多顯示幾則通知。 */
   toastMax: number;
@@ -48,6 +50,7 @@ export const defaultSettings: Settings = {
   tourDone: false,
   delimiter: "pipe",
   showSqlPanel: true,
+  compactTitleBar: false,
   toastPosition: "bottomRight",
   toastMax: TOAST_MAX.default,
   column: "ima01",
@@ -92,6 +95,7 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   tourDone: isBool,
   delimiter: oneOf(JOIN_KINDS),
   showSqlPanel: isBool,
+  compactTitleBar: isBool,
   toastPosition: oneOf(TOAST_POSITIONS),
   toastMax: intBetween(TOAST_MAX.min, TOAST_MAX.max),
   column: isString,

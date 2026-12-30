@@ -16,6 +16,24 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+  # 桌面殼有只在 Windows、macOS 編譯的程式，Ubuntu 測不到。
+  desktop:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: app/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: 前端成品的空資料夾（編譯時要存在）
+        run: mkdir ../dist
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
   app:
     runs-on: ubuntu-latest
     defaults:

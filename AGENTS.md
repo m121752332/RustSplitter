@@ -20,7 +20,8 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，fonts.rs 列出字型，
+                   titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件
@@ -62,7 +63,7 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
 
 - 第一次跑 e2e 前，在 `app/` 執行 `npx playwright install chromium`。
 - `npm test` 不含 fmt 和 clippy，但 CI 會擋，提交前要另外跑。
-- CI（`.github/workflows/ci.yml`）在三個平台測 core 與 CLI，在 Ubuntu 測前端、e2e 與桌面殼。
+- CI（`.github/workflows/ci.yml`）在三個平台測 core 與 CLI，在 Ubuntu 測前端與 e2e，桌面殼三個平台都測。
 
 ## 測試
 
@@ -100,6 +101,9 @@ npm run build      # 打包目前的系統，成品在 release/<版本>/<平台>
   - 位置傳實體像素（CSS 像素 × `devicePixelRatio`），用邏輯像素在 Windows 會錯位。
   - `browser_*` 指令必須是 `async`，同步指令在 Windows 建立 WebView2 會死結。
   - 權限授權給 `webviews: ["main"]`，不要改成 `windows`，否則遠端網頁也會取得權限。
+- **精簡標題列**的主視窗由 `titlebar.rs` 建立（`tauri.conf.json` 設 `create: false`），視窗屬性仍寫在設定檔。
+  - Windows 11 的貼齊版面選單靠疊在最大化按鈕上的原生子視窗（`snap.rs`），按鈕位置改變時前端要重新回報。
+  - Linux 的拖曳、連按兩下與邊緣縮放由前端處理，Tauri 內建的在這裡不作用。
 - **crate-type** 只有 `rlib`，因為不做手機版。
 - **打包**只能在目標系統上做；例外是 Windows 可透過 WSL 打包 Linux 版。
 

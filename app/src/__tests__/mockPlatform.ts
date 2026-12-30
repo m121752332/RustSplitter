@@ -19,6 +19,17 @@ export const platform = {
     close: vi.fn(async () => {}),
     onLoading: vi.fn(async (_cb: (loading: boolean) => void) => () => {}),
   },
+  appWindow: {
+    setCompact: vi.fn(async (_compact: boolean) => {}),
+    minimize: vi.fn(async () => {}),
+    toggleMaximize: vi.fn(async () => {}),
+    close: vi.fn(async () => {}),
+    startDrag: vi.fn(async () => {}),
+    startResize: vi.fn(async (_direction: string) => {}),
+    watch: vi.fn(async (_cb: (state: { maximized: boolean; fullscreen: boolean }) => void) => () => {}),
+    setMaximizeButton: vi.fn(async (_bounds: unknown) => {}),
+    onMaximizeHover: vi.fn(async (_cb: (hovered: boolean) => void) => () => {}),
+  },
   checkForUpdate: vi.fn(async (): Promise<unknown> => null),
   relaunchApp: vi.fn(async () => {}),
   copyText: vi.fn(async (_text: string) => {}),
@@ -28,6 +39,8 @@ export const platform = {
 export function resetPlatform() {
   for (const fn of Object.values(platform)) if (typeof fn === "function") fn.mockClear();
   for (const fn of Object.values(platform.browser)) fn.mockClear();
+  for (const fn of Object.values(platform.appWindow)) fn.mockClear();
+  platform.appWindow.watch.mockImplementation(async () => () => {});
   platform.browser.open.mockImplementation(async () => {});
   platform.openExternal.mockImplementation(async () => {});
   platform.getAppVersion.mockImplementation(async () => "0.1.0");

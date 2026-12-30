@@ -6,7 +6,7 @@ import { useSettings } from "../../state";
 
 const TOAST_COUNTS = Array.from({ length: TOAST_MAX.max - TOAST_MAX.min + 1 }, (_, i) => TOAST_MAX.min + i);
 
-/** 一般設置：SQL 區塊、語言、通知、恢復預設。 */
+/** 一般設置：SQL 區塊、語言、標題列、通知、恢復預設。 */
 export default function GeneralSettings() {
   const { settings, update, reset, t } = useSettings();
   const toasts = useToasts();
@@ -23,6 +23,9 @@ export default function GeneralSettings() {
             </option>
           ))}
         </select>
+      </SettingCard>
+      <SettingCard icon="window" title={t("settings.titleBar")} desc={t("settings.titleBar.desc")}>
+        <Switch label={t("settings.titleBar")} checked={settings.compactTitleBar} onChange={(v) => update({ compactTitleBar: v })} />
       </SettingCard>
       <SettingCard icon="bell" title={t("settings.toastPosition")} desc={t("settings.toastPosition.desc")}>
         <select

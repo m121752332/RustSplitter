@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import DevPanel from "./components/DevPanel";
 import { ToastHost, ToastProvider } from "./components/Toasts";
+import TitleBar, { ResizeEdges, useCompactTitleBar } from "./components/TitleBar";
 import Tour from "./components/Tour";
 import UpdateBanner from "./components/UpdateBanner";
 import { Icon, type IconName } from "./components/Icons";
@@ -40,6 +41,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
   const [view, setView] = useState<View>("tools");
   const [settingsCategory, setSettingsCategory] = useState<SettingsCategory | null>(null);
   const { withKey } = useShortcuts();
+  const titleBar = useCompactTitleBar();
   const [collapsed, setCollapsed] = useState(true);
   const [devOpen, setDevOpen] = useState(false);
   const openGitHub = () => setView("github");
@@ -116,18 +118,26 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     { id: "about", icon: "info", label: t("nav.about") },
   ];
 
+  // 精簡標題列開啟時移到標題列上，側邊欄就不再放一顆。
+  const sidebarToggle = (
+    <button
+      type="button"
+      className="nav-toggle"
+      aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+      title={withKey(collapsed ? t("nav.expand") : t("nav.collapse"), "sidebar")}
+      onClick={() => setCollapsed((c) => !c)}
+    >
+      <Icon name="panelLeft" size={20} />
+    </button>
+  );
+
   return (
-    <div className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""}`}>
+    <div
+      className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""} ${titleBar.edges ? "with-edges" : ""}`}
+    >
+      {titleBar.compact && <TitleBar state={titleBar}>{sidebarToggle}</TitleBar>}
       <nav className="sidebar" aria-label={t("app.name")}>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
-          title={withKey(collapsed ? t("nav.expand") : t("nav.collapse"), "sidebar")}
-          onClick={() => setCollapsed((c) => !c)}
-        >
-          <Icon name="panelLeft" size={20} />
-        </button>
+        {!titleBar.compact && sidebarToggle}
         {navItems.map((n) => (
           <button
             key={n.id}
@@ -169,6 +179,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       {view !== "github" && <ToastHost />}
       {showTour && view === "tools" && <Tour onClose={closeTour} />}
       {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+      {titleBar.edges && <ResizeEdges />}
     </div>
   );
 }

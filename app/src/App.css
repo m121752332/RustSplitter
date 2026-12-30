@@ -10,9 +10,10 @@ h2 { font-size: calc(15rem / 14); margin: 0; }
 .accent, .accent-text { color: var(--accent); }
 
 /* ===== 外框與側邊欄 ===== */
-.shell { display: grid; grid-template-columns: calc(180rem / 14) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100vh; }
+/* 第一列是精簡標題列，沒有開啟時高度是 0。 */
+.shell { display: grid; grid-template-columns: calc(180rem / 14) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
 .shell.collapsed { grid-template-columns: 56px minmax(0, 1fr); }
-.sidebar { grid-area: 1 / 1; background: var(--sidebar); color: var(--sidebar-ink); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); }
+.sidebar { grid-area: 2 / 1; background: var(--sidebar); color: var(--sidebar-ink); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; border-right: 1px solid var(--line); }
 .sidebar button { position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
 .shell.collapsed .sidebar button { justify-content: center; padding: 0; }
 .shell.collapsed .nav-label { display: none; }
@@ -24,7 +25,34 @@ h2 { font-size: calc(15rem / 14); margin: 0; }
 .sidebar button[aria-current="page"]::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--sidebar-marker); }
 .nav-toggle { margin-bottom: 6px; }
 
-.content { grid-area: 1 / 2; position: relative; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.content { grid-area: 2 / 2; position: relative; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+/* ===== 精簡標題列 ===== */
+/* 疊在對話框的遮罩上面：開著對話框時仍可移動、關閉視窗，和系統標題列一樣。 */
+.titlebar { grid-area: 1 / 1 / auto / -1; position: relative; z-index: 35; display: flex; height: 36px; background: var(--titlebar); color: var(--titlebar-ink); user-select: none; }
+.titlebar-drag { flex: 1; }
+.titlebar button { justify-content: center; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; }
+.titlebar button:hover, .titlebar .window-btn.hover { background: var(--sidebar-active); }
+.titlebar button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.titlebar .nav-toggle { width: 56px; margin: 0; }
+.titlebar .window-btn { width: 46px; }
+.titlebar .window-btn.close:hover { background: #e81123; color: #fff; }
+/* macOS：高度和系統標題列相同，紅黃綠按鈕才會置中；全螢幕時按鈕會收起來，不用留位置。 */
+.titlebar.mac { height: 28px; padding-left: 78px; }
+.titlebar.mac.fullscreen { padding-left: 0; }
+.titlebar.mac .nav-toggle { width: 40px; }
+
+/* Linux 沒有系統標題列時，視窗四周的縮放區。 */
+.resize-edge { position: fixed; z-index: 40; }
+.resize-edge.n, .resize-edge.s { left: 0; right: 0; height: 5px; }
+.resize-edge.e, .resize-edge.w { top: 0; bottom: 0; width: 5px; }
+.resize-edge.ne, .resize-edge.nw, .resize-edge.se, .resize-edge.sw { width: 10px; height: 10px; }
+.resize-edge.n, .resize-edge.ne, .resize-edge.nw { top: 0; }
+.resize-edge.s, .resize-edge.se, .resize-edge.sw { bottom: 0; }
+.resize-edge.e, .resize-edge.ne, .resize-edge.se { right: 0; }
+.resize-edge.w, .resize-edge.nw, .resize-edge.sw { left: 0; }
+/* 內建網頁是疊在上面的子 WebView，會蓋住縮放區，所以讓出右側與下緣。 */
+.with-edges .browser { margin: 0 5px 5px 0; }
+
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 
 /* ===== 共用控制項 ===== */
@@ -120,7 +148,7 @@ tr:hover td.row-actions button, tr.selected td.row-actions button { visibility: 
 .dup-list li:last-child { border-bottom: 0; }
 .actions { display: flex; gap: 8px; align-items: center; }
 /* 通知疊在外框的內容格上：不蓋側邊欄與開發者工具，側邊欄展開時會跟著移動。 */
-.toast-host { grid-area: 1 / 2; z-index: 30; display: flex; flex-direction: column; gap: 8px; margin: 16px; pointer-events: none; }
+.toast-host { grid-area: 2 / 2; z-index: 30; display: flex; flex-direction: column; gap: 8px; margin: 16px; pointer-events: none; }
 .toast-host.bottomRight { align-self: end; justify-self: end; align-items: flex-end; --toast-from: 40px; }
 .toast-host.bottomLeft { align-self: end; justify-self: start; align-items: flex-start; --toast-from: -40px; }
 /* 最新的一則靠近上緣；工具頁的上緣距離由 ToastHost 量測。 */
@@ -266,8 +294,8 @@ kbd { font: calc(12rem / 14) ui-monospace, Consolas, monospace; border: 1px soli
 .browser-fallback p { max-width: 420px; margin: 0; }
 
 /* ===== 開發者工具 ===== */
-.shell.with-dev { grid-template-rows: minmax(0, 1fr) 40vh; }
-.devpanel { grid-area: 2 / 1 / auto / -1; position: relative; z-index: 25; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-top: 2px solid var(--accent); }
+.shell.with-dev { grid-template-rows: auto minmax(0, 1fr) 40vh; }
+.devpanel { grid-area: 3 / 1 / auto / -1; position: relative; z-index: 25; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-top: 2px solid var(--accent); }
 .devpanel header { display: flex; align-items: center; gap: 12px; padding: 4px 10px; background: var(--head); border-bottom: 1px solid var(--line); }
 .devpanel header button { padding: 3px 8px; }
 .dev-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); font-family: "Cascadia Mono", Consolas, Menlo, monospace; }
