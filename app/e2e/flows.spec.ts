@@ -138,7 +138,7 @@ test.describe("導覽列、設定與說明", () => {
     await setClipboard(app, "A\nB");
     await app.keyboard.press("Alt+p");
     await nav(app, "設定").click();
-    await app.locator(".cat", { hasText: "資料處理" }).click();
+    await app.locator(".cat", { hasText: "預設分隔符號" }).click();
     await app.getByRole("combobox", { name: "預設分隔符號" }).selectOption("comma");
     await nav(app, "工具").click();
     await expect(joined(app)).toHaveValue("A,B");

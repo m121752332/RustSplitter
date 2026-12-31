@@ -28,7 +28,8 @@ describe("使用者介面偏好設置", () => {
 
     await screen.findByRole("option", { name: "微軟正黑體 (Microsoft JhengHei)" });
     await user.selectOptions(screen.getByRole("combobox", { name: "字型" }), "Consolas");
-    await user.click(screen.getByText("字體大小"));
+    // 預設就是展開的，不用先點開。
+    expect(screen.getByRole("button", { name: /^字體大小/ })).toHaveAttribute("aria-expanded", "true");
     fireEvent.change(screen.getByRole("slider", { name: "字體大小" }), { target: { value: "18" } });
     expect(root.style.getPropertyValue("--font")).toMatch(/^"Consolas", "Noto Sans TC Variable"/);
     expect(root.style.fontSize).toBe("18px");
@@ -97,6 +98,7 @@ describe("開發者設置", () => {
   it("預設關閉，按 F12 沒有反應；開啟後 F12 切換面板", async () => {
     const user = await openCategory(/^開發者設置/);
     expect(screen.getByRole("combobox", { name: "開發者工具文字大小" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "開發者工具顯示位置" })).toBeDisabled();
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
 
@@ -107,5 +109,48 @@ describe("開發者設置", () => {
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
     expect(loadSettings()).toMatchObject({ devMode: true, devFontSize: "large" });
+  });
+
+  it("顯示位置預設在下方，開著面板時改到右邊立即移動並儲存", async () => {
+    const user = await openCategory(/^開發者設置/, { devMode: true });
+    await user.keyboard("{F12}");
+    const select = screen.getByRole("combobox", { name: "開發者工具顯示位置" });
+    expect(select).toHaveDisplayValue("下方");
+    expect(document.querySelector(".shell")).toHaveClass("dev-bottom");
+
+    await user.selectOptions(select, "右邊");
+    expect(panel()).toBeInTheDocument();
+    expect(document.querySelector(".shell")).toHaveClass("dev-right");
+    expect(loadSettings().devPosition).toBe("right");
+  });
+
+  it("開啟浮動子視窗後不用選位置，F12 改開獨立視窗", async () => {
+    const user = await openCategory(/^開發者設置/, { devMode: true });
+    await user.keyboard("{F12}");
+    expect(panel()).toBeInTheDocument();
+
+    const floating = screen.getByRole("switch", { name: "浮動子視窗" });
+    expect(floating).not.toBeChecked();
+    await user.click(floating);
+    expect(panel()).toBeNull();
+    expect(screen.getByRole("combobox", { name: "開發者工具顯示位置" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "開發者工具文字大小" })).toBeDisabled();
+    expect(loadSettings().devWindow).toBe(true);
+
+    expect(platform.openDevToolsWindow).not.toHaveBeenCalled();
+    await user.keyboard("{F12}");
+    expect(platform.openDevToolsWindow).toHaveBeenCalledTimes(1);
+    expect(panel()).toBeNull();
+
+    platform.openDevToolsWindow.mockRejectedValueOnce("no inspector");
+    await user.keyboard("{F12}");
+    expect(await screen.findByText("無法開啟開發者工具：no inspector")).toBeInTheDocument();
+  });
+
+  it("沒開開發者模式時，浮動子視窗不能選，F12 也不會開", async () => {
+    const user = await openCategory(/^開發者設置/, { devWindow: true });
+    expect(screen.getByRole("switch", { name: "浮動子視窗" })).toBeDisabled();
+    await user.keyboard("{F12}");
+    expect(platform.openDevToolsWindow).not.toHaveBeenCalled();
   });
 });

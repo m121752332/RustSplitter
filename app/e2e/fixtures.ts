@@ -103,6 +103,7 @@ function fakeTauri() {
           w.__finishDownload?.(false);
           return;
         case "update_install":
+        case "devtools_open":
         case "plugin:process|restart":
           (w.__calls ??= []).push(cmd);
           return;

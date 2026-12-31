@@ -122,7 +122,7 @@
   </details>
   <details>
     <summary>도구 모음에서 구분자를 바꿨는데 다음에 열면 원래대로 돌아가 있습니다.</summary>
-    <p>도구 모음의 구분자 변경은 일시적입니다. 유지하려면 「{settings.title} › {settings.cat.data}」에서 「{settings.defaultDelimiter}」를 변경하세요. 언어와 테마는 바로 기억됩니다.</p>
+    <p>도구 모음의 구분자 변경은 일시적입니다. 유지하려면 「{settings.title} › {settings.cat.general}」에서 「{settings.defaultDelimiter}」를 변경하세요. 언어와 테마는 바로 기억됩니다.</p>
   </details>
   <details>
     <summary>설정은 어디에 저장되나요?</summary>
@@ -166,7 +166,7 @@
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.tray}</td><td>Windows와 macOS에서는 기본으로 켜져 있고 Linux에서는 꺼져 있습니다. 켜져 있을 때 창의 ✕를 누르면 백그라운드로 숨기만 하고 붙여넣은 데이터는 남아 있습니다. 알림 영역의 아이콘을 클릭하면 창이 다시 나타나고, 오른쪽 클릭으로 업데이트 확인, 다시 시작, 종료를 할 수 있습니다(Linux에서는 클릭하면 메뉴가 열립니다). Windows에서 <kbd>Alt</kbd> + <kbd>F4</kbd>를 누르면 앱이 완전히 종료됩니다.</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>끄면 앱을 실행할 때마다 도구 페이지의 SQL 조건이 접힙니다. 눈 버튼으로 잠시 펼칠 수 있습니다.</td></tr>
-      <tr><td class="nowrap">{settings.language}</td><td>중국어 번체, 중국어 간체, English, 日本語, 한국어.</td></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>앱을 시작할 때와 「{tool.clear}」 후에 사용할 구분자입니다.</td></tr>
       <tr><td class="nowrap">{settings.titleBar}</td><td>켜면 시스템 제목 표시줄을 숨기고 사이드바 토글과 창 버튼만 남깁니다. 빈 곳을 끌면 창이 이동하고, 두 번 클릭하면 최대화하거나 이전 크기로 복원합니다. macOS에서는 왼쪽 위의 빨강·노랑·초록 버튼이 그대로 남습니다. 기본값은 꺼짐입니다.</td></tr>
       <tr><td class="nowrap">{settings.helpViewer}</td><td>앱 안: 이 도움말과 GitHub 페이지를 앱 안에 표시합니다. 기본 브라우저: 브라우저로 열어 앱과 나란히 볼 수 있습니다. 도움말 오른쪽 위의 「{browser.external}」는 이번 한 번만 브라우저로 엽니다.</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>복사, 붙여넣기 등의 알림이 나타나는 모서리: 오른쪽 아래, 오른쪽 위, 왼쪽 아래.</td></tr>
@@ -174,12 +174,11 @@
       <tr><td class="nowrap">{settings.shotFolder}</td><td>{key.capture}로 찍은 화면이 저장되는 위치입니다. 기본값은 「사진」 폴더 안의 RustSplitter입니다. 「{settings.shotFolder.change}」로 다른 폴더를 고르고, 「{settings.shotFolder.reset}」으로 되돌립니다. 이미 찍은 스크린샷은 옮기지 않습니다.</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>모든 설정을 기본값으로 되돌립니다.</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>중국어 번체, 중국어 간체, English, 日本語, 한국어.</td></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas}(12월 한정).</td></tr>
       <tr><td class="nowrap">{settings.font}</td><td>화면과 데이터 영역에 사용할 글꼴입니다. 내장된 Noto Sans TC나 이 컴퓨터에 설치된 글꼴을 고를 수 있습니다.</td></tr>
       <tr><td class="nowrap">{settings.fontSize}</td><td>글자가 작으면 여기에서 키우세요(10～24 pt). 이 도움말의 글자도 함께 커집니다.</td></tr>
       <tr><td class="nowrap">{settings.density}</td><td>간결하게로 바꾸면 버튼, 카드, 데이터 행의 간격이 좁아져 한 화면에 더 많은 데이터가 보입니다. 글자 크기는 그대로입니다.</td></tr>
-      <tr><th colspan="2">{settings.cat.data}</th></tr>
-      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>앱을 시작할 때와 「{tool.clear}」 후에 사용할 구분자입니다.</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 조건에 사용할 열 이름입니다. 비우면 <code>('A-001','A-002')</code>처럼 괄호만 출력하고, 한도를 넘어 나눌 때는 임시로 <code>col</code>을 사용합니다.</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>모든 값이 숫자이면 따옴표를 붙이지 않습니다. 하나라도 숫자가 아니면 모두 붙입니다.</td></tr>
@@ -191,6 +190,8 @@
       <tr><td class="nowrap">{changelog.title}</td><td>버전별 변경 내용을 볼 수 있습니다.</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
       <tr><td class="nowrap">{settings.dev.mode}</td><td>기본값은 꺼짐. 켜면 {key.devtools}로 개발자 도구를 열어 화면의 요소 트리와 속성을 볼 수 있습니다.</td></tr>
+      <tr><td class="nowrap">{settings.dev.window}</td><td>켜면 {key.devtools}로 시스템에 내장된 전체 개발자 도구가 별도 창으로 열립니다. 표시 위치와 글자 크기 설정은 적용되지 않습니다. 닫으려면 그 창의 ✕를 누르세요. 기본값은 꺼짐.</td></tr>
+      <tr><td class="nowrap">{settings.dev.position}</td><td>패널을 기본 창의 오른쪽이나 아래쪽에 표시합니다. 기본값은 아래쪽입니다. 패널을 연 상태에서 바꾸면 바로 이동합니다.</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>개발자 도구의 글자 크기입니다. 앱의 글자 크기와 별도로 설정합니다.</td></tr>
     </tbody>
   </table>

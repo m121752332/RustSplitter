@@ -11,6 +11,7 @@ import { helpDocument } from "./help";
 import {
   checkForUpdate,
   GITHUB_URL,
+  openDevToolsWindow,
   openExternal,
   openHelpFile,
   takeUpdateResult,
@@ -18,6 +19,7 @@ import {
   type Shot,
   type UpdateResult,
 } from "./platform";
+import { errorText } from "./screenshots";
 import { SettingsProvider, useSettings } from "./state";
 import { useCapture } from "./useCapture";
 import { useShortcutHandlers, useShortcuts } from "./useShortcuts";
@@ -127,6 +129,12 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     else if (id === "help" || id === "github") void openPage(id);
     else setView(id);
   }
+  const devPanel = settings.devMode && !settings.devWindow && devOpen;
+  function toggleDevTools() {
+    if (!settings.devWindow) return setDevOpen((o) => !o);
+    // 獨立視窗由系統管理，只負責開啟，關閉按它自己的 ✕。
+    openDevToolsWindow().catch((e) => toasts.show(t("dev.openFailed", { message: errorText(e) }), "error"));
+  }
   const setFontSize = (fontSize: number) => update({ fontSize: Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, fontSize)) });
 
   useShortcutHandlers({
@@ -142,7 +150,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
     fontUp: () => setFontSize(settings.fontSize + 1),
     fontDown: () => setFontSize(settings.fontSize - 1),
     fontReset: () => setFontSize(FONT_SIZE.default),
-    ...(settings.devMode && { devtools: () => setDevOpen((o) => !o) }),
+    ...(settings.devMode && { devtools: toggleDevTools }),
   });
 
   const replayTour = useCallback(() => {
@@ -194,7 +202,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
 
   return (
     <div
-      className={`shell ${settings.devMode && devOpen ? "with-dev" : ""} ${collapsed ? "collapsed" : ""} ${titleBar.edges ? "with-edges" : ""}`}
+      className={`shell ${devPanel ? `with-dev dev-${settings.devPosition}` : ""} ${collapsed ? "collapsed" : ""} ${titleBar.edges ? "with-edges" : ""}`}
     >
       {titleBar.compact && <TitleBar state={titleBar}>{sidebarToggle}</TitleBar>}
       <nav className="sidebar" data-tour="sidebar" aria-label={t("app.name")}>
@@ -240,7 +248,7 @@ function Shell({ debounceMs }: { debounceMs: number }) {
       {view !== "github" && <ToastHost />}
       <Snowfall />
       {dialog}
-      {settings.devMode && devOpen && <DevPanel onClose={() => setDevOpen(false)} />}
+      {devPanel && <DevPanel onClose={() => setDevOpen(false)} />}
       {titleBar.edges && <ResizeEdges />}
     </div>
   );

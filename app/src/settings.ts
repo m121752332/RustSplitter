@@ -14,6 +14,10 @@ export const TOAST_MAX = { min: 1, max: 5, default: 3 };
 export const HELP_VIEWERS = ["inApp", "browser"] as const;
 export type HelpViewer = (typeof HELP_VIEWERS)[number];
 
+/** 開發者工具面板的位置。 */
+export const DEV_POSITIONS = ["right", "bottom"] as const;
+export type DevPosition = (typeof DEV_POSITIONS)[number];
+
 /** 工作列常駐的預設值。Linux 有些桌面不顯示系統匣圖示，視窗藏起來會不容易叫回來，所以預設關閉。 */
 export const trayByDefault = (userAgent: string) => !/Linux/i.test(userAgent);
 
@@ -52,6 +56,9 @@ export interface Settings {
   /** 開啟後按 F12 顯示開發者工具。 */
   devMode: boolean;
   devFontSize: DevFontSize;
+  /** 開發者工具用 WebView 內建的獨立視窗；開啟時 devPosition 與 devFontSize 不作用。 */
+  devWindow: boolean;
+  devPosition: DevPosition;
   /** 改過的快捷鍵；沒列出的用該平台的預設值。 */
   shortcuts: ShortcutOverrides;
 }
@@ -82,6 +89,8 @@ export const defaultSettings: Settings = {
   density: "default",
   devMode: false,
   devFontSize: "medium",
+  devWindow: false,
+  devPosition: "bottom",
   shortcuts: {},
 };
 
@@ -131,6 +140,8 @@ const validators: { [K in keyof Settings]: Validator<Settings[K]> } = {
   density: oneOf(DENSITIES),
   devMode: isBool,
   devFontSize: oneOf(Object.keys(DEV_FONT_SIZES) as DevFontSize[]),
+  devWindow: isBool,
+  devPosition: oneOf(DEV_POSITIONS),
   shortcuts: isShortcuts,
 };
 

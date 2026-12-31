@@ -49,6 +49,6 @@ export function SettingExpander({ value, open, children, ...head }: HeadProps & 
   );
 }
 
-export function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return <input type="checkbox" role="switch" aria-label={label} checked={checked} onChange={(e) => onChange(e.target.checked)} />;
+export function Switch({ label, checked, disabled, onChange }: { label: string; disabled?: boolean; checked: boolean; onChange: (v: boolean) => void }) {
+  return <input type="checkbox" role="switch" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
 }

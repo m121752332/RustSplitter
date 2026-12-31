@@ -158,6 +158,9 @@ export const tray = {
   onCheckUpdate: (cb: () => void) => listen("tray-check-update", () => cb()),
 };
 
+/** 開啟 WebView 內建的開發者工具（獨立視窗），對應 src-tauri/src/devtools.rs。 */
+export const openDevToolsWindow = () => invoke<void>("devtools_open");
+
 export const copyText = (text: string): Promise<void> => writeText(text);
 export const readText = async (): Promise<string> => (await readClipboard()) ?? "";
 export const relaunchApp = (): Promise<void> => relaunch();
