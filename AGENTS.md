@@ -20,7 +20,7 @@ RustSplitter 是桌面版資料分隔工具：把從 Excel／ERP 複製的一欄
 ```
 crates/core/       所有資料規則：切分、去重、SQL。沒有 UI、沒有 I/O
 crates/cli/        命令列版 rustsplitter，呼叫 core 的 process()
-app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，screenshots.rs 與 snapshot.rs 截圖，fonts.rs 列出字型，help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
+app/src-tauri/     Tauri 2 桌面殼：commands.rs 轉接 core，browser.rs 內建瀏覽器，screenshots.rs 與 snapshot.rs 截圖，devtools.rs 開啟內建開發者工具，fonts.rs 列出字型，help.rs 用瀏覽器開啟說明，updater.rs 下載更新，titlebar.rs 精簡標題列，snap.rs Windows 貼齊版面選單，tray.rs 工作列常駐
 app/src/           React 19 + TypeScript + Vite 前端
 app/e2e/           Playwright 測試（Tauri 用假實作）
 scripts/           本機打包、產生 Release 說明、自動安裝相依套件

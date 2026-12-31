@@ -40,8 +40,8 @@ describe("工作列常駐", () => {
         tooltip: "RustSplitter v0.1.0",
       }),
     );
-    const user = await openGeneral();
-    await user.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
+    // 工具頁的工具列就能換語言。
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
     await waitFor(() => expect(lastTray()).toMatchObject({ show: "Show app", quit: "Quit" }));
   });
 

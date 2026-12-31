@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { SettingCard, SettingExpander } from "../../components/SettingCard";
 import { DENSITIES, type Density } from "../../density";
 import { FONT_SIZE, type FontFamily } from "../../font";
-import type { MessageKey } from "../../i18n";
+import { LANGUAGES, type Language, type MessageKey } from "../../i18n";
 import { listFonts } from "../../platform";
 import { useSettings } from "../../state";
 import { availableThemes, type ThemeId } from "../../theme";
 
-/** 使用者介面偏好設置：主題、字型、字體大小、版面配置密度。 */
+/** 使用者介面偏好設置：語言、主題、字型、字體大小、版面配置密度。 */
 export default function UiSettings() {
   const { settings, update, t, now } = useSettings();
   const [fonts, setFonts] = useState<FontFamily[]>([]);
@@ -19,6 +19,15 @@ export default function UiSettings() {
   const missing = settings.font !== "" && !fonts.some((f) => f.name === settings.font);
   return (
     <>
+      <SettingCard icon="languages" title={t("settings.language")} desc={t("settings.language.desc")}>
+        <select aria-label={t("settings.language")} value={settings.language} onChange={(e) => update({ language: e.target.value as Language })}>
+          {LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.label}
+            </option>
+          ))}
+        </select>
+      </SettingCard>
       <SettingCard icon="palette" title={t("settings.theme")} desc={t("settings.theme.desc")}>
         <select aria-label={t("settings.theme")} value={settings.theme} onChange={(e) => update({ theme: e.target.value as ThemeId })}>
           {availableThemes(now).map((id) => (
@@ -39,7 +48,7 @@ export default function UiSettings() {
           ))}
         </select>
       </SettingCard>
-      <SettingExpander icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} pt`}>
+      <SettingExpander open icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} pt`}>
         <div className="setting nested font-size">
           <span aria-hidden>{FONT_SIZE.min}</span>
           <input
