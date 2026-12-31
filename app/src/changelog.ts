@@ -11,6 +11,26 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.0.0",
+    date: "2027-01-01",
+    changes: [
+      {
+        "zh-TW": "設定分類更精簡：「預設分隔符號」移到「一般」，「語言」移到「使用者介面偏好設置」，原本的設定值不受影響",
+        "zh-CN": "设置分类更精简：“默认分隔符”移到“常规”，“语言”移到“用户界面偏好设置”，原来的设置值不受影响",
+        en: "Simpler settings categories: the default delimiter is now under General and the language under Interface preferences; your saved settings are kept",
+        ja: "設定の分類を整理しました：既定の区切り文字は「一般」へ、言語は「表示の設定」へ移動しました。保存済みの設定はそのままです",
+        ko: "설정 분류를 간소화했습니다: 기본 구분자는 '일반'으로, 언어는 '화면 설정'으로 옮겼으며 저장된 설정은 그대로 유지됩니다",
+      },
+      {
+        "zh-TW": "開發者工具可以選擇顯示在右邊或下方，也可以改用獨立的浮動子視窗",
+        "zh-CN": "开发者工具可以选择显示在右边或下方，也可以改用独立的浮动子窗口",
+        en: "Developer tools can be shown on the right or at the bottom, or opened in a separate floating window",
+        ja: "開発者ツールの表示位置を右側か下側から選べます。別のフローティングウィンドウで開くこともできます",
+        ko: "개발자 도구를 오른쪽이나 아래쪽에 표시하거나 별도의 플로팅 창으로 열 수 있습니다",
+      },
+    ],
+  },
+  {
     version: "0.2.1",
     date: "2026-12-31",
     changes: [
