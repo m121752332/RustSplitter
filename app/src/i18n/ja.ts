@@ -265,7 +265,7 @@ export const ja: Dictionary = {
   "about.updateTo": "v{version} に更新できます",
   "about.app.title": "アプリ情報",
   "about.copyright": "著作権",
-  "about.copyright.body": "GameStudio@2026、MIT ライセンス",
+  "about.copyright.body": "GameStudio@2027、MIT ライセンス",
   "about.github": "GitHub プロジェクト",
   "about.desc": "アプリの説明",
   "about.desc.body": "Excel や ERP のデータから重複を除き、SQL 条件を作成します",

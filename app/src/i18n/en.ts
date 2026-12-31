@@ -265,7 +265,7 @@ export const en: Dictionary = {
   "about.updateTo": "Update to v{version}",
   "about.app.title": "Application",
   "about.copyright": "Copyright",
-  "about.copyright.body": "GameStudio@2026, MIT License",
+  "about.copyright.body": "GameStudio@2027, MIT License",
   "about.github": "GitHub project",
   "about.desc": "Description",
   "about.desc.body": "Removes duplicates from Excel or ERP data and builds SQL conditions",
