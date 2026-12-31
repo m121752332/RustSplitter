@@ -409,15 +409,15 @@ progress::-webkit-progress-value { background: var(--accent); }
 /* ===== 開發者工具 ===== */
 .shell.dev-bottom { grid-template-rows: auto minmax(0, 1fr) 40vh; }
 /* 視窗窄時先縮面板，留 440px 給內容區才不會橫向跑版。 */
-.shell.dev-left { grid-template-columns: clamp(200px, 100vw - var(--nav) - 440px, 40vw) [nav] var(--nav) [main] minmax(0, 1fr); }
+.shell.dev-right { grid-template-columns: [nav] var(--nav) [main] minmax(0, 1fr) [dev] clamp(200px, 100vw - var(--nav) - 440px, 40vw); }
 .devpanel { grid-area: 3 / 1 / auto / -1; position: relative; z-index: 25; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border-top: 2px solid var(--accent); }
 .devpanel header { display: flex; align-items: center; gap: 12px; padding: 4px 10px; background: var(--head); border-bottom: 1px solid var(--line); }
 .devpanel header button { padding: 3px 8px; }
 .dev-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); font-family: "Cascadia Mono", Consolas, Menlo, monospace; }
-/* 在左邊時面板窄而高：不用上框線，元素樹和屬性改成上下排。 */
-.dev-left .devpanel { grid-area: 2 / 1; min-height: 0; border-top: 0; border-right: 2px solid var(--accent); }
-.dev-left .devpanel header { flex-wrap: wrap; }
-.dev-left .dev-body { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); }
+/* 在右邊時面板窄而高：不用上框線，元素樹和屬性改成上下排。 */
+.dev-right .devpanel { grid-area: 2 / dev; min-height: 0; border-top: 0; border-left: 2px solid var(--accent); }
+.dev-right .devpanel header { flex-wrap: wrap; }
+.dev-right .dev-body { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); }
 .dev-tree, .dev-props { margin: 0; padding: 6px 10px; overflow: auto; }
 .dev-tree ul { margin: 0; padding-left: 1.2em; }
 .dev-tree li { list-style: none; }
@@ -429,7 +429,7 @@ progress::-webkit-progress-value { background: var(--accent); }
 .dev-toggle[aria-expanded="true"] .chevron { transform: none; }
 .dev-name { flex: 1; padding: 1px 4px; border: 0; background: none; font-weight: 400; text-align: start; }
 .dev-props { border-left: 1px solid var(--line); }
-.dev-left .dev-props { border-left: 0; border-top: 1px solid var(--line); }
+.dev-right .dev-props { border-left: 0; border-top: 1px solid var(--line); }
 .dev-props h3 { margin: 4px 0; font-size: inherit; color: var(--accent); overflow-wrap: anywhere; }
 .dev-props input { width: 100%; margin-bottom: 6px; padding: 3px 8px; }
 .dev-props dl { margin: 0 0 8px; }

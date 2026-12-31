@@ -148,10 +148,10 @@ describe("設定頁分群", () => {
     await userEvent.click(card(/^使用者介面/));
     const header = screen.getByRole("button", { name: /^字體大小/ });
     const body = document.getElementById(header.getAttribute("aria-controls")!)!;
-    expect(header).toHaveAttribute("aria-expanded", "false");
-    expect(body).toHaveAttribute("inert");
-    await userEvent.click(header);
     expect(header).toHaveAttribute("aria-expanded", "true");
     expect(body).not.toHaveAttribute("inert");
+    await userEvent.click(header);
+    expect(header).toHaveAttribute("aria-expanded", "false");
+    expect(body).toHaveAttribute("inert");
   });
 });

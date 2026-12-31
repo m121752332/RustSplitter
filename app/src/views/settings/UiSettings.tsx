@@ -48,7 +48,7 @@ export default function UiSettings() {
           ))}
         </select>
       </SettingCard>
-      <SettingExpander icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} pt`}>
+      <SettingExpander open icon="textSize" title={t("settings.fontSize")} desc={t("settings.fontSize.desc")} value={`${settings.fontSize} pt`}>
         <div className="setting nested font-size">
           <span aria-hidden>{FONT_SIZE.min}</span>
           <input

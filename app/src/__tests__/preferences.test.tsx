@@ -28,7 +28,8 @@ describe("使用者介面偏好設置", () => {
 
     await screen.findByRole("option", { name: "微軟正黑體 (Microsoft JhengHei)" });
     await user.selectOptions(screen.getByRole("combobox", { name: "字型" }), "Consolas");
-    await user.click(screen.getByText("字體大小"));
+    // 預設就是展開的，不用先點開。
+    expect(screen.getByRole("button", { name: /^字體大小/ })).toHaveAttribute("aria-expanded", "true");
     fireEvent.change(screen.getByRole("slider", { name: "字體大小" }), { target: { value: "18" } });
     expect(root.style.getPropertyValue("--font")).toMatch(/^"Consolas", "Noto Sans TC Variable"/);
     expect(root.style.fontSize).toBe("18px");
@@ -110,17 +111,17 @@ describe("開發者設置", () => {
     expect(loadSettings()).toMatchObject({ devMode: true, devFontSize: "large" });
   });
 
-  it("顯示位置預設在下方，開著面板時改到左邊立即移動並儲存", async () => {
+  it("顯示位置預設在下方，開著面板時改到右邊立即移動並儲存", async () => {
     const user = await openCategory(/^開發者設置/, { devMode: true });
     await user.keyboard("{F12}");
     const select = screen.getByRole("combobox", { name: "開發者工具顯示位置" });
     expect(select).toHaveDisplayValue("下方");
     expect(document.querySelector(".shell")).toHaveClass("dev-bottom");
 
-    await user.selectOptions(select, "左邊");
+    await user.selectOptions(select, "右邊");
     expect(panel()).toBeInTheDocument();
-    expect(document.querySelector(".shell")).toHaveClass("dev-left");
-    expect(loadSettings().devPosition).toBe("left");
+    expect(document.querySelector(".shell")).toHaveClass("dev-right");
+    expect(loadSettings().devPosition).toBe("right");
   });
 
   it("開啟浮動子視窗後不用選位置，F12 改開獨立視窗", async () => {

@@ -15,7 +15,7 @@ export const HELP_VIEWERS = ["inApp", "browser"] as const;
 export type HelpViewer = (typeof HELP_VIEWERS)[number];
 
 /** 開發者工具面板的位置。 */
-export const DEV_POSITIONS = ["left", "bottom"] as const;
+export const DEV_POSITIONS = ["right", "bottom"] as const;
 export type DevPosition = (typeof DEV_POSITIONS)[number];
 
 /** 工作列常駐的預設值。Linux 有些桌面不顯示系統匣圖示，視窗藏起來會不容易叫回來，所以預設關閉。 */

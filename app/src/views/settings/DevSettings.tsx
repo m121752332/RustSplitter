@@ -21,7 +21,7 @@ export default function DevSettings() {
       <SettingCard nested icon="window" title={t("settings.dev.window")} desc={t("settings.dev.window.desc", { key })}>
         <Switch label={t("settings.dev.window")} disabled={!settings.devMode} checked={settings.devWindow} onChange={(v) => update({ devWindow: v })} />
       </SettingCard>
-      <SettingCard nested icon="panelLeft" title={t("settings.dev.position")} desc={t("settings.dev.position.desc")}>
+      <SettingCard nested icon="panelRight" title={t("settings.dev.position")} desc={t("settings.dev.position.desc")}>
         <select
           aria-label={t("settings.dev.position")}
           disabled={!panel}

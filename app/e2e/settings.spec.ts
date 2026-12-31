@@ -21,15 +21,17 @@ for (const language of LANGUAGES) {
   });
 }
 
-test("字體大小展開與收合有動畫，收合後 Tab 跳過內容", async ({ app }) => {
+test("字體大小預設展開，展開與收合有動畫，收合後 Tab 跳過內容", async ({ app }) => {
   await app.keyboard.press("Control+,");
   await app.locator(".cat").nth(1).click();
   const header = app.getByRole("button", { name: /^字體大小/ });
   const body = app.locator(".expander-body");
   const height = () => body.evaluate((el) => el.getBoundingClientRect().height);
-  expect(await height()).toBe(0);
+  expect(await height()).toBeGreaterThan(40);
   await header.click();
   expect(await body.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+  await expect.poll(height).toBe(0);
+  await header.click();
   await expect.poll(height).toBeGreaterThan(40);
   await header.click();
   await expect.poll(height).toBe(0);
@@ -39,7 +41,7 @@ test("字體大小展開與收合有動畫，收合後 Tab 跳過內容", async 
   expect(await body.evaluate((el) => el.contains(document.activeElement))).toBe(false);
 });
 
-test("減少動態效果時直接展開", async ({ app }) => {
+test("減少動態效果時直接收合", async ({ app }) => {
   await app.emulateMedia({ reducedMotion: "reduce" });
   await app.keyboard.press("Control+,");
   await app.locator(".cat").nth(1).click();
