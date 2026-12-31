@@ -271,7 +271,7 @@ export const ko: Dictionary = {
   "about.updateTo": "v{version}(으)로 업데이트 가능",
   "about.app.title": "앱 정보",
   "about.copyright": "저작권",
-  "about.copyright.body": "GameStudio@2026, MIT 라이선스",
+  "about.copyright.body": "GameStudio@2027, MIT 라이선스",
   "about.github": "GitHub 프로젝트",
   "about.desc": "앱 설명",
   "about.desc.body": "Excel 또는 ERP 데이터의 중복을 제거하고 SQL 조건을 만듭니다",

@@ -271,7 +271,7 @@ export const zhCN: Dictionary = {
   "about.updateTo": "可更新至 v{version}",
   "about.app.title": "应用信息",
   "about.copyright": "版权信息",
-  "about.copyright.body": "GameStudio@2026，MIT 许可",
+  "about.copyright.body": "GameStudio@2027，MIT 许可",
   "about.github": "GitHub 项目",
   "about.desc": "应用描述",
   "about.desc.body": "将 Excel 或 ERP 的数据去重，并生成 SQL 条件",

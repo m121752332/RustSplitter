@@ -1,7 +1,7 @@
 [package]
 name = "rustsplitter-app"
 description = "RustSplitter 桌面版（Tauri 2 殼）"
-version = "0.2.1"
+version = "1.0.0"
 edition = "2024"
 license = "MIT"
 # tauri-plugin-dialog 2.9 要求 1.94（Tauri 2.13 是 1.92）

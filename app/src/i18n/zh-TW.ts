@@ -277,7 +277,7 @@ export const zhTW = {
   "about.updateTo": "可更新至 v{version}",
   "about.app.title": "應用程式資訊",
   "about.copyright": "版權資訊",
-  "about.copyright.body": "GameStudio@2026，MIT 授權",
+  "about.copyright.body": "GameStudio@2027，MIT 授權",
   "about.github": "GitHub 專案",
   "about.desc": "應用程式描述",
   "about.desc.body": "將 Excel 或 ERP 的資料去重，並產生 SQL 條件",
