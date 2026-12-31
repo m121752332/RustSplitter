@@ -11,6 +11,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.2.1",
+    date: "2026-12-31",
+    changes: [
+      {
+        "zh-TW": "更新視窗的更新內容只列出這一版的變化，拿掉多餘的「可在程式內直接更新」說明",
+        "zh-CN": "更新窗口的更新内容只列出这一版的变化，去掉多余的“可在程序内直接更新”说明",
+        en: "The update window now lists only what changed in the release, without the redundant note about updating from within the app",
+        ja: "更新ウィンドウの更新内容は、そのバージョンの変更点だけを表示するようになりました（「アプリ内で更新できます」という不要な説明を削除）",
+        ko: "업데이트 창의 업데이트 내용에 해당 버전의 변경 사항만 표시합니다(앱에서 바로 업데이트할 수 있다는 불필요한 안내 삭제)",
+      },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "2026-12-31",
     changes: [
