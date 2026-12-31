@@ -18,11 +18,10 @@ describe("改版資訊", () => {
     for (const r of CHANGELOG) expect(r.changes.length, r.version).toBeGreaterThan(0);
   });
 
-  it("Release 說明列出該版每一項，安裝提示只有一行", () => {
+  it("Release 說明只列出該版每一項，不加其他文字", () => {
     const lines: string[] = formatReleaseNotes(CHANGELOG, tauri.version).split("\n");
     const changes = CHANGELOG[0].changes.map((c) => `- ${c["zh-TW"]}`);
-    expect(lines.slice(0, changes.length)).toEqual(changes);
-    expect(lines.slice(changes.length).filter(Boolean)).toHaveLength(1);
+    expect(lines).toEqual(changes);
   });
 
   it("沒有該版內容時停止發版", () => {

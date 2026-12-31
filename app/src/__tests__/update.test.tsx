@@ -8,7 +8,7 @@ vi.mock("../platform", async () => (await import("./mockPlatform")).platform);
 import type { DownloadProgress } from "../platform";
 import { platform, renderApp, resetPlatform } from "./helpers";
 
-const NOTES = "- 新增甲\n- 修正乙\n\n已安裝的使用者可在程式內直接更新。";
+const NOTES = "- 新增甲\n- 修正乙";
 const MB = 1024 * 1024;
 
 /** 下載停在 progress 之後，由測試決定完成、失敗或取消。 */
@@ -52,7 +52,6 @@ describe("更新視窗", () => {
     expect(d).toHaveTextContent("87.6 MB");
     expect(d).toHaveTextContent("發布於 2026/12/30");
     expect(within(d).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["新增甲", "修正乙"]);
-    expect(d).toHaveTextContent("已安裝的使用者可在程式內直接更新。");
   });
 
   it("查不到大小、沒有更新內容時仍可更新", async () => {

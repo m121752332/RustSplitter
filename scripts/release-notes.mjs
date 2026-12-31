@@ -9,8 +9,7 @@ import { pathToFileURL } from "node:url";
 export function formatReleaseNotes(changelog, version) {
   const release = changelog.find((r) => r.version === version);
   if (!release) throw new Error(`app/src/changelog.ts 沒有 ${version} 的內容`);
-  const changes = release.changes.map((c) => `- ${c["zh-TW"]}`);
-  return [...changes, "", "已安裝的使用者可在程式內直接更新。"].join("\n");
+  return release.changes.map((c) => `- ${c["zh-TW"]}`).join("\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
