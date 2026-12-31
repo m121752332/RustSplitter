@@ -93,7 +93,7 @@ test("開著對話框時仍可關閉視窗", async ({ app }) => {
   await configure(app);
   await setClipboard(app, "A\nB");
   await app.keyboard.press("Control+,");
-  await app.locator(".cat").nth(5).click();
+  await app.locator(".cat").nth(4).click();
   await app.getByRole("button", { name: "查看" }).click();
   await expect(app.locator(".modal")).toBeVisible();
   await app.locator(".window-btn.close").click();

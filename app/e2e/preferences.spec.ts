@@ -23,7 +23,8 @@ for (const language of ["zh-TW", "en", "ja", "ko"]) {
       const overflow = () => app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth);
       expect(await overflow(), "工具").toBeLessThanOrEqual(0);
       await app.keyboard.press("Control+,");
-      for (let i = 0; i < 7; i++) {
+      const count = await app.locator(".cat").count();
+      for (let i = 0; i < count; i++) {
         await app.locator(".cat").nth(i).click();
         expect(await overflow(), `設定分類 ${i}`).toBeLessThanOrEqual(0);
         await app.locator(".back").click();
@@ -69,3 +70,27 @@ test("F12 開發者工具：選取元素、不觸發按鈕、面板不蓋住內�
   await app.keyboard.press("F12");
   await expect(panel).toHaveCount(0);
 });
+
+for (const language of ["zh-TW", "zh-CN", "en", "ja", "ko"]) {
+  for (const density of ["default", "compact"]) {
+    test(`開發者工具在左邊時不蓋住內容，最小視窗最大字體不跑版 ${language} ${density}`, async ({ app }) => {
+      await configure(app, { devMode: true, devPosition: "left", devFontSize: "large", compactTitleBar: true, language, density, fontSize: 24 });
+      await app.setViewportSize({ width: 720, height: 480 });
+      await app.locator(".shell").waitFor();
+      await app.keyboard.press("F12");
+      const [bar, dev, side, content] = [await box(app, ".titlebar"), await box(app, ".devpanel"), await box(app, ".sidebar"), await box(app, ".content")];
+      expect(dev.x).toBe(0);
+      expect(dev.y).toBeCloseTo(bar.y + bar.height, 0);
+      expect(dev.y + dev.height).toBeCloseTo(480, 0);
+      expect(dev.x + dev.width).toBeLessThanOrEqual(side.x + 0.5);
+      expect(side.x + side.width).toBeLessThanOrEqual(content.x + 0.5);
+      expect(content.x + content.width).toBeCloseTo(720, 0);
+      expect(await app.locator(".devpanel header").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+      const overflow = () => app.locator(".content").evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(await overflow(), "工具").toBeLessThanOrEqual(0);
+      await app.keyboard.press("Control+,");
+      await app.locator(".cat").last().click();
+      expect(await overflow(), "開發者設置").toBeLessThanOrEqual(0);
+    });
+  }
+}

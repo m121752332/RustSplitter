@@ -19,9 +19,9 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
 
   return {
     general: join(
-      LANGUAGES.find((l) => l.id === s.language)?.label,
       onOff("settings.tray", s.trayResident),
       onOff("settings.showSql", s.showSqlPanel),
+      `${t("settings.defaultDelimiter")} ${t(`delim.${s.delimiter}`)}`,
       onOff("settings.titleBar", s.compactTitleBar),
       `${t("nav.help")} ${t(`helpViewer.${s.helpViewer}`)}`,
       t(`toast.position.${s.toastPosition}`),
@@ -29,9 +29,8 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       // 完整路徑可能很長，只顯示最後一層資料夾名稱。
       `${t("settings.shotFolder")} ${s.screenshotFolder.split(/[\\/]/).filter(Boolean).pop() ?? t("settings.shotFolder.default")}`,
     ),
-    ui: join(t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`, `${t("settings.density")} ${t(`density.${s.density}`)}`),
+    ui: join(LANGUAGES.find((l) => l.id === s.language)?.label, t(`theme.${s.theme}`), s.font || t("font.builtIn"), `${s.fontSize} pt`, `${t("settings.density")} ${t(`density.${s.density}`)}`),
     shortcuts: changedKeys ? t("settings.summary.keysChanged", { count: changedKeys }) : t("settings.summary.keysDefault"),
-    data: `${t("settings.defaultDelimiter")} ${t(`delim.${s.delimiter}`)}`,
     sql: join(
       s.column.trim(),
       onOff("tool.unquote", s.unquoteNumbers),
@@ -43,6 +42,12 @@ export function useCategorySummaries(availableVersion?: string): Record<Settings
       availableVersion && t("about.updateTo", { version: availableVersion }),
       onOff("settings.checkUpdates", s.checkUpdatesOnStartup),
     ),
-    dev: join(onOff("settings.dev.mode", s.devMode), `${t(`settings.dev.size.${s.devFontSize}`)} (${DEV_FONT_SIZES[s.devFontSize]} pt)`),
+    dev: join(
+      onOff("settings.dev.mode", s.devMode),
+      // 浮動子視窗開啟時，位置與文字大小不作用。
+      ...(s.devWindow
+        ? [t("settings.dev.window")]
+        : [t(`settings.dev.position.${s.devPosition}`), `${t(`settings.dev.size.${s.devFontSize}`)} (${DEV_FONT_SIZES[s.devFontSize]} pt)`]),
+    ),
   };
 }

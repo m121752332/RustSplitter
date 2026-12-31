@@ -122,7 +122,7 @@
   </details>
   <details>
     <summary>我在工具列換了分隔符號，下次開啟又變回來？</summary>
-    <p>工具列上的分隔符號只是暫時切換。要永久改變，請到「{settings.title} › {settings.cat.data}」調整「{settings.defaultDelimiter}」。語言和主題則會直接記住。</p>
+    <p>工具列上的分隔符號只是暫時切換。要永久改變，請到「{settings.title} › {settings.cat.general}」調整「{settings.defaultDelimiter}」。語言和主題則會直接記住。</p>
   </details>
   <details>
     <summary>設定存在哪裡？</summary>
@@ -166,7 +166,7 @@
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.tray}</td><td>Windows 與 macOS 預設開啟，Linux 預設關閉。開啟時按視窗的 ✕ 只會收到背景，貼上的資料還在；點工作列右下角的圖示可以叫回視窗，按右鍵可以檢查更新、重新啟動或關閉（Linux 點圖示會直接出現選單）。Windows 按 <kbd>Alt</kbd> + <kbd>F4</kbd> 會真的結束程式。</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>關掉後，每次開啟程式時工具頁都不展開 SQL 條件；眼睛按鈕可以臨時打開。</td></tr>
-      <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次開啟程式和按「{tool.clear}」後使用的分隔符號。</td></tr>
       <tr><td class="nowrap">{settings.titleBar}</td><td>開啟後隱藏系統標題列，只留側邊欄開關與視窗按鈕。拖曳空白處可以移動視窗，按兩下可以放大或還原。macOS 保留左上角的紅黃綠按鈕。預設關閉。</td></tr>
       <tr><td class="nowrap">{settings.helpViewer}</td><td>內建視窗：在程式內顯示這份說明和 GitHub 頁。預設瀏覽器：改用瀏覽器開啟，可以和程式並排對照。說明右上角的「{browser.external}」可以只開這一次。</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>複製、貼上等通知出現的角落：右下、右上或左下。</td></tr>
@@ -174,12 +174,11 @@
       <tr><td class="nowrap">{settings.shotFolder}</td><td>按 {key.capture} 拍下的畫面存放的位置，預設是「圖片」資料夾裡的 RustSplitter。按「{settings.shotFolder.change}」選別的資料夾，按「{settings.shotFolder.reset}」改回預設；已經拍好的截圖不會搬動。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>所有設定回到預設值。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>繁體中文、简体中文、English、日本語、한국어。</td></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
       <tr><td class="nowrap">{settings.font}</td><td>介面與資料區使用的字型，可以選內建的 Noto Sans TC 或這台電腦已安裝的字型。</td></tr>
       <tr><td class="nowrap">{settings.fontSize}</td><td>覺得字太小可以在這裡放大（10～24 pt），這份說明的字也會一起變大。</td></tr>
       <tr><td class="nowrap">{settings.density}</td><td>精簡會縮小按鈕、卡片和資料列的間距，同一個畫面能看到更多資料；文字大小不變。</td></tr>
-      <tr><th colspan="2">{settings.cat.data}</th></tr>
-      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>每次開啟程式和按「{tool.clear}」後使用的分隔符號。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 條件使用的欄位名稱。留空時只輸出括號，例如 <code>('A-001','A-002')</code>；超過上限要拆組時暫用 <code>col</code>。</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>全部都是數字時不加引號；有一筆不是就全部加引號。</td></tr>
@@ -191,6 +190,8 @@
       <tr><td class="nowrap">{changelog.title}</td><td>查看每個版本更新了什麼。</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
       <tr><td class="nowrap">{settings.dev.mode}</td><td>預設關閉。開啟後按 {key.devtools} 可以打開開發者工具，檢視畫面的元素樹與屬性。</td></tr>
+      <tr><td class="nowrap">{settings.dev.window}</td><td>開啟後，{key.devtools} 會跳出系統內建的完整開發者工具（獨立視窗），不用選顯示位置與文字大小；要關閉時按那個視窗的 ✕。預設關閉。</td></tr>
+      <tr><td class="nowrap">{settings.dev.position}</td><td>面板出現在主視窗的左邊或下方，預設是下方。開著面板時切換也會馬上移動。</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開發者工具的文字大小，和 App 的字體大小分開。</td></tr>
     </tbody>
   </table>

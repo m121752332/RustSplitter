@@ -122,7 +122,7 @@
   </details>
   <details>
     <summary>ツールバーで区切り文字を変えたのに、次回は元に戻っていました。</summary>
-    <p>ツールバーでの区切り文字の切り替えは一時的なものです。保存したい場合は「{settings.title} › {settings.cat.data}」の「{settings.defaultDelimiter}」を変更してください。言語とテーマはそのまま記憶されます。</p>
+    <p>ツールバーでの区切り文字の切り替えは一時的なものです。保存したい場合は「{settings.title} › {settings.cat.general}」の「{settings.defaultDelimiter}」を変更してください。言語とテーマはそのまま記憶されます。</p>
   </details>
   <details>
     <summary>設定はどこに保存されますか？</summary>
@@ -166,7 +166,7 @@
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.tray}</td><td>Windows と macOS では既定でオン、Linux ではオフです。オンのときにウィンドウの ✕ を押すとバックグラウンドに隠れるだけで、貼り付けたデータは残ります。通知領域のアイコンをクリックするとウィンドウが戻り、右クリックで更新の確認、再起動、終了ができます（Linux ではクリックするとメニューが開きます）。Windows で <kbd>Alt</kbd> + <kbd>F4</kbd> を押すと完全に終了します。</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>オフにすると、起動時にツールページの SQL 条件が折りたたまれます。目のボタンで一時的に表示できます。</td></tr>
-      <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>起動時と「{tool.clear}」の後に使う区切り文字です。</td></tr>
       <tr><td class="nowrap">{settings.titleBar}</td><td>オンにするとシステムのタイトルバーを隠し、サイドバーの開閉とウィンドウのボタンだけを残します。空いている部分をドラッグすると移動、ダブルクリックすると最大化または元のサイズに戻ります。macOS では左上の赤・黄・緑のボタンが残ります。既定はオフです。</td></tr>
       <tr><td class="nowrap">{settings.helpViewer}</td><td>アプリ内：このヘルプと GitHub ページをアプリの中に表示します。既定のブラウザー：ブラウザーで開くので、アプリと並べて見られます。ヘルプ右上の「{browser.external}」なら今回だけブラウザーで開けます。</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>コピーや貼り付けなどの通知を表示する隅：右下、右上、左下。</td></tr>
@@ -174,12 +174,11 @@
       <tr><td class="nowrap">{settings.shotFolder}</td><td>{key.capture} で撮った画面の保存先です。既定は「ピクチャ」フォルダーの RustSplitter です。「{settings.shotFolder.change}」で別のフォルダーを選び、「{settings.shotFolder.reset}」で元に戻します。撮影済みの画像は移動しません。</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>すべての設定を既定値に戻します。</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>繁体字中国語、簡体字中国語、English、日本語、한국어。</td></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}、{theme.dark}、{theme.light}、{theme.tiffany}、{theme.rainbow}、{theme.christmas}（12 月限定）。</td></tr>
       <tr><td class="nowrap">{settings.font}</td><td>画面とデータ領域で使うフォントです。内蔵の Noto Sans TC か、このパソコンにインストール済みのフォントを選べます。</td></tr>
       <tr><td class="nowrap">{settings.fontSize}</td><td>文字が小さいときはここで大きくします（10～24 pt）。このヘルプの文字も一緒に大きくなります。</td></tr>
       <tr><td class="nowrap">{settings.density}</td><td>コンパクトにするとボタン、カード、データ行の余白が狭くなり、一画面に表示できるデータが増えます。文字サイズは変わりません。</td></tr>
-      <tr><th colspan="2">{settings.cat.data}</th></tr>
-      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>起動時と「{tool.clear}」の後に使う区切り文字です。</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>SQL 条件で使う列名です。空にすると <code>('A-001','A-002')</code> のように括弧だけを出力します。上限を超えて分割するときは仮に <code>col</code> を使います。</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>すべて数値のときは引用符で囲みません。1 件でも数値以外があれば、すべて囲みます。</td></tr>
@@ -191,6 +190,8 @@
       <tr><td class="nowrap">{changelog.title}</td><td>各バージョンの変更内容を確認できます。</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
       <tr><td class="nowrap">{settings.dev.mode}</td><td>既定でオフ。オンにすると {key.devtools} で開発者ツールを開き、画面の要素ツリーとプロパティを確認できます。</td></tr>
+      <tr><td class="nowrap">{settings.dev.window}</td><td>オンにすると、{key.devtools} でシステム内蔵の開発者ツールが別ウィンドウで開きます。表示位置と文字サイズの設定は使われません。閉じるときは、そのウィンドウの ✕ を押します。既定でオフ。</td></tr>
+      <tr><td class="nowrap">{settings.dev.position}</td><td>パネルをメイン画面の左側か下側に表示します。既定は下側です。パネルを開いたまま切り替えると、すぐに移動します。</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>開発者ツールの文字サイズです。アプリの文字サイズとは別に設定します。</td></tr>
     </tbody>
   </table>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { JOIN_KINDS, type JoinKind } from "../api";
 import { Icon, type IconName } from "../components/Icons";
 import type { MessageKey } from "../i18n";
 import { useSettings } from "../state";
@@ -12,12 +11,11 @@ import UiSettings from "./settings/UiSettings";
 import UpdateSettings from "./settings/UpdateSettings";
 import { useCategorySummaries } from "./settings/useCategorySummaries";
 
-export type SettingsCategory = "general" | "ui" | "shortcuts" | "data" | "sql" | "update" | "dev";
+export type SettingsCategory = "general" | "ui" | "shortcuts" | "sql" | "update" | "dev";
 const CATEGORIES: { id: SettingsCategory; icon: IconName }[] = [
   { id: "general", icon: "settings" },
   { id: "ui", icon: "palette" },
   { id: "shortcuts", icon: "keyboard" },
-  { id: "data", icon: "list" },
   { id: "sql", icon: "database" },
   { id: "update", icon: "reload" },
   { id: "dev", icon: "code" },
@@ -80,7 +78,6 @@ export default function SettingsView({
       {category === "general" && <GeneralSettings />}
       {category === "ui" && <UiSettings />}
       {category === "shortcuts" && <ShortcutSettings />}
-      {category === "data" && <Data />}
       {category === "sql" && <Sql />}
       {category === "update" && <UpdateSettings {...updateProps} />}
       {category === "dev" && <DevSettings />}
@@ -112,23 +109,6 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       <span>{label}</span>
       <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
-  );
-}
-
-function Data() {
-  const { settings, update, t } = useSettings();
-  return (
-    <Group title={t("settings.group.split")}>
-      <Row label={t("settings.defaultDelimiter")}>
-        <select value={settings.delimiter} onChange={(e) => update({ delimiter: e.target.value as JoinKind })}>
-          {JOIN_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {t(`delim.${k}` as MessageKey)}
-            </option>
-          ))}
-        </select>
-      </Row>
-    </Group>
   );
 }
 

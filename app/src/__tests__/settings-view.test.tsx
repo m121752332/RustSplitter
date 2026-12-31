@@ -10,31 +10,32 @@ import { renderApp, resetPlatform } from "./helpers";
 
 const nav = () => screen.getByRole("navigation");
 
-const CATS = /^(一般|使用者介面|鍵盤快捷鍵|資料處理|SQL 格式|更新設置|開發者設置)/;
+const CATS = /^(一般|使用者介面|鍵盤快捷鍵|SQL 格式|更新設置|開發者設置)/;
 
 describe("設定頁分群", () => {
   beforeEach(() => resetPlatform());
 
-  it("首頁列出七個分類，點進去看到分組，返回回到首頁", async () => {
+  it("首頁列出六個分類，點進去看到分組，返回回到首頁", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
 
     const cats = within(screen.getByRole("main")).getAllByRole("button", { name: CATS });
-    expect(cats).toHaveLength(7);
+    expect(cats).toHaveLength(6);
 
     await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
-    expect(screen.getByRole("combobox", { name: "語言" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "預設分隔符號" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "語言" })).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "返回設定" }));
-    expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(7);
+    expect(within(screen.getByRole("main")).getAllByRole("button", { name: CATS })).toHaveLength(6);
   });
 
   it("切換語言立即生效並儲存", async () => {
     renderApp();
     const user = userEvent.setup();
     await user.click(within(nav()).getByRole("button", { name: "設定" }));
-    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^一般/ }));
+    await user.click(within(screen.getByRole("main")).getByRole("button", { name: /^使用者介面/ }));
     await user.selectOptions(screen.getByRole("combobox", { name: "語言" }), "en");
 
     expect(within(nav()).getByRole("button", { name: "Settings" })).toBeInTheDocument();
@@ -120,13 +121,12 @@ describe("設定頁分群", () => {
   it("分類卡片顯示目前的值", async () => {
     renderApp({ trayResident: true, helpViewer: "browser", toastMax: 2, theme: "tiffany", fontSize: 16, column: "pmk01", itemsPerLine: 5, devMode: true, shortcuts: { help: ["Ctrl+H"] } });
     await openSettings();
-    expect(card(/^一般/)).toHaveTextContent("繁體中文 · 工作列常駐 開啟 · 顯示 SQL 條件區塊 開啟 · 精簡標題列 關閉 · 說明 預設瀏覽器 · 從右下出現 · 通知 2 則");
-    expect(card(/^使用者介面/)).toHaveTextContent("蒂芬妮 · Noto Sans TC（內建） · 16 pt");
+    expect(card(/^一般/)).toHaveTextContent("工作列常駐 開啟 · 顯示 SQL 條件區塊 開啟 · 預設分隔符號 豎線 | · 精簡標題列 關閉 · 說明 預設瀏覽器 · 從右下出現 · 通知 2 則");
+    expect(card(/^使用者介面/)).toHaveTextContent("繁體中文 · 蒂芬妮 · Noto Sans TC（內建） · 16 pt");
     expect(card(/^鍵盤快捷鍵/)).toHaveTextContent("已變更 1 項");
-    expect(card(/^資料處理/)).toHaveTextContent("預設分隔符號 豎線 |");
     expect(card(/^SQL 格式/)).toHaveTextContent("pmk01 · 數值不加引號 關閉 · 每行 5 筆 · 每組最多 1000 筆");
     expect(await screen.findByText("目前版本 v0.1.0 · 啟動時檢查更新 關閉")).toBeInTheDocument();
-    expect(card(/^開發者設置/)).toHaveTextContent("開發者模式 開啟 · 中 (12 pt)");
+    expect(card(/^開發者設置/)).toHaveTextContent("開發者模式 開啟 · 下方 · 中 (12 pt)");
   });
 
   it("Alt+← 和滑鼠側鍵從分類頁返回，在首頁沒有作用", async () => {

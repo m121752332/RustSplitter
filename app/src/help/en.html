@@ -122,7 +122,7 @@
   </details>
   <details>
     <summary>I changed the delimiter in the toolbar, but it was back to the old one next time.</summary>
-    <p>The toolbar only switches the delimiter for now. To keep the change, set "{settings.defaultDelimiter}" in "{settings.title} › {settings.cat.data}". Language and theme are remembered right away.</p>
+    <p>The toolbar only switches the delimiter for now. To keep the change, set "{settings.defaultDelimiter}" in "{settings.title} › {settings.cat.general}". Language and theme are remembered right away.</p>
   </details>
   <details>
     <summary>Where are settings stored?</summary>
@@ -166,7 +166,7 @@
       <tr><th colspan="2">{settings.cat.general}</th></tr>
       <tr><td class="nowrap">{settings.tray}</td><td>On by default on Windows and macOS, off on Linux. When on, the window's ✕ only hides the app and your pasted data stays. Click the icon in the notification area to bring the window back, or right-click it to check for updates, restart or quit (on Linux, clicking the icon opens the menu). On Windows, <kbd>Alt</kbd> + <kbd>F4</kbd> really quits the app.</td></tr>
       <tr><td class="nowrap">{settings.showSql}</td><td>When off, the SQL condition is collapsed on the Tools page each time the app starts. The eye button can still show it temporarily.</td></tr>
-      <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
+      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
       <tr><td class="nowrap">{settings.titleBar}</td><td>When on, the system title bar is hidden, leaving only the sidebar toggle and the window buttons. Drag the empty area to move the window; double-click it to maximize or restore. macOS keeps the red, yellow and green buttons at the top left. Off by default.</td></tr>
       <tr><td class="nowrap">{settings.helpViewer}</td><td>This app shows this help and the GitHub page inside the window. Default browser opens them in your browser, so you can keep them next to the app. "{browser.external}" at the top right of the help opens it there just once.</td></tr>
       <tr><td class="nowrap">{settings.toastPosition}</td><td>The corner where notifications such as copy and paste appear: bottom right, top right or bottom left.</td></tr>
@@ -174,12 +174,11 @@
       <tr><td class="nowrap">{settings.shotFolder}</td><td>Where screenshots taken with {key.capture} are saved. The default is RustSplitter inside your Pictures folder. Click "{settings.shotFolder.change}" to choose another folder, or "{settings.shotFolder.reset}" to go back. Existing screenshots are not moved.</td></tr>
       <tr><td class="nowrap">{settings.reset}</td><td>Returns every setting to its default.</td></tr>
       <tr><th colspan="2">{settings.cat.ui}</th></tr>
+      <tr><td class="nowrap">{settings.language}</td><td>Traditional Chinese, Simplified Chinese, English, Japanese, Korean.</td></tr>
       <tr><td class="nowrap">{settings.theme}</td><td>{theme.system}, {theme.dark}, {theme.light}, {theme.tiffany}, {theme.rainbow}, {theme.christmas} (December only).</td></tr>
       <tr><td class="nowrap">{settings.font}</td><td>The font for the interface and the data area: the built-in Noto Sans TC or any font installed on this computer.</td></tr>
       <tr><td class="nowrap">{settings.fontSize}</td><td>Make the text larger here if it is too small (10–24 pt). The text in this help grows with it.</td></tr>
       <tr><td class="nowrap">{settings.density}</td><td>Compact tightens the spacing of buttons, cards and data rows so more data fits on screen. Text size stays the same.</td></tr>
-      <tr><th colspan="2">{settings.cat.data}</th></tr>
-      <tr><td class="nowrap">{settings.defaultDelimiter}</td><td>The delimiter used when the app starts and after "{tool.clear}".</td></tr>
       <tr><th colspan="2">{settings.cat.sql}</th></tr>
       <tr><td class="nowrap">{tool.column}</td><td>The column name used in the SQL condition. Leave it empty to output only the parentheses, for example <code>('A-001','A-002')</code>; if the list has to be split, <code>col</code> is used as a placeholder.</td></tr>
       <tr><td class="nowrap">{tool.unquote}</td><td>Drops the quotes when every value is a number. If any value is not, all values are quoted.</td></tr>
@@ -191,6 +190,8 @@
       <tr><td class="nowrap">{changelog.title}</td><td>See what changed in each version.</td></tr>
       <tr><th colspan="2">{settings.cat.dev}</th></tr>
       <tr><td class="nowrap">{settings.dev.mode}</td><td>Off by default. When on, press {key.devtools} to open the developer tools and inspect the element tree and properties.</td></tr>
+      <tr><td class="nowrap">{settings.dev.window}</td><td>When on, {key.devtools} opens the full built-in developer tools in a separate window, so the position and text size do not apply. Close it with the ✕ of that window. Off by default.</td></tr>
+      <tr><td class="nowrap">{settings.dev.position}</td><td>Shows the panel on the left or at the bottom of the main window. The default is the bottom. An open panel moves right away.</td></tr>
       <tr><td class="nowrap">{settings.dev.fontSize}</td><td>Text size of the developer tools, separate from the app's text size.</td></tr>
     </tbody>
   </table>

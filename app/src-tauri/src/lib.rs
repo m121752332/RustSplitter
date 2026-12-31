@@ -1,5 +1,6 @@
 mod browser;
 mod commands;
+mod devtools;
 mod fonts;
 mod help;
 mod screenshots;
@@ -45,6 +46,7 @@ pub fn run() {
             commands::split_text,
             commands::build_sql,
             commands::rust_version,
+            devtools::devtools_open,
             fonts::list_fonts,
             help::open_help,
             browser::browser_open,

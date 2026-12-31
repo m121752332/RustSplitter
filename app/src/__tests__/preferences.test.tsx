@@ -97,6 +97,7 @@ describe("開發者設置", () => {
   it("預設關閉，按 F12 沒有反應；開啟後 F12 切換面板", async () => {
     const user = await openCategory(/^開發者設置/);
     expect(screen.getByRole("combobox", { name: "開發者工具文字大小" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "開發者工具顯示位置" })).toBeDisabled();
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
 
@@ -107,5 +108,48 @@ describe("開發者設置", () => {
     await user.keyboard("{F12}");
     expect(panel()).toBeNull();
     expect(loadSettings()).toMatchObject({ devMode: true, devFontSize: "large" });
+  });
+
+  it("顯示位置預設在下方，開著面板時改到左邊立即移動並儲存", async () => {
+    const user = await openCategory(/^開發者設置/, { devMode: true });
+    await user.keyboard("{F12}");
+    const select = screen.getByRole("combobox", { name: "開發者工具顯示位置" });
+    expect(select).toHaveDisplayValue("下方");
+    expect(document.querySelector(".shell")).toHaveClass("dev-bottom");
+
+    await user.selectOptions(select, "左邊");
+    expect(panel()).toBeInTheDocument();
+    expect(document.querySelector(".shell")).toHaveClass("dev-left");
+    expect(loadSettings().devPosition).toBe("left");
+  });
+
+  it("開啟浮動子視窗後不用選位置，F12 改開獨立視窗", async () => {
+    const user = await openCategory(/^開發者設置/, { devMode: true });
+    await user.keyboard("{F12}");
+    expect(panel()).toBeInTheDocument();
+
+    const floating = screen.getByRole("switch", { name: "浮動子視窗" });
+    expect(floating).not.toBeChecked();
+    await user.click(floating);
+    expect(panel()).toBeNull();
+    expect(screen.getByRole("combobox", { name: "開發者工具顯示位置" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "開發者工具文字大小" })).toBeDisabled();
+    expect(loadSettings().devWindow).toBe(true);
+
+    expect(platform.openDevToolsWindow).not.toHaveBeenCalled();
+    await user.keyboard("{F12}");
+    expect(platform.openDevToolsWindow).toHaveBeenCalledTimes(1);
+    expect(panel()).toBeNull();
+
+    platform.openDevToolsWindow.mockRejectedValueOnce("no inspector");
+    await user.keyboard("{F12}");
+    expect(await screen.findByText("無法開啟開發者工具：no inspector")).toBeInTheDocument();
+  });
+
+  it("沒開開發者模式時，浮動子視窗不能選，F12 也不會開", async () => {
+    const user = await openCategory(/^開發者設置/, { devWindow: true });
+    expect(screen.getByRole("switch", { name: "浮動子視窗" })).toBeDisabled();
+    await user.keyboard("{F12}");
+    expect(platform.openDevToolsWindow).not.toHaveBeenCalled();
   });
 });

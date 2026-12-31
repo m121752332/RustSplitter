@@ -55,7 +55,7 @@ test("換分類時從最上面開始顯示，Alt+← 返回", async ({ app }) =>
   await app.locator(".cat").nth(2).click();
   expect(await content.evaluate((el) => el.scrollTop)).toBe(0);
   await app.keyboard.press("Alt+ArrowLeft");
-  await expect(app.locator(".cat")).toHaveCount(7);
+  await expect(app.locator(".cat")).toHaveCount(6);
 });
 
 test("用瀏覽器開啟的說明套用目前的主題，外觀和程式內一致", async ({ app, context }) => {
